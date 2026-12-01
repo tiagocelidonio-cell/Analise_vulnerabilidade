@@ -18,14 +18,22 @@ const RISK_HEX = {
   critical: "7f1d1d", high: "b91c1c", medium: "c2410c", low: "a16207", info: "64748b",
 };
 
-// Texto curto do balão sobre o nó (comentário da proteção/achado ou resumo de risco).
+const _SEV_ORD = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
+
+// Texto do balão sobre o nó — MESMO nível de informação em todos:
+// o achado principal (título) + quantos outros há; proteção mostra a camada.
 function nodeTipText(d) {
-  if (d.comment) return d.comment;
-  const items = d.items || [];
-  const withC = items.find((it) => it.comment);
-  if (withC) return withC.comment;
-  if (d.findings) return `${d.findings} achado(s) · maior risco: ${(d.risk || "info").toUpperCase()}`;
-  return d.type === "service" ? "Serviço exposto." : "Ativo mapeado — sem achados registrados.";
+  if (d.protection) return d.comment || "Camada de proteção detectada.";
+  const items = (d.items || []).slice().sort(
+    (a, b) => (_SEV_ORD[a.severity] ?? 5) - (_SEV_ORD[b.severity] ?? 5));
+  if (items.length) {
+    const top = items[0];
+    const extra = items.length > 1 ? `  (+${items.length - 1} achado(s))` : "";
+    return (top.title || "Achado") + extra;
+  }
+  return d.type === "service"
+    ? "Serviço exposto — sem achado específico registrado."
+    : "Ativo mapeado — sem achados registrados.";
 }
 
 export default function Topology({ engagement }) {
@@ -318,7 +326,7 @@ export default function Topology({ engagement }) {
             <span style={{ fontWeight: 700 }}>
               {tip.protection ? "🛡 Proteção" : `Risco ${(tip.risk || "info").toUpperCase()}`}
             </span>
-            <div style={{ marginTop: 2 }}>{tip.text}</div>
+            <div style={{ marginTop: 2, overflowWrap: "anywhere", wordBreak: "break-word" }}>{tip.text}</div>
             {/* seta apontando para o nó */}
             <span style={{ position: "absolute", left: "50%", top: "100%",
               transform: "translateX(-50%)", width: 0, height: 0,
