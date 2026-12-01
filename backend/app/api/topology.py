@@ -58,29 +58,43 @@ from app.enrichment.exposure import impact_dims as _impact_dims  # noqa: E402
 
 _CAT_NOTE = {
     "pagina_login": "Página/painel de autenticação exposto — alvo para ataque de credenciais.",
-    "arquivo_sensivel": "Arquivo sensível acessível — pode vazar segredos/código-fonte.",
+    "arquivo_sensivel": "Arquivo sensível acessível ao público — pode vazar dados, segredos ou código-fonte.",
     "endpoint_api": "Endpoint de API exposto — avaliar autenticação/autorização (BOLA/IDOR).",
     "diretorio_listado": "Listagem de diretório habilitada — arquivos expostos ao público.",
     "protegido": "Recurso existe, porém protegido (exige autenticação).",
 }
+_VULN_NOTE = {
+    "sqli": "Injeção de SQL — permite ler/alterar o banco de dados. Corrigir com consultas parametrizadas.",
+    "xss": "Cross-Site Scripting — execução de script no navegador da vítima. Escapar/sanitizar saídas.",
+    "idor": "IDOR — acesso a objetos de outros usuários trocando o identificador. Validar autorização por objeto.",
+    "broken_auth": "Autorização quebrada — endpoint acessível sem autenticação. Exigir sessão/token.",
+    "weak_credentials": "Credencial fraca/padrão aceita — acesso não autorizado. Trocar senha, exigir senha forte + MFA.",
+    "open_redirect": "Redirecionamento aberto — uso em phishing. Validar destinos permitidos.",
+    "ssrf": "SSRF — o servidor faz requisições a destinos controlados pelo atacante. Restringir saídas.",
+    "lfi": "Inclusão de arquivo local — leitura de arquivos do servidor. Validar caminhos.",
+}
 
 
 def _item_comment(f, d: dict) -> str:
-    """Comentário curto (1 linha) sobre o achado, para o clique na topologia."""
-    exp = d.get("exposure") or {}
-    if exp.get("reason"):
-        return str(exp["reason"])[:220]
+    """Comentário curto (1 linha) sobre o achado — o QUE é e por que importa.
+
+    Prioriza a explicação específica (categoria/vulnerabilidade/serviço); o motivo
+    genérico de exposição (alcançabilidade) é só o último recurso, pois sozinho
+    não diz nada sobre o achado."""
     cat = d.get("category")
     if cat in _CAT_NOTE:
         return _CAT_NOTE[cat]
     if d.get("vuln"):
-        return f"Vulnerabilidade de {str(d['vuln']).upper()} — validar e corrigir."
+        vt = _VULN_NOTE.get(str(d["vuln"]).lower())
+        return vt or f"Vulnerabilidade de {str(d['vuln']).upper()} — validar e corrigir."
     title = (f.title or "").lower()
     if f.port and "aberta" in title:
-        return f"Serviço {f.service or 'desconhecido'} exposto na porta {f.port}."
+        return (f"Serviço {f.service or 'desconhecido'} exposto na porta {f.port} "
+                "— restringir acesso e manter atualizado.")
     if d.get("cve_rule"):
         return "CVE atribuído por regra (versão não detectada) — confirmar a versão real."
-    return ""
+    exp = d.get("exposure") or {}
+    return str(exp.get("reason") or "")[:220]
 
 
 @router.get("/engagements/{engagement_id}/topology")
