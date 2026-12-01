@@ -852,6 +852,28 @@ async def _startup(ctx: dict) -> None:
             pass
 
 
+_WORKER_HB_KEY = "vulnscope:worker:heartbeat"
+
+
+async def _write_heartbeat(redis) -> None:
+    import time as _t
+    try:
+        await redis.set(_WORKER_HB_KEY, str(int(_t.time())), ex=300)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+async def worker_heartbeat(ctx: dict) -> None:
+    """Cron 1/min: marca que o MOTOR (worker) está vivo (chave no Redis, TTL 5min).
+    A API lê isso para mostrar 'Motor: ativo/inativo' e avisar quando um scan fica
+    na fila sem worker para executá-lo."""
+    redis = ctx.get("redis")
+    if redis is None:
+        from arq import create_pool
+        redis = await create_pool(RedisSettings.from_dsn(settings.redis_url))
+    await _write_heartbeat(redis)
+
+
 def _cron_jobs():
     from arq import cron
     return [
@@ -859,6 +881,8 @@ def _cron_jobs():
         cron(scheduled_cve_update, minute={0, 15, 30, 45}, run_at_startup=False),
         # Watchdog: a cada minuto, retoma um download de CVE travado.
         cron(cve_watchdog, minute=set(range(60)), run_at_startup=True),
+        # Pulso de vida do motor: a cada minuto (e no startup).
+        cron(worker_heartbeat, minute=set(range(60)), run_at_startup=True),
     ]
 
 

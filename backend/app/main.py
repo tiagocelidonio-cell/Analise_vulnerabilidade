@@ -139,3 +139,26 @@ async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
 @app.get("/health", tags=["meta"])
 async def health() -> dict:
     return {"status": "ok", "ai_enabled": settings.ai_enabled}
+
+
+@app.get("/health/worker", tags=["meta"])
+async def worker_health(request: Request) -> dict:
+    """Saúde do MOTOR (worker ARQ): lê o heartbeat no Redis. 'alive' só é True se
+    o pulso tem menos de 180s. Serve para o painel avisar quando um scan fica na
+    fila sem worker para executá-lo."""
+    import time
+
+    pool = getattr(request.app.state, "redis_pool", None)
+    ts = None
+    reachable = False
+    if pool is not None:
+        try:
+            raw = await pool.get("vulnscope:worker:heartbeat")
+            reachable = True
+            if raw is not None:
+                ts = int(raw.decode() if isinstance(raw, (bytes, bytearray)) else raw)
+        except Exception:  # noqa: BLE001
+            reachable = False
+    age = (int(time.time()) - ts) if ts else None
+    return {"alive": bool(age is not None and age <= 180),
+            "age_seconds": age, "last_seen": ts, "redis_reachable": reachable}

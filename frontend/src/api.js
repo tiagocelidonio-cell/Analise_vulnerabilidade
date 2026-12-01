@@ -53,6 +53,7 @@ export const api = {
     return r;
   },
   me: () => req("/auth/me"),
+  workerHealth: () => req("/health/worker"),
   updateMe: (body) => req("/auth/me", { method: "PATCH", body: JSON.stringify(body) }),
   getConfig: () => req("/config"),
   getAudit: () => req("/audit"),

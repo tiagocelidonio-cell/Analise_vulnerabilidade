@@ -664,6 +664,7 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
   const [collapsedTypes, setCollapsedTypes] = useState(() => new Set());
   const [consoles, setConsoles] = useState(() => new Set());  // scans c/ terminal aberto
   const [reenriching, setReenriching] = useState(false);
+  const [worker, setWorker] = useState(null);  // saúde do motor (worker)
   const toggleConsole = (id) => setConsoles((prev) => {
     const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n;
   });
@@ -826,6 +827,18 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
     const t = setInterval(refresh, 3000);
     return () => clearInterval(t);
   }, [scans, refresh]);
+
+  // Saúde do MOTOR (worker): checa agora e a cada 20s.
+  useEffect(() => {
+    let alive = true;
+    const check = async () => {
+      try { const w = await api.workerHealth(); if (alive) setWorker(w); }
+      catch { if (alive) setWorker({ alive: false, error: true }); }
+    };
+    check();
+    const t = setInterval(check, 20000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
 
   const [tab, setTab] = useState("dashboard");
 
@@ -993,9 +1006,34 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
             </React.Fragment>
           );
         };
+        const queued = active.some((s) => s.status === "queued");
         return (
         <>
-          <h3>Scans em andamento</h3>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+            <h3 style={{ margin: 0 }}>Scans em andamento</h3>
+            {worker && (
+              <span className="pill" title={
+                worker.alive
+                  ? `Motor ativo (último pulso há ${worker.age_seconds ?? "?"}s)`
+                  : "O motor (worker) não está respondendo — scans não iniciam."}
+                style={{ background: worker.alive ? "#14532d" : "#7f1d1d", fontSize: 11 }}>
+                {worker.alive ? "● Motor ativo" : "● Motor inativo"}
+              </span>
+            )}
+          </div>
+          {worker && !worker.alive && queued && (
+            <div className="err" style={{ marginTop: 6 }}>
+              ⚠ Há scan <b>na fila</b>, mas o <b>motor (worker) está inativo</b> — ele não vai
+              iniciar. Na VM: <code>docker compose ps</code> (o serviço <b>worker</b> deve estar
+              <i> Up</i>) e <code>docker compose logs --tail=50 worker</code>. Se estiver parado:
+              <code>docker compose up -d worker</code>.
+            </div>
+          )}
+          {worker && !worker.alive && !queued && (
+            <p className="muted small" style={{ marginTop: 4 }}>
+              Motor inativo no momento. Novos scans só iniciam com o serviço <b>worker</b> de pé.
+            </p>
+          )}
           <table className="t">
             <thead><tr><th>Status</th><th>Tipo</th><th style={{ width: "24%" }}>Progresso</th><th>Alvos</th><th>Data/hora</th><th>Resumo</th><th></th></tr></thead>
             <tbody>
