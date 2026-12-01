@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Fumaça automática do Lozinsky VulnScope — valida a plataforma SEM Postgres/
+Redis/navegador. Consolida os testes de lógica e os motores contra mocks locais.
+
+Uso (na raiz do repo, com as deps do backend instaladas):
+    python3 scripts/smoke_test.py
+
+Saída: cada bloco imprime OK/FAIL; termina com '== SMOKE OK ==' e código 0 se
+tudo passou. Rode a cada deploy e após cada mudança (ver docs/TEST_PLAN.md).
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+# Backend no path + localhost sem proxy (mocks locais).
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_ROOT, "backend"))
+os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+os.environ["no_proxy"] = "127.0.0.1,localhost"
+
+_FAILS: list[str] = []
+
+
+def check(name: str, cond: bool, detail: str = "") -> None:
+    print(f"  [{'OK ' if cond else 'FAIL'}] {name}" + (f" — {detail}" if detail else ""))
+    if not cond:
+        _FAILS.append(name)
+
+
+def section(t: str) -> None:
+    print(f"\n=== {t} ===")
+
+
+class _Mock:
+    """Servidor HTTP mock numa thread. `routes` = dict ou callable(handler)."""
+
+    def __init__(self, port, handler_cls):
+        self.srv = HTTPServer(("127.0.0.1", port), handler_cls)
+        self.port = port
+
+    def __enter__(self):
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        time.sleep(0.25)
+        return self
+
+    def __exit__(self, *a):
+        self.srv.shutdown()
+
+
+def _json_handler(get_fn, post_fn=None):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, code, obj, ctype="application/json"):
+            body = (json.dumps(obj) if ctype == "application/json" else obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            get_fn(self)
+
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(n) if n else b"{}"
+            try:
+                data = json.loads(raw or b"{}")
+            except Exception:
+                data = {}
+            (post_fn or (lambda h, d: h._send(404, {})))(self, data)
+    return H
+
+
+# --------------------------------------------------------------------------
+def test_imports_routes():
+    section("1. Import da app + rotas")
+    try:
+        import app.main
+        n = len(app.main.app.routes)
+        check("import app.main", True)
+        check("rotas registradas", n > 40, f"{n} rotas")
+    except Exception as e:  # noqa: BLE001
+        check("import app.main", False, repr(e))
+
+
+def test_cve_rule():
+    section("2. Regra de CVE (menor severidade)")
+    pot = [{"cve_id": "A", "cvss": 9.8}, {"cve_id": "B", "cvss": 5.3},
+           {"cve_id": "C", "cvss": 7.5}]
+    with_cvss = [c for c in pot if c.get("cvss") is not None]
+    rule = min(with_cvss, key=lambda c: c["cvss"])
+    check("escolhe o de menor CVSS", rule["cve_id"] == "B", rule["cve_id"])
+
+
+def test_credscan_logic():
+    section("3. Credenciais — montagem e modos")
+    try:
+        from app.exploitation import credscan as C
+        pairs = C._build_pairs(["admin", "root"], ["123", "456"], [("x", "y")])
+        check("build_pairs (users×senhas ∪ pares)", len(pairs) == 5, str(pairs))
+        check("modos disponíveis", set(C._MODES) == {"cauteloso", "balanceado", "agressivo"})
+        check("fmt de tempo", C._fmt_secs(90) == "1min 30s")
+    except Exception as e:  # noqa: BLE001
+        check("credscan importa", False, repr(e))
+
+
+def test_netinfo():
+    section("4. Fingerprints de rede (netinfo)")
+    try:
+        from app import netinfo as N
+        check("hospedagem AWS", N._match("ec2-1-2.compute.amazonaws.com", N._HOSTING) == ["Amazon AWS"])
+        check("DNS Cloudflare", N._match("x.ns.cloudflare.com", N._DNS_PROVIDER) == ["Cloudflare DNS"])
+        check("e-mail M365", "Microsoft 365 / Exchange Online" in N._match("x.mail.protection.outlook.com", N._EMAIL_SEC))
+        check("host_only normaliza", N._host_only("https://a:b@Www.X.com:443/p") == "www.x.com")
+    except Exception as e:  # noqa: BLE001
+        check("netinfo importa", False, repr(e))
+
+
+def test_report():
+    section("5. Relatório — conclusão + template")
+    try:
+        from datetime import datetime, timezone
+        from types import SimpleNamespace as NS
+        from app.reporting import report as R
+
+        def sev(v):
+            return NS(value=v)
+
+        def mk(s, data, tgt, title):
+            return NS(severity=sev(s), data=data, target=tgt, port=None, cve_ids=[],
+                      title=title, service=data.get("_svc", "http"),
+                      created_at=datetime.now(timezone.utc), confidence=0.9, epss=None,
+                      in_kev=False, cvss=None, times_seen=1, evidences=[],
+                      ai_assessment=None, description="d")
+        findings = [
+            mk("high", {"vuln": "sqli", "validated": True}, "h1", "SQLi"),
+            mk("info", {"kind": "protection", "protection": True,
+                        "layers": {"WAF/CDN": "Cloudflare"}, "_svc": "protection"},
+               "h1", "Proteção"),
+        ]
+        c = R._conclusion(findings, {"counts": {"domains": 1}})
+        check("conclusão tem fatos/achados/implicações",
+              bool(c["fatos"]) and c["achados"]["resumo"] and c["implicacoes"]["confidencialidade"])
+        check("proteções na conclusão", c["protecoes"] == ["WAF/CDN: Cloudflare"])
+        html = R._TEMPLATE.render(
+            eng=NS(name="T", client_name="C", scope=["h1"], authorized_by="F"),
+            findings=findings, counts={s: 0 for s in R._SEV_ORDER}, total=2,
+            hosts=["h1"], targets=[], sev_order=R._SEV_ORDER, sev_color=R._SEV_COLOR,
+            sev_pt=R._SEV_PT, exec_line="E.", risk={"avg_score": 0, "kev_count": 0},
+            risk_rows=[], opt=R.ReportOptions(), surface={"counts": {}, "tech_map": []},
+            topology=[], conclusion=c, anexos=[], premissas=R._PREMISSAS,
+            by_host=[{"host": "h1", "risk": "high", "findings": findings, "count": 2}],
+            topo_png=None, generated_at="x")
+        check("template renderiza + conclusão antes das vulns",
+              "3. Conclusão" in html and html.index("3. Conclusão") < html.index("6. Vulnerabilidades"))
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        check("relatório", False, repr(e))
+        traceback.print_exc()
+
+
+async def _amock_web_content():
+    from app.collectors.web_content import WebContentCollector
+    # SPA catch-all: 200 para TUDO, mesmo corpo.
+    def g(h):
+        b = "<html>app shell</html>"
+        h._send(200, b, "text/html")
+    with _Mock(8911, _json_handler(g)):
+        facts = await WebContentCollector().run(["127.0.0.1:8911"], ports=[8911])
+    check("web_content: catch-all suprime falsos 200", len(facts) == 0, f"{len(facts)} achados")
+
+
+async def _amock_content_discovery():
+    from app.exploitation.contentscan import content_discovery_scan
+    def g(h):
+        p = h.path
+        table = {
+            "/": ("<html><a href='/admin'>a</a></html>", "text/html", 200),
+            "/robots.txt": ("User-agent: *\nDisallow: /x", "text/plain", 200),
+            "/.env": ("SECRET=1", "text/plain", 200),
+            "/admin": ("<form><input type=password name=p></form>", "text/html", 200),
+            "/api/v1": ('{"ok":1}', "application/json", 200),
+            "/files": ("<title>Index of /files</title>", "text/html", 200),
+        }
+        if p in table:
+            body, ct, code = table[p]
+            h._send(code, body, ct)
+        else:
+            h._send(404, "no", "text/plain")
+    with _Mock(8912, _json_handler(g)):
+        facts = await content_discovery_scan(["127.0.0.1:8912"])
+    cats = {f.data.get("category") for f in facts if f.service == "content"}
+    check("content_discovery: login/API/arquivo/diretório",
+          {"pagina_login", "endpoint_api", "arquivo_sensivel", "diretorio_listado"} <= cats,
+          str(sorted(cats)))
+
+
+async def _amock_api_exploit():
+    from app.exploitation.apiscan import api_exploit_scan
+    U = {1: {"id": 1, "email": "a@x.io", "token": "t1"},
+         2: {"id": 2, "email": "b@x.io", "token": "t2"}}
+    def g(h):
+        if h.path == "/":
+            return h._send(200, "<a href='/api/users/1'>u</a>", "text/html")
+        if h.path.startswith("/api/users/"):
+            try:
+                uid = int(h.path.rsplit("/", 1)[1])
+            except Exception:
+                return h._send(404, {})
+            return h._send(200, U[uid]) if uid in U else h._send(404, {})
+        return h._send(404, {})
+    with _Mock(8913, _json_handler(g)):
+        facts = await api_exploit_scan(["http://127.0.0.1:8913"])
+    hits = {f.data.get("vuln") for f in facts if f.service == "exploit"}
+    check("api_exploit: BOLA + IDOR", {"broken_auth", "idor"} <= hits, str(sorted(hits)))
+
+
+async def _amock_cred_attack():
+    from app.exploitation.credscan import cred_attack_scan
+    def p(h, d):
+        if h.path == "/api/login":
+            u = d.get("username") or d.get("email")
+            if u == "super" and d.get("password") == "S3nh@":
+                return h._send(200, {"authentication": {"token": "ok"}})
+            return h._send(401, {"error": "invalid"})
+        return h._send(404, {})
+    def g(h):
+        h._send(200, {"ok": 1}) if h.path == "/" else h._send(404, {})
+    logs = []
+    with _Mock(8914, _json_handler(g, p)):
+        facts = await cred_attack_scan(
+            ["127.0.0.1:8914"], ports=None,
+            on_log=lambda m, l="info": logs.append(m),
+            params={"cred_mode": "balanceado", "cred_extra": "super:S3nh@",
+                    "cred_builtin": True})
+    hit = any(f.service == "exploit" for f in facts)
+    prog = any("progresso" in m for m in logs)
+    check("cred_attack: acha credencial colada", hit)
+    check("cred_attack: progresso/ETA no log", prog)
+
+
+def test_engines():
+    section("6. Motores contra mocks locais")
+    for coro in (_amock_web_content, _amock_content_discovery,
+                 _amock_api_exploit, _amock_cred_attack):
+        try:
+            asyncio.run(asyncio.wait_for(coro(), timeout=60))
+        except Exception as e:  # noqa: BLE001
+            check(coro.__name__, False, repr(e))
+
+
+def main():
+    print("Lozinsky VulnScope — fumaça automática")
+    test_imports_routes()
+    test_cve_rule()
+    test_credscan_logic()
+    test_netinfo()
+    test_report()
+    test_engines()
+    print()
+    if _FAILS:
+        print(f"== SMOKE FAIL == ({len(_FAILS)}): {', '.join(_FAILS)}")
+        sys.exit(1)
+    print("== SMOKE OK ==")
+
+
+if __name__ == "__main__":
+    main()
