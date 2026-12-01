@@ -795,6 +795,28 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
     finally { setReenriching(false); }
   }
 
+  async function recheckExploits() {
+    if (!window.confirm(
+      "Revalidar as explorações confirmadas com as sondas atuais?\n\n"
+      + "Re-testa cada achado de exploração (leitura, não-destrutivo). Os que não "
+      + "reproduzirem serão marcados como FALSO-POSITIVO e saem do risco.\n\n"
+      + "Útil para limpar falsos-positivos antigos (ex. /backup.sql num painel que "
+      + "responde a página de login a qualquer caminho).")) return;
+    setReenriching(true);
+    try {
+      const r = await api.recheckExploits(engagement.id);
+      window.alert(
+        `Revalidação de explorações — ${r.total_exploit || 0} achado(s) confirmado(s):\n`
+        + `• Reproduziram (mantidos): ${r.kept || 0}\n`
+        + `• NÃO reproduziram → marcados FALSO-POSITIVO: ${r.false_positive || 0}\n`
+        + (r.skipped ? `• Sem sonda/base para re-testar: ${r.skipped}\n` : "")
+        + `\nTestados: ${r.tested || 0}. Os falsos-positivos saíram do risco `
+        + "(status “Falso-positivo”). Você pode excluí-los se quiser.");
+      await refresh();
+    } catch (e) { window.alert(`Falha: ${e.message}`); }
+    finally { setReenriching(false); }
+  }
+
   useEffect(() => { refresh(); }, [refresh]);
 
   // Poll enquanto houver scan rodando.
@@ -1024,6 +1046,9 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
             title="AEV: recalcula o nível de exposição (confirmado/exposto/mitigado/inferido) para priorizar o que está realmente explorável"
             onClick={revalidateExposure}>{reenriching ? "…" : "🎯 Validar exposição"}</button>
+          <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
+            title="Re-testa as explorações confirmadas com as sondas atuais (endurecidas); as que não reproduzem viram falso-positivo. Limpa falsos-positivos antigos."
+            onClick={recheckExploits}>{reenriching ? "…" : "♻ Revalidar explorações"}</button>
           <button className="btn" style={{ padding: "4px 10px" }} title="Exportar achados (CSV)"
             onClick={() => exportFindings()}>⬇ CSV</button>
         </div>

@@ -129,6 +129,7 @@ export const api = {
       }),
     }),
   retest: (id) => req(`/engagements/${id}/retest`, { method: "POST" }),
+  recheckExploits: (id) => req(`/engagements/${id}/recheck-exploits`, { method: "POST" }),
   // documentos do engagement
   listDocuments: (id) => req(`/engagements/${id}/documents`),
   uploadDocument: async (id, file, kind) => {
