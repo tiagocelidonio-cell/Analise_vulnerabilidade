@@ -232,5 +232,18 @@ Para cada onda/feature nova, acrescentar aqui:
   - Relatório: linha de AEV na Conclusão (contagens) + **badge** por achado no
     detalhamento por host.
 - **Regressão afetada**: seções 5 (CVE), 6 (exploração), 9 (relatório) + smoke.
-- **Próxima fatia (a fazer)**: re-pesar a **matriz de risco** pela exposição e
-  desenhar a **cadeia exposto→explorável→impacto** na topologia.
+
+### [AEV — Validação de Exposição] — fatia 2 (matriz re-pesada) ✅
+- **Objetivo**: a matriz de risco (probabilidade × impacto) passa a refletir a
+  EXPOSIÇÃO VALIDADA, não só CVSS/EPSS/KEV.
+- **Automático** (smoke, bloco "4b. AEV"):
+  - `confirmado` → probabilidade 5; `exposto` → 4; `mitigado`+KEV → **teto 2**
+    (atrás de WAF/auth reduz mesmo com KEV — diferencial AEV); sem exposição →
+    comportamento legado (KEV=5).
+- **[E2E]**:
+  - Overview e relatório: a matriz muda ao rodar "🎯 Validar exposição" (achados
+    mitigados descem; confirmados/expostos sobem).
+  - Topologia: ao clicar num nó, a tabela de riscos mostra a coluna **Exposição**.
+- **Regressão afetada**: seções 9 (relatório/matriz), 8 (topologia), Overview.
+- **Próxima fatia (a fazer)**: cadeia exposto→explorável→impacto desenhada na
+  topologia (destacar o caminho de ataque provado).

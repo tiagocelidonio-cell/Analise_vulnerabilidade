@@ -65,7 +65,7 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
                 c["in_kev"] = True
         severity_dist[sev] = severity_dist.get(sev, 0) + 1
         fd = {"severity": sev, "cvss": f.cvss, "epss": f.epss, "in_kev": f.in_kev,
-              "service": f.service}
+              "service": f.service, "exposure": (f.data or {}).get("exposure")}
         fd_list.append(fd)
         s = score_finding(fd)
         level_dist[s["level"]] = level_dist.get(s["level"], 0) + 1

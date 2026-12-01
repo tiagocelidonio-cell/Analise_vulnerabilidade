@@ -615,7 +615,8 @@ async def render_html(
     risk = build_matrix(
         [{"id": f.id, "title": f.title, "target": f.target, "service": f.service,
           "severity": f.severity.value, "cvss": f.cvss, "epss": f.epss,
-          "in_kev": f.in_kev} for f in findings]
+          "in_kev": f.in_kev, "exposure": (f.data or {}).get("exposure")}
+         for f in findings]
     )
     matrix = risk["matrix"]
     risk_rows = [

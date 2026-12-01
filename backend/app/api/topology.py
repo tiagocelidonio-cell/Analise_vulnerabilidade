@@ -90,7 +90,8 @@ async def topology(
             items.append({
                 "title": f.title, "severity": sev,
                 "cve_ids": (f.cve_ids or [])[:8], "cvss": f.cvss,
-                "port": f.port, "service": f.service})
+                "port": f.port, "service": f.service,
+                "exposure": (d.get("exposure") or {}).get("level_pt")})
         techs = n.setdefault("techs", [])
         for t in d.get("technologies", []) or []:
             if t not in techs and len(techs) < 40:

@@ -27,8 +27,15 @@ RISK_LEVELS = [
 ]
 
 
-def probability(finding: dict) -> int:
-    """1..5 — probabilidade de exploracao."""
+# AEV: a probabilidade real deriva da EXPOSIÇÃO VALIDADA, não só do metadado.
+# confirmado = provado aqui; exposto = alcançável sem proteção; mitigado = atrás
+# de WAF/auth (explorabilidade real baixa); inferido = só por metadado.
+_EXP_PROB = {"confirmado": 5, "exposto": 4, "mitigado": 2, "inferido": 2,
+             "informativo": 1}
+
+
+def _legacy_probability(finding: dict) -> int:
+    """Estimativa antiga (quando não há nível de exposição no achado)."""
     if finding.get("in_kev"):
         return 5
     epss = finding.get("epss") or 0.0
@@ -38,13 +45,48 @@ def probability(finding: dict) -> int:
         return 4
     if epss > 0:
         return 3
-    # sem CVE: estima pela exposicao (achado existe = exposto)
     sev = finding.get("severity", "info")
     if sev in ("critical", "high"):
         return 3
     if sev == "medium":
         return 2
     return 1
+
+
+def probability(finding: dict) -> int:
+    """1..5 — probabilidade de exploração, ponderada pela VALIDAÇÃO DE EXPOSIÇÃO.
+
+    AEV: o que foi PROVADO explorável sobe; atrás de WAF/autenticação desce,
+    mesmo com CVE/KEV. KEV/EPSS entram como FILTRO que eleva — nunca como veredito.
+    """
+    exp = finding.get("exposure") or {}
+    level = exp.get("level")
+
+    if level == "confirmado":
+        return 5
+
+    base = _EXP_PROB.get(level)
+    if base is None:
+        base = _legacy_probability(finding)   # sem AEV -> comportamento antigo
+
+    # Filtro KEV/EPSS: eleva a probabilidade (sinal de que é explorável no mundo).
+    kev = bool(finding.get("in_kev"))
+    epss = finding.get("epss") or 0.0
+    if kev:
+        base = max(base, 5)
+    elif epss >= 0.5:
+        base = max(base, 5)
+    elif epss >= 0.1:
+        base = max(base, 4)
+    elif epss > 0:
+        base = max(base, 3)
+
+    # Atrás de WAF/autenticação: explorabilidade real reduzida -> teto baixo,
+    # ainda que haja CVE/KEV (é o diferencial do AEV: contexto do ambiente).
+    if level == "mitigado":
+        base = min(base, 2)
+
+    return max(1, min(5, base))
 
 
 def impact(finding: dict) -> int:
@@ -87,6 +129,7 @@ def score_finding(finding: dict) -> dict:
         "impact": i,
         "score": s,
         "level": level_for(s),
+        "exposure": (finding.get("exposure") or {}).get("level"),
     }
 
 

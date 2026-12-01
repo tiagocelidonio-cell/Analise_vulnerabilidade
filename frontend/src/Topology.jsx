@@ -319,7 +319,7 @@ export default function Topology({ engagement }) {
               <p className="muted" style={{ fontSize: 12, margin: "4px 0" }}>Sem achados neste item.</p>
             ) : (
               <table className="t" style={{ marginTop: 4 }}>
-                <thead><tr><th>Sev</th><th>Achado</th><th>CVSS</th><th>CVEs</th></tr></thead>
+                <thead><tr><th>Sev</th><th>Exposição</th><th>Achado</th><th>CVSS</th><th>CVEs</th></tr></thead>
                 <tbody>
                   {[...sel.items].sort((a, b) => {
                     const o = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
@@ -327,6 +327,7 @@ export default function Topology({ engagement }) {
                   }).map((it, i) => (
                     <tr key={i}>
                       <td><span className="pill" style={{ background: RISK_COLOR[it.severity] || "#475569", fontSize: 10 }}>{(it.severity || "info").toUpperCase()}</span></td>
+                      <td style={{ fontSize: 10 }}>{it.exposure || "—"}</td>
                       <td style={{ fontSize: 12 }}>{it.title}</td>
                       <td>{it.cvss != null ? it.cvss.toFixed(1) : "—"}</td>
                       <td style={{ fontSize: 11 }}>

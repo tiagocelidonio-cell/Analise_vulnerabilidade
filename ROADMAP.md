@@ -332,13 +332,17 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 
 #### Onda AEV — Validação de Exposição (PRIORIDADE) 🔴
 > Resolve nossa dor de falso-crítico e é o trend nº1. Alto valor, baixo risco.
-- [ ] **Score de Exposição Validada**: além de CVSS/EPSS/KEV, um selo
-  "VALIDADO / NÃO VALIDADO" por achado. Prioriza o que foi **provado** acessível.
-- [ ] **Alcançabilidade**: o achado está exposto de fato? (porta aberta + serviço
-  responde + sem auth na frente) → sobe prioridade; atrás de WAF/auth → desce.
-- [ ] **Cadeia até o impacto**: ligar achados num caminho (exposto → explorável →
-  dado/priv) na topologia; relatório mostra "o que um atacante realmente alcança".
-- [ ] EPSS/KEV como **filtro** que alimenta a validação, não veredito final.
+- [x] **Score de Exposição Validada**: selo por achado
+  (CONFIRMADO/EXPOSTO/MITIGADO/INFERIDO/INFORMATIVO), badge no painel e relatório,
+  botão "🎯 Validar exposição" e ordenação por exposição. *(fatia 1)*
+- [x] **Alcançabilidade**: achado alcançável (porta/serviço responde, sem auth) →
+  prioridade sobe; atrás de WAF/auth → MITIGADO (desce). Contexto de WAF por host
+  no revalidate. *(fatia 1)*
+- [x] **Matriz re-pesada pela exposição**: a probabilidade da matriz deriva do
+  nível de exposição; `mitigado`+KEV tem teto 2 (diferencial AEV). *(fatia 2)*
+- [x] EPSS/KEV como **filtro** que eleva, não veredito final. *(fatia 2)*
+- [ ] **Cadeia até o impacto**: desenhar o caminho (exposto → explorável →
+  dado/priv) na topologia, destacando o ataque provado. *(fatia 3 — a fazer)*
 
 #### Onda Agente IA — Pentest assistido por agentes (operador-no-loop) 🟠
 > Alinha ao mercado (orquestrador + especialistas) SEM virar exploração autônoma.

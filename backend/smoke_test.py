@@ -137,6 +137,13 @@ def test_exposure():
         r0, r2, r4 = (E({"validated": True})["rank"], E({"status": 200})["rank"],
                       E({"cve_rule": True}, cve_ids=["X"])["rank"])
         check("ordem de prioridade (rank)", r0 < r2 < r4, f"{r0}<{r2}<{r4}")
+        # Matriz re-pesada pela exposição (AEV).
+        from app.risk import probability as P
+        check("confirmado → prob 5", P({"exposure": {"level": "confirmado"}}) == 5)
+        check("exposto → prob 4", P({"exposure": {"level": "exposto"}}) == 4)
+        check("mitigado+KEV → teto 2 (diferencial AEV)",
+              P({"exposure": {"level": "mitigado"}, "in_kev": True}) == 2)
+        check("sem exposição → legado (KEV=5)", P({"in_kev": True}) == 5)
     except Exception as e:  # noqa: BLE001
         check("exposure importa", False, repr(e))
 
