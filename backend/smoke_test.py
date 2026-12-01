@@ -2,8 +2,14 @@
 """Fumaça automática do Lozinsky VulnScope — valida a plataforma SEM Postgres/
 Redis/navegador. Consolida os testes de lógica e os motores contra mocks locais.
 
-Uso (na raiz do repo, com as deps do backend instaladas):
-    python3 scripts/smoke_test.py
+IMPORTANTE: precisa das dependências do backend (httpx, sqlalchemy, arq…), que
+vivem DENTRO do container. Rode assim, com a stack de pé:
+
+    docker compose exec api python3 smoke_test.py
+
+(No host "pelado" dá ModuleNotFoundError — as libs não estão lá.)
+Alternativa (venv com as deps do requirements.txt instaladas), de dentro de
+backend/:  python3 smoke_test.py
 
 Saída: cada bloco imprime OK/FAIL; termina com '== SMOKE OK ==' e código 0 se
 tudo passou. Rode a cada deploy e após cada mudança (ver docs/TEST_PLAN.md).
@@ -18,11 +24,17 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-# Backend no path + localhost sem proxy (mocks locais).
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(_ROOT, "backend"))
+# localhost sem proxy (mocks locais).
 os.environ["NO_PROXY"] = "127.0.0.1,localhost"
 os.environ["no_proxy"] = "127.0.0.1,localhost"
+
+# Garante que o pacote 'app' seja importável (no container o cwd já é /app; fora
+# dele, adiciona o diretório deste arquivo, que é a raiz do backend).
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _cand in (_HERE, os.getcwd()):
+    if os.path.isdir(os.path.join(_cand, "app")):
+        sys.path.insert(0, _cand)
+        break
 
 _FAILS: list[str] = []
 

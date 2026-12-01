@@ -2,7 +2,8 @@
 
 Plano de validação da plataforma inteira. Dois níveis:
 
-- **(A) Fumaça automática** — `python3 scripts/smoke_test.py` (no backend). Não
+- **(A) Fumaça automática** — `docker compose exec api python3 smoke_test.py` (dentro do container,
+  onde as deps existem). Não
   precisa de Postgres/Redis: valida imports, contagem de rotas, lógica pura e os
   motores contra servidores-mock locais. Rode a **cada deploy** e após cada PR.
 - **(B) E2E manual** — na VM com a stack completa (`docker compose up -d --build`).
@@ -22,7 +23,7 @@ Plano de validação da plataforma inteira. Dois níveis:
 | 0.2 | Health API | `curl -i http://localhost:8000/health` | HTTP 200 |
 | 0.3 | Proxy do painel | `curl -i http://localhost:5173/api/health` | HTTP 200 |
 | 0.4 | Migrações | ver log da API no boot | sem erro; colunas novas aplicadas |
-| 0.5 | Fumaça automática | `python3 scripts/smoke_test.py` | **TODOS OK** (ver seção 13) |
+| 0.5 | Fumaça automática | `docker compose exec api python3 smoke_test.py` | **TODOS OK** (ver seção 13) |
 
 ---
 
@@ -179,7 +180,7 @@ Plano de validação da plataforma inteira. Dois níveis:
 Mínimo obrigatório antes de pedir `git pull` na VM:
 1. `cd backend && python3 -c "import app.main; print(len(app.main.app.routes))"` (sobe a app inteira).
 2. `cd frontend && npm run build`.
-3. `python3 scripts/smoke_test.py` (fumaça automática).
+3. `docker compose exec api python3 smoke_test.py` (fumaça automática — roda DENTRO do container, onde estão as deps).
 4. **[E2E]** os dois `curl` de health (0.2 e 0.3).
 5. **[E2E]** 1 scan de varredura web ponta-a-ponta + gerar o relatório.
 
@@ -187,7 +188,8 @@ Mínimo obrigatório antes de pedir `git pull` na VM:
 
 ## 13. Fumaça automática — cobertura do `smoke_test.py`
 
-O script valida, **sem stack**:
+O script roda DENTRO do container (`docker compose exec api python3 smoke_test.py`)
+e valida, sem precisar de Postgres/Redis/navegador:
 - Import de `app.main` e contagem de rotas (regressão de registro de rota).
 - Lógica pura: regra de CVE (menor severidade), seleção de credenciais
   (`_build_pairs`), fingerprints de rede (`netinfo`), conclusão do relatório
