@@ -288,6 +288,102 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 
 ---
 
+## Revisão de mercado — dez/2026 (para vender serviço com agentes de IA)
+
+> Pesquisa de mercado (dez/2026). O objetivo é uma **plataforma robusta e
+> vendável** de pentest + análise de vulnerabilidades **com agentes de IA**.
+> Fontes ao fim desta seção.
+
+### O que mudou no mercado (as 5 ondas quentes)
+1. **Pentest autônomo com agentes de IA** virou categoria com muito capital:
+   XBOW (~US$237M, foco web/API), Horizon3 **NodeZero** (rede/AD/cloud/k8s),
+   **RunSybil** (orquestrador "Sybil" dirige agentes especialistas e **encadeia**
+   achados), Terra Security, Novee, Armadin (Kevin Mandia), **Synack Sara**,
+   e YC **Parameter** (pentest **contínuo**). Padrão de arquitetura: **1 agente
+   orquestrador + N agentes especialistas** (recon, exploração, encadeamento).
+2. **CTEM / Exposure Management** consolidou e está **convergindo** num "Unified
+   Exposure Management Platform" (Gartner). CTEM = **contínuo**, humano + IA.
+   Dor nº1 do mercado: **visibilidade da superfície** (93% não têm visão precisa).
+3. **AEV — Adversarial Exposure Validation** (Gartner Market Guide 2026): o grande
+   giro é **VALIDAÇÃO > pontuação**. CVSS/EPSS são **filtros**, não veredito; o que
+   importa é **provar a explorabilidade NESTE ambiente** (alcançabilidade, barreira
+   de autenticação, caminho de priv-esc). Corta drasticamente falso-crítico
+   (um fornecedor relata 63%→9%). **É exatamente o problema que vivemos** (falsos
+   CRÍTICOS por CVE em caminho web).
+4. **Segurança de IA virou superfície nova e vendável**: OWASP **Top 10 para
+   Aplicações Agênticas (2026)** + LLM Top 10 (prompt injection é o nº1). Clientes
+   agora têm **apps/agentes de IA** que precisam de pentest (prompt/indirect
+   injection, abuso de ferramenta, RAG poisoning, excesso de permissão).
+5. **MCP (Model Context Protocol)** como substrato de orquestração: envolver
+   ferramentas (nmap/nuclei/metasploit) como **MCP servers** e um agente orquestra
+   — e o próprio MCP é nova superfície de ataque a avaliar.
+
+### Nosso encaixe (gap vs. mercado)
+- **Temos**: ASM em etapas, correlação de CVE, topologia, exploração não-destrutiva
+  (XSS/SQLi/credenciais/API), biblioteca de credenciais, relatórios, IA que
+  **analisa** (não ataca), multi-tenant com governança. Base sólida.
+- **Falta** (prioridades novas): (a) **validação de exposição** formalizada
+  (AEV/alcançabilidade), (b) **agente de IA ofensivo operador-no-loop**
+  (orquestrador + especialistas), (c) **modo contínuo + portal do cliente** para
+  **vender como serviço/assinatura**, (d) **linha de pentest de IA/LLM**,
+  (e) **arquitetura MCP** para orquestração.
+
+### Novas ondas propostas (revisão)
+
+#### Onda AEV — Validação de Exposição (PRIORIDADE) 🔴
+> Resolve nossa dor de falso-crítico e é o trend nº1. Alto valor, baixo risco.
+- [ ] **Score de Exposição Validada**: além de CVSS/EPSS/KEV, um selo
+  "VALIDADO / NÃO VALIDADO" por achado. Prioriza o que foi **provado** acessível.
+- [ ] **Alcançabilidade**: o achado está exposto de fato? (porta aberta + serviço
+  responde + sem auth na frente) → sobe prioridade; atrás de WAF/auth → desce.
+- [ ] **Cadeia até o impacto**: ligar achados num caminho (exposto → explorável →
+  dado/priv) na topologia; relatório mostra "o que um atacante realmente alcança".
+- [ ] EPSS/KEV como **filtro** que alimenta a validação, não veredito final.
+
+#### Onda Agente IA — Pentest assistido por agentes (operador-no-loop) 🟠
+> Alinha ao mercado (orquestrador + especialistas) SEM virar exploração autônoma.
+- [ ] **Agente orquestrador**: planeja o próximo passo do engagement a partir dos
+  achados (recon → validar → sugerir exploração), **o operador aprova cada passo**.
+- [ ] **Agentes especialistas** (recon, web, credenciais, API) acionados pelo
+  orquestrador, sempre no escopo, não-destrutivos, com evidência.
+- [ ] **Narrativa automática da cadeia de ataque** para o relatório (a IA descreve
+  o caminho **provado**, nunca inventado).
+- [ ] Trava dura: nada executa fora do escopo nem sem aprovação; sem DoS/RCE.
+
+#### Onda Serviço/CTEM — vender como serviço contínuo 🟢
+> O pedido central: uma plataforma para **vender** pentest/análise.
+- [ ] **Modo contínuo**: re-scan agendado por engagement, **tendência de exposição**
+  no tempo ("o que mudou desde o último ciclo"), diffs de achados.
+- [ ] **Portal do cliente** (read-only): o cliente acompanha achados, risco, status
+  de correção e reteste — vira o entregável de assinatura.
+- [ ] **Proposta/SOW e escopo** guiados; catálogo de serviços (one-shot vs contínuo).
+- [ ] **SLAs e alertas**: achado crítico novo → notifica; reteste sob demanda.
+
+#### Onda IA-Sec — Pentest de aplicações de IA/LLM (nova linha vendável) 🔵
+> Serviço novo que quase ninguém no mercado local oferece.
+- [ ] **Teste de apps/agentes de IA** do cliente seguindo **OWASP Agentic Top 10 +
+  LLM Top 10**: prompt/indirect injection, abuso de ferramenta, vazamento de
+  system prompt, RAG poisoning, excesso de permissão de ferramenta.
+- [ ] Biblioteca de payloads de injeção + avaliação automática do comportamento.
+- [ ] Relatório específico de risco de IA (mapeado a OWASP GenAI / MITRE ATLAS).
+
+#### Transversal — Arquitetura MCP (futuro, habilitador)
+- [ ] Expor nossos coletores como **ferramentas MCP** (entrada/saída padronizada)
+  para o agente orquestrar — e avaliar MCP do cliente como superfície de ataque.
+
+### Fontes (dez/2026)
+- Pentest com IA / players: itwire, Simbian, Aikido, candid.technology, ken huang.
+- Funding: XBOW/RunSybil/NodeZero/Terra/Novee/Armadin/Synack/Parameter (eu-startups,
+  ventureradar, YC, Wikipedia, resilientcyber).
+- CTEM/AEV: Gartner (abstracts), The Hacker News, Picus, Vectra, IBM, Rapid7.
+- IA-Sec: OWASP GenAI Security Project (Agentic Top 10 / LLM Top 10), arXiv SoK
+  "Attack Surface of Agentic AI".
+- MCP: arXiv PentestMCP (2510.03610), PentestChain (2609.18120), MCP security.
+> Muitas fontes são blogs/agregadores — números de rodadas/percentuais são
+> secundários; a direção (tendências) é consistente entre elas.
+
+---
+
 ## Decisões em aberto (precisam da sua escolha)
 
 1. **VPN**: WireGuard (simples/rápido) vs OpenVPN (compatível com mais clientes)?
