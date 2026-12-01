@@ -71,8 +71,12 @@ _TEMPLATE = Template(
   .cover { margin-top:22%; border-left:6px solid #0fdb2b; padding-left:16px; }
   .muted { color:#64748b; } .small { font-size:9px; }
   .pill { display:inline-block; padding:2px 8px; border-radius:10px; color:#fff; font-size:10px; font-weight:bold; }
-  table { width:100%; border-collapse:collapse; margin-top:8px; }
-  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; table-layout:fixed; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid #e2e8f0; vertical-align:top;
+          overflow-wrap:anywhere; word-break:break-word; }
+  /* Tabela-resumo de vulnerabilidades: larguras fixas para não estourar a página. */
+  table.vulns col.c-sev { width:11%; } table.vulns col.c-alvo { width:26%; }
+  table.vulns col.c-ach { width:45%; } table.vulns col.c-num { width:6%; }
   th { background:#f1f5f9; font-size:10px; text-transform:uppercase; color:#475569; }
   .kpis { display:flex; gap:10px; margin-top:12px; }
   .kpi { flex:1; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center; }
@@ -82,7 +86,7 @@ _TEMPLATE = Template(
   .evi { background:#0f172a; color:#e2e8f0; font-family:'DejaVu Sans Mono',monospace;
        font-size:9px; padding:8px; border-radius:6px; white-space:pre-wrap; word-break:break-all; }
   .meta { color:#475569; font-size:10px; } .pb { page-break-before: always; }
-  .rmatrix { border-collapse:collapse; margin:8px 0; width:auto; }
+  .rmatrix { border-collapse:collapse; margin:8px 0; width:auto; table-layout:auto; }
   .rmatrix td { width:40px; height:30px; text-align:center; color:#fff; font-weight:bold; border:2px solid #fff; }
   .rmatrix th { color:#64748b; font-size:9px; padding:3px; background:none; }
   .legal { background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px; font-size:10px; }
@@ -283,7 +287,10 @@ identificados em cada host. (A versão interativa está no painel &gt; Topologia
 
 <h2 class="pb">6. Vulnerabilidades encontradas</h2>
 <h3>Resumo geral</h3>
-<table><thead><tr><th>Sev</th><th>Alvo</th><th>Achado</th><th>CVSS</th>
+<table class="vulns">
+<colgroup><col class="c-sev"><col class="c-alvo"><col class="c-ach">
+  <col class="c-num"><col class="c-num"><col class="c-num"></colgroup>
+<thead><tr><th>Sev</th><th>Alvo</th><th>Achado</th><th>CVSS</th>
   <th>EPSS</th><th>KEV</th></tr></thead><tbody>
 {% for f in findings %}
 <tr>

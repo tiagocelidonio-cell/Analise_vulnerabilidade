@@ -56,6 +56,32 @@ def _is_ip(v: str) -> bool:
 
 from app.enrichment.exposure import impact_dims as _impact_dims  # noqa: E402
 
+_CAT_NOTE = {
+    "pagina_login": "Página/painel de autenticação exposto — alvo para ataque de credenciais.",
+    "arquivo_sensivel": "Arquivo sensível acessível — pode vazar segredos/código-fonte.",
+    "endpoint_api": "Endpoint de API exposto — avaliar autenticação/autorização (BOLA/IDOR).",
+    "diretorio_listado": "Listagem de diretório habilitada — arquivos expostos ao público.",
+    "protegido": "Recurso existe, porém protegido (exige autenticação).",
+}
+
+
+def _item_comment(f, d: dict) -> str:
+    """Comentário curto (1 linha) sobre o achado, para o clique na topologia."""
+    exp = d.get("exposure") or {}
+    if exp.get("reason"):
+        return str(exp["reason"])[:220]
+    cat = d.get("category")
+    if cat in _CAT_NOTE:
+        return _CAT_NOTE[cat]
+    if d.get("vuln"):
+        return f"Vulnerabilidade de {str(d['vuln']).upper()} — validar e corrigir."
+    title = (f.title or "").lower()
+    if f.port and "aberta" in title:
+        return f"Serviço {f.service or 'desconhecido'} exposto na porta {f.port}."
+    if d.get("cve_rule"):
+        return "CVE atribuído por regra (versão não detectada) — confirmar a versão real."
+    return ""
+
 
 @router.get("/engagements/{engagement_id}/topology")
 async def topology(
@@ -94,7 +120,8 @@ async def topology(
                 "title": f.title, "severity": sev,
                 "cve_ids": (f.cve_ids or [])[:8], "cvss": f.cvss,
                 "port": f.port, "service": f.service,
-                "exposure": (d.get("exposure") or {}).get("level_pt")})
+                "exposure": (d.get("exposure") or {}).get("level_pt"),
+                "comment": _item_comment(f, d)})
         techs = n.setdefault("techs", [])
         for t in d.get("technologies", []) or []:
             if t not in techs and len(techs) < 40:
@@ -119,6 +146,8 @@ async def topology(
                 if pn is not None:
                     pn["label"] = f"{k}: {v}"
                     pn["protection"] = True
+                    pn["comment"] = (f"Camada de proteção ({k}: {v}) — mérito da "
+                                     "equipe de segurança; ajuda a direcionar o teste.")
                     edges.add((tgt, pid))
 
         parent = (d.get("parent") or "").lower()

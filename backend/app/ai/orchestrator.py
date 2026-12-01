@@ -29,6 +29,13 @@ def _host(t: str) -> str:
     return (t or "").split("://")[-1].split("/")[0].split(":")[0].strip().lower()
 
 
+def _path(u: str) -> str:
+    """Caminho da URL (para listar as páginas de login de forma legível)."""
+    rest = (u or "").split("://")[-1]
+    i = rest.find("/")
+    return rest[i:] if i >= 0 else "/"
+
+
 def build_plan(eng, findings: list) -> dict:
     """Retorna {summary, actions:[...], authorized_exploitation}. Cada ação:
     {id, capability, collectors, profile, kind, targets, reason, priority, gated}.
@@ -55,9 +62,14 @@ def build_plan(eng, findings: list) -> dict:
     web_hosts = sorted({f.target for f, d in data
                         if (f.service in ("http", "https") or (f.port in _WEB_PORTS))
                         and f.target})
-    login_surfaces = sorted({f.target for f, d in data if d.get("category") == "pagina_login"})
-    api_surfaces = sorted({f.target for f, d in data
-                           if d.get("kind") == "api_surface" or d.get("category") == "endpoint_api"})
+    # Páginas de login: hosts (alvo do scan) + URLs específicas (para testar cada uma).
+    login_hosts = sorted({f.target for f, d in data
+                          if d.get("category") == "pagina_login" and f.target})
+    login_urls = sorted({d.get("url") for f, d in data
+                         if d.get("category") == "pagina_login" and d.get("url")})
+    api_hosts = sorted({f.target for f, d in data
+                        if (d.get("kind") == "api_surface" or d.get("category") == "endpoint_api")
+                        and f.target})
     confirmed = [f for f, d in data if d.get("validated")]
     inferred = [f for f, d in data
                 if (d.get("exposure") or {}).get("level") in ("inferido", "exposto")
@@ -65,13 +77,14 @@ def build_plan(eng, findings: list) -> dict:
 
     actions = []
 
-    def add(aid, cap, collectors, kind, targets, reason, priority, gated=False, profile="full"):
+    def add(aid, cap, collectors, kind, targets, reason, priority, gated=False,
+            profile="full", params=None):
         if not targets:
             return
         actions.append({
             "id": aid, "capability": cap, "collectors": collectors, "kind": kind,
             "targets": sorted(set(targets)), "reason": reason, "priority": priority,
-            "gated": gated, "profile": profile})
+            "gated": gated, "profile": profile, "params": params or {}})
 
     # ---- RECONHECIMENTO (base) ----
     if domains and not has_subdomain:
@@ -99,14 +112,20 @@ def build_plan(eng, findings: list) -> dict:
             "Registrar evidência visual dos serviços web.", 3)
 
     # ---- EXPLORAÇÃO (gated) ----
-    if login_surfaces:
+    if login_hosts:
+        n = len(login_urls) or len(login_hosts)
+        alvos = (", ".join(p for p in sorted({_path(u) for u in login_urls})[:6])
+                 if login_urls else "/")
         add("creds", "Ataque de Credenciais", ["cred_attack"], "exploit",
-            login_surfaces, "Página(s) de login exposta(s) — testar credenciais "
-            "fracas/padrão (anti-lockout). Requer autorização de exploração.",
-            2, gated=True)
-    if api_surfaces:
+            login_hosts,
+            f"{n} página(s) de login exposta(s) ({alvos}) — testar credenciais "
+            "fracas/padrão em TODAS elas (anti-lockout, para no 1º acerto). "
+            "Requer autorização de exploração.",
+            2, gated=True,
+            params={"cred_login_urls": login_urls} if login_urls else None)
+    if api_hosts:
         add("api", "Exploração de API", ["api_exploit"], "exploit",
-            api_surfaces, "Endpoint(s) de API exposto(s) — avaliar autorização "
+            api_hosts, "Endpoint(s) de API exposto(s) — avaliar autorização "
             "(BOLA/IDOR). Somente GET, não-destrutivo. Requer autorização.",
             2, gated=True)
     if web_hosts:

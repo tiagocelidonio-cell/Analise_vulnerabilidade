@@ -566,6 +566,7 @@ function AgentPanel({ engagement, onRan }) {
     try {
       await api.createScan(engagement.id, {
         targets: a.targets, collectors: a.collectors, profile: a.profile || "full",
+        params: a.params || {},
       });
       onRan && onRan();
     } catch (e) { window.alert(`Falha ao iniciar: ${e.message}`); }

@@ -28,6 +28,7 @@ export default function Topology({ engagement }) {
   const [stats, setStats] = useState({ nodes: 0, edges: 0, orphans: 0 });
   const [busy, setBusy] = useState("");
   const [chain, setChain] = useState(false);
+  const [chainsOpen, setChainsOpen] = useState(false);  // painel de cadeias recolhido
 
   // Realça a CADEIA DE ATAQUE: entradas (confirmado/exposto) + vizinhança; dim no resto.
   function toggleChain() {
@@ -250,6 +251,7 @@ export default function Topology({ engagement }) {
       node.connectedEdges().removeClass("dim");
       setSel({ id: d.id, type: d.type, risk: d.risk, findings: d.findings,
         items: d.items || [], techs: d.techs || [],
+        comment: d.comment || "", protection: !!d.protection,
         orphan: node.hasClass("orphan") });
     });
     cy.on("tap", (ev) => {
@@ -316,24 +318,32 @@ export default function Topology({ engagement }) {
 
       {data && (data.attack_paths || []).length > 0 && (
         <div className="card" style={{ marginTop: 10 }}>
-          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ margin: 0 }}>⚡ Cadeias de ataque ({data.attack_paths.length})</h3>
-            <span className="muted" style={{ fontSize: 12 }}>caminhos provados (CONFIRMADO) ou alcançáveis (EXPOSTO)</span>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "center",
+            cursor: "pointer" }} onClick={() => setChainsOpen((v) => !v)}>
+            <h3 style={{ margin: 0 }}>
+              <span style={{ display: "inline-block", width: 16 }}>{chainsOpen ? "▾" : "▸"}</span>
+              ⚡ Cadeias de ataque ({data.attack_paths.length})
+            </h3>
+            <span className="muted" style={{ fontSize: 12 }}>
+              {chainsOpen ? "caminhos provados (CONFIRMADO) ou alcançáveis (EXPOSTO)"
+                : "clique para expandir"}</span>
           </div>
-          <table className="t" style={{ marginTop: 6 }}>
-            <thead><tr><th>Exposição</th><th>Caminho (ativo → serviço → vulnerabilidade)</th><th>Impacto</th></tr></thead>
-            <tbody>
-              {data.attack_paths.map((p, i) => (
-                <tr key={i}>
-                  <td><span className="pill" style={{ background: p.level_raw === "confirmado" ? "#7f1d1d" : "#b91c1c", fontSize: 10 }}>{p.level}</span></td>
-                  <td style={{ fontSize: 12 }}>
-                    <b>{p.asset}</b> <span className="muted">→</span> {p.service} <span className="muted">→</span> {p.finding}
-                  </td>
-                  <td style={{ fontSize: 11 }}>{(p.impact || []).join(" · ")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {chainsOpen && (
+            <table className="t" style={{ marginTop: 6 }}>
+              <thead><tr><th>Exposição</th><th>Caminho (ativo → serviço → vulnerabilidade)</th><th>Impacto</th></tr></thead>
+              <tbody>
+                {data.attack_paths.map((p, i) => (
+                  <tr key={i}>
+                    <td><span className="pill" style={{ background: p.level_raw === "confirmado" ? "#7f1d1d" : "#b91c1c", fontSize: 10 }}>{p.level}</span></td>
+                    <td style={{ fontSize: 12 }}>
+                      <b>{p.asset}</b> <span className="muted">→</span> {p.service} <span className="muted">→</span> {p.finding}
+                    </td>
+                    <td style={{ fontSize: 11 }}>{(p.impact || []).join(" · ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       )}
 
@@ -351,6 +361,15 @@ export default function Topology({ engagement }) {
             </div>
             <button className="btn" style={{ padding: "2px 10px" }} onClick={() => setSel(null)}>✕</button>
           </div>
+
+          {sel.comment && (
+            <p style={{ margin: "8px 0 0", fontSize: 12.5,
+              padding: "6px 10px", borderRadius: 6,
+              background: sel.protection ? "#ecfdf3" : "#f3f4f6",
+              borderLeft: `3px solid ${sel.protection ? "#16a34a" : "var(--line)"}` }}>
+              {sel.protection ? "🛡 " : "💬 "}{sel.comment}
+            </p>
+          )}
 
           {sel.techs?.length > 0 && (
             <div style={{ marginTop: 8 }}>
@@ -378,7 +397,11 @@ export default function Topology({ engagement }) {
                     <tr key={i}>
                       <td><span className="pill" style={{ background: RISK_COLOR[it.severity] || "#475569", fontSize: 10 }}>{(it.severity || "info").toUpperCase()}</span></td>
                       <td style={{ fontSize: 10 }}>{it.exposure || "—"}</td>
-                      <td style={{ fontSize: 12 }}>{it.title}</td>
+                      <td style={{ fontSize: 12 }}>{it.title}
+                        {it.comment && (
+                          <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>💬 {it.comment}</div>
+                        )}
+                      </td>
                       <td>{it.cvss != null ? it.cvss.toFixed(1) : "—"}</td>
                       <td style={{ fontSize: 11 }}>
                         {(it.cve_ids || []).map((c, j) => (

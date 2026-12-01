@@ -173,7 +173,10 @@ def test_orchestrator():
 
         fs = [
             F(title="Porta 443 aberta", port=443, service="https", target="exemplo.com.br"),
-            F(service="https", port=443, target="exemplo.com.br", data={"category": "pagina_login"}),
+            F(service="https", port=443, target="exemplo.com.br",
+              data={"category": "pagina_login", "url": "https://exemplo.com.br/wp-login.php"}),
+            F(service="https", port=443, target="exemplo.com.br",
+              data={"category": "pagina_login", "url": "https://exemplo.com.br/admin"}),
             F(service="https", port=443, target="exemplo.com.br", data={"kind": "api_surface"}),
             F(service="subdomain", target="www.exemplo.com.br"),
             F(target="exemplo.com.br", data={"kind": "protection", "waf_cdn": ["Cloudflare"]}),
@@ -185,6 +188,10 @@ def test_orchestrator():
         p_off = build_plan(eng_off, fs)
         creds = next((a for a in p_off["actions"] if a["id"] == "creds"), None)
         check("login exposto → ataque de credenciais (gated)", creds is not None and creds["gated"])
+        urls = (creds or {}).get("params", {}).get("cred_login_urls", [])
+        check("cred_attack recebe TODAS as URLs de login descobertas",
+              set(urls) == {"https://exemplo.com.br/wp-login.php", "https://exemplo.com.br/admin"},
+              str(urls))
         check("exploração não autorizada", p_off["authorized_exploitation"] is False)
         # Ações apontam para coletores reais.
         from app.collectors import COLLECTORS
@@ -336,10 +343,33 @@ async def _amock_cred_attack():
     check("cred_attack: progresso/ETA no log", prog)
 
 
+async def _amock_backup_probe():
+    from app.exploitation.probes import probe_backup_files
+    # (a) painel catch-all: 200 com HTML de login para QUALQUER caminho.
+    def g_ca(h):
+        b = ("<!doctype html><html><head><title>painel</title></head>"
+             "<body><form><input type=password></form></body></html>")
+        h._send(200, b, "text/html")
+    with _Mock(8915, _json_handler(g_ca)):
+        async with __import__("httpx").AsyncClient(timeout=5) as c:
+            r = await probe_backup_files(c, "http://127.0.0.1:8915")
+    check("backup: catch-all/login NÃO vira falso-positivo", r is None)
+    # (b) backup REAL (SQL, não-HTML, caminho inexistente dá 404).
+    def g_real(h):
+        if h.path == "/backup.sql":
+            h._send(200, "-- MySQL dump\nCREATE TABLE t(id INT);", "application/sql")
+        else:
+            h._send(404, "no", "text/plain")
+    with _Mock(8916, _json_handler(g_real)):
+        async with __import__("httpx").AsyncClient(timeout=5) as c:
+            r = await probe_backup_files(c, "http://127.0.0.1:8916")
+    check("backup: dump SQL real É detectado", r is not None and "backup.sql" in (r.note or ""))
+
+
 def test_engines():
     section("6. Motores contra mocks locais")
     for coro in (_amock_web_content, _amock_content_discovery,
-                 _amock_api_exploit, _amock_cred_attack):
+                 _amock_api_exploit, _amock_cred_attack, _amock_backup_probe):
         try:
             asyncio.run(asyncio.wait_for(coro(), timeout=60))
         except Exception as e:  # noqa: BLE001

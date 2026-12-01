@@ -198,7 +198,10 @@ e valida, sem precisar de Postgres/Redis/navegador:
   template do relatório (Jinja renderiza sem erro).
 - Motores contra **mocks locais**: `web_content` catch-all (0 falsos num SPA),
   `content_discovery` (acha login/API/arquivo/dir), `api_exploit` (BOLA+IDOR),
-  `cred_attack` (acha credencial + progresso/ETA).
+  `cred_attack` (acha credencial + progresso/ETA), `probe_backup_files`
+  (painel/login catch-all **não** vira falso-positivo; dump SQL real é detectado).
+- Agente: o plano de credenciais carrega `params.cred_login_urls` com TODAS as
+  páginas de login descobertas (o `cred_attack` testa cada uma).
 
 Saída esperada: cada bloco imprime `OK`; o script termina com código 0 e
 `== SMOKE OK ==`. Qualquer `FAIL` aponta a regressão.
