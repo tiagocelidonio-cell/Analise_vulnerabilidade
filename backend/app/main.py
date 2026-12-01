@@ -15,6 +15,7 @@ logger = logging.getLogger("vulnscope")
 
 from app.api import auth as auth_api
 from app.api import (
+    agent,
     assets,
     audit,
     config as config_api,
@@ -121,6 +122,7 @@ app.include_router(topology.router, dependencies=_auth)
 app.include_router(intel.router, dependencies=_auth)
 app.include_router(netlookup.router, dependencies=_auth)
 app.include_router(wordlists.router, dependencies=_auth)
+app.include_router(agent.router, dependencies=_auth)
 
 
 @app.exception_handler(Exception)

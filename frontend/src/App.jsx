@@ -532,6 +532,122 @@ function ScopeEditor({ engagement, onSaved, onCancel }) {
   );
 }
 
+const AGENT_KIND = {
+  recon: { l: "Reconhecimento", bg: "#1c476b" },
+  web: { l: "Web", bg: "#0f766e" },
+  exploit: { l: "Exploração", bg: "#7f1d1d" },
+  validate: { l: "Validação", bg: "#92600a" },
+};
+
+function AgentPanel({ engagement, onRan }) {
+  const [plan, setPlan] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState("");
+  const [running, setRunning] = useState(null);  // id da ação em execução
+
+  const load = useCallback(async () => {
+    setLoading(true); setErr("");
+    try { setPlan(await api.agentPlan(engagement.id)); }
+    catch (e) { setErr(e.message); }
+    finally { setLoading(false); }
+  }, [engagement.id]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function approve(a) {
+    if (a.gated && !engagement.allow_exploitation) return;
+    if (!window.confirm(
+      `Aprovar e executar: ${a.capability}\n\n`
+      + `Alvos (${a.targets.length}): ${a.targets.slice(0, 8).join(", ")}`
+      + (a.targets.length > 8 ? " …" : "") + "\n\n"
+      + (a.gated ? "⚠ Ação de exploração (não-destrutiva), dentro do escopo autorizado.\n\n" : "")
+      + "O agente apenas recomenda; esta execução é sua.")) return;
+    setRunning(a.id);
+    try {
+      await api.createScan(engagement.id, {
+        targets: a.targets, collectors: a.collectors, profile: a.profile || "full",
+      });
+      onRan && onRan();
+    } catch (e) { window.alert(`Falha ao iniciar: ${e.message}`); }
+    finally { setRunning(null); }
+  }
+
+  return (
+    <div>
+      <div className="head">
+        <div>
+          <h2>🤖 Agente orquestrador</h2>
+          <p className="muted">
+            A IA planeja os próximos passos a partir dos achados. Você aprova cada
+            ação — nada roda sozinho, nada fora do escopo, sem DoS nem exploração
+            destrutiva.
+          </p>
+        </div>
+        <div className="row">
+          <button className="btn" onClick={load} disabled={loading}>
+            {loading ? "…" : "↻ Replanejar"}</button>
+        </div>
+      </div>
+
+      {err && <div className="err">{err}</div>}
+
+      {plan && (
+        <>
+          <div className="card" style={{ borderLeft: "3px solid #0fdb2b" }}>
+            <p style={{ margin: 0 }}>{plan.narrative || plan.summary}</p>
+            {plan.narrative && (
+              <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>{plan.summary}</p>
+            )}
+            {!engagement.allow_exploitation && (
+              <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>
+                🔒 Exploração não autorizada neste engagement — passos ofensivos ficam
+                bloqueados. Habilite em “Editar escopo” para liberá-los.
+              </p>
+            )}
+          </div>
+
+          {(!plan.actions || plan.actions.length === 0) && (
+            <div className="empty">
+              Nada a recomendar ainda. Rode uma varredura inicial (portas/rede) para
+              o agente ter o que planejar.
+            </div>
+          )}
+
+          {(plan.actions || []).map((a) => {
+            const k = AGENT_KIND[a.kind] || AGENT_KIND.recon;
+            const locked = a.gated && !engagement.allow_exploitation;
+            return (
+              <div className="card" key={a.id} style={{ opacity: locked ? 0.6 : 1 }}>
+                <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <div style={{ flex: 1 }}>
+                    <h3 style={{ margin: "0 0 4px" }}>
+                      {a.capability}
+                      <span className="pill" style={{ background: k.bg, marginLeft: 8, fontSize: 11 }}>{k.l}</span>
+                      {a.gated && (
+                        <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11 }}>
+                          {locked ? "🔒 requer autorização" : "exploração"}</span>
+                      )}
+                    </h3>
+                    <p style={{ margin: "0 0 6px" }}>{a.reason}</p>
+                    <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+                      Alvos ({a.targets.length}): {a.targets.slice(0, 6).join(", ")}
+                      {a.targets.length > 6 ? " …" : ""}
+                    </p>
+                  </div>
+                  <button className="btn primary" disabled={locked || running === a.id}
+                    onClick={() => approve(a)}>
+                    {running === a.id ? "iniciando…" : locked ? "bloqueado" : "Aprovar e executar"}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
+}
+
 function EngagementView({ engagement, onDeleted, onUpdated }) {
   const [scans, setScans] = useState([]);
   const [findings, setFindings] = useState([]);
@@ -701,6 +817,8 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
           onClick={() => setTab("dashboard")}>Dashboard</button>
         <button className={`tab ${tab === "tools" ? "active" : ""}`}
           onClick={() => setTab("tools")}>Nova varredura</button>
+        <button className={`tab ${tab === "agent" ? "active" : ""}`}
+          onClick={() => setTab("agent")}>🤖 Agente</button>
         <button className={`tab ${tab === "assets" ? "active" : ""}`}
           onClick={() => setTab("assets")}>Ativos</button>
         <button className={`tab ${tab === "ops" ? "active" : ""}`}
@@ -714,6 +832,8 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
       {tab === "dashboard" && <Dashboard engagement={engagement} />}
       {tab === "tools" && <ToolCatalog engagement={engagement}
         onUpdated={onUpdated} onRan={() => { setTab("ops"); refresh(); }} />}
+      {tab === "agent" && <AgentPanel engagement={engagement}
+        onRan={() => { setTab("ops"); refresh(); }} />}
       {tab === "assets" && <Assets engagement={engagement} onUpdated={onUpdated} />}
       {tab === "topo" && <Topology engagement={engagement} />}
       {tab === "docs" && <Documents engagement={engagement} />}

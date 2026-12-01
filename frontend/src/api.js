@@ -114,6 +114,7 @@ export const api = {
   deleteFindings: (id, ids) => req(`/engagements/${id}/findings/delete`, { method: "POST", body: JSON.stringify({ ids }) }),
   updateFinding: (fid, body) => req(`/findings/${fid}`, { method: "PATCH", body: JSON.stringify(body) }),
   reenrichCves: (id) => req(`/engagements/${id}/reenrich-cves`, { method: "POST" }),
+  agentPlan: (id) => req(`/engagements/${id}/agent/plan`),
   listFindings: (id) => req(`/engagements/${id}/findings`),
   risk: (id) => req(`/engagements/${id}/risk`),
   assets: (id) => req(`/engagements/${id}/assets`),

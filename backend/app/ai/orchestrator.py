@@ -1,0 +1,174 @@
+"""Agente ORQUESTRADOR (operador-no-loop).
+
+A IA PLANEJA o próximo passo do engagement a partir dos fatos já provados; o
+OPERADOR aprova cada ação antes de executar. Nada roda sozinho, nada fora do
+escopo, nada destrutivo.
+
+O planejador é DETERMINÍSTICO (regras sobre o estado atual) — confiável e seguro.
+A IA (Claude), quando há chave, escreve a NARRATIVA estratégica por cima do mesmo
+plano (sem inventar ações). Cada ação aponta para capacidades que já existem
+(coletores), com alvos e justificativa; ações de exploração ficam marcadas como
+`gated` (exigem autorização de exploração no engagement).
+"""
+from __future__ import annotations
+
+import ipaddress
+
+_WEB_PORTS = {80, 443, 8080, 8443, 8000, 3000, 9000, 8081, 8888, 5000}
+
+
+def _is_ip(v: str) -> bool:
+    try:
+        ipaddress.ip_address((v or "").split("/")[0])
+        return True
+    except ValueError:
+        return False
+
+
+def _host(t: str) -> str:
+    return (t or "").split("://")[-1].split("/")[0].split(":")[0].strip().lower()
+
+
+def build_plan(eng, findings: list) -> dict:
+    """Retorna {summary, actions:[...], authorized_exploitation}. Cada ação:
+    {id, capability, collectors, profile, kind, targets, reason, priority, gated}.
+    priority: 1 (faça primeiro) .. 5."""
+    scope = list(eng.scope or [])
+    allow_expl = bool(getattr(eng, "allow_exploitation", False)
+                      or getattr(eng, "allow_intrusive", False))
+
+    domains = [s for s in scope if not _is_ip(s) and "." in s]
+    host_targets = [s for s in scope if s]
+
+    data = [(f, f.data or {}) for f in findings]
+
+    def any_where(pred):
+        return any(pred(f, d) for f, d in data)
+
+    has_ports = any_where(lambda f, d: f.port and "aberta" in (f.title or "").lower())
+    has_subdomain = any_where(lambda f, d: f.service == "subdomain")
+    has_protection = any_where(lambda f, d: d.get("kind") in ("protection", "protection_absent"))
+    has_web_content = any_where(lambda f, d: d.get("source") in ("web_content", "content_discovery") or d.get("path"))
+    has_tech = any_where(lambda f, d: d.get("technologies"))
+    has_screenshot = any_where(lambda f, d: f.service == "screenshot")
+
+    web_hosts = sorted({f.target for f, d in data
+                        if (f.service in ("http", "https") or (f.port in _WEB_PORTS))
+                        and f.target})
+    login_surfaces = sorted({f.target for f, d in data if d.get("category") == "pagina_login"})
+    api_surfaces = sorted({f.target for f, d in data
+                           if d.get("kind") == "api_surface" or d.get("category") == "endpoint_api"})
+    confirmed = [f for f, d in data if d.get("validated")]
+    inferred = [f for f, d in data
+                if (d.get("exposure") or {}).get("level") in ("inferido", "exposto")
+                and not d.get("validated")]
+
+    actions = []
+
+    def add(aid, cap, collectors, kind, targets, reason, priority, gated=False, profile="full"):
+        if not targets:
+            return
+        actions.append({
+            "id": aid, "capability": cap, "collectors": collectors, "kind": kind,
+            "targets": sorted(set(targets)), "reason": reason, "priority": priority,
+            "gated": gated, "profile": profile})
+
+    # ---- RECONHECIMENTO (base) ----
+    if domains and not has_subdomain:
+        add("subenum", "Enumeração de Ativos", ["subdomain_enum"], "recon",
+            domains, "Há domínio(s) no escopo e nenhum subdomínio mapeado — "
+            "descobrir a superfície antes de aprofundar.", 1)
+    if domains and not has_protection:
+        add("netrecon", "Rede e Proteções", ["net_recon"], "recon",
+            domains, "Mapear DNS/hospedagem e as camadas de proteção (WAF/e-mail/"
+            "DMARC) — orienta todo o resto do teste.", 1)
+    if host_targets and not has_ports:
+        add("ports", "Descoberta de Portas", ["port_scan"], "recon",
+            host_targets, "Nenhuma porta/serviço descoberto ainda — é a base para "
+            "achar vulnerabilidades por versão.", 1)
+
+    # ---- WEB ----
+    web_for_scan = web_hosts or [h for h in host_targets if not _is_ip(h)] or host_targets
+    if web_for_scan and not has_web_content:
+        add("web", "Varredura Web", ["http_probe", "web_content", "content_discovery",
+                                      "tech_detect", "web_vuln"], "web",
+            web_for_scan, "Serviço(s) web identificado(s) sem varredura de conteúdo/"
+            "vulnerabilidades — mapear login/API/arquivos e checar vulnerabilidades.", 2)
+    if web_hosts and not has_screenshot:
+        add("shot", "Captura de Tela", ["screenshot"], "web", web_hosts,
+            "Registrar evidência visual dos serviços web.", 3)
+
+    # ---- EXPLORAÇÃO (gated) ----
+    if login_surfaces:
+        add("creds", "Ataque de Credenciais", ["cred_attack"], "exploit",
+            login_surfaces, "Página(s) de login exposta(s) — testar credenciais "
+            "fracas/padrão (anti-lockout). Requer autorização de exploração.",
+            2, gated=True)
+    if api_surfaces:
+        add("api", "Exploração de API", ["api_exploit"], "exploit",
+            api_surfaces, "Endpoint(s) de API exposto(s) — avaliar autorização "
+            "(BOLA/IDOR). Somente GET, não-destrutivo. Requer autorização.",
+            2, gated=True)
+    if web_hosts:
+        add("webexp", "Exploração Web (XSS/SQLi)", ["web_exploit"], "exploit",
+            web_hosts, "Confirmar XSS/SQLi nos pontos de injeção (não-destrutivo). "
+            "Requer autorização de exploração.", 3, gated=True)
+
+    # ---- VALIDAÇÃO (gated) ----
+    if inferred:
+        tgs = sorted({f.target for f in inferred if f.target})
+        add("validate", "Validação avançada", ["validate_intrusive"], "validate",
+            tgs, f"{len(inferred)} achado(s) EXPOSTO/INFERIDO sem prova — validar "
+            "para confirmar (ou descartar) a exposição real. Requer autorização.",
+            3, gated=True)
+
+    # Ordena por prioridade; não-gated primeiro dentro da mesma prioridade.
+    actions.sort(key=lambda a: (a["priority"], a["gated"]))
+
+    # Resumo determinístico (a IA pode reescrever por cima).
+    if not actions:
+        summary = ("Nada a recomendar no momento: rode uma varredura inicial "
+                   "(portas/rede) para o agente ter o que planejar.")
+    else:
+        nxt = actions[0]
+        summary = (f"Estado atual: {len(findings)} achado(s), {len(web_hosts)} host(s) "
+                   f"web, {len(confirmed)} exploração(ões) confirmada(s). "
+                   f"Próximo passo recomendado: {nxt['capability']}. "
+                   + ("Exploração autorizada — posso sugerir passos ofensivos."
+                      if allow_expl else
+                      "Exploração NÃO autorizada — passos ofensivos ficam bloqueados "
+                      "até o opt-in no engagement."))
+
+    return {"summary": summary, "actions": actions,
+            "authorized_exploitation": allow_expl,
+            "confirmed_count": len(confirmed)}
+
+
+async def narrate_plan(eng, plan: dict) -> str | None:
+    """IA reescreve o resumo do plano (estratégia), sem inventar ações. None se
+    não houver chave/erro → usa o resumo determinístico."""
+    from app.ai.agent import analyst
+    client = analyst._get_client()
+    if client is None:
+        return None
+    import json as _json
+
+    from app.config import settings
+    sys = (
+        "Você é um pentester líder orientando um operador autorizado. Recebe o "
+        "ESTADO e o PLANO (ações já decididas por regras). Escreva 2-4 frases de "
+        "estratégia: por que esta ordem, o que esperar, e o lembrete de que cada "
+        "passo exige aprovação do operador e respeita o escopo (sem DoS, sem "
+        "exploração destrutiva). NÃO invente ações novas; baseie-se só no plano.")
+    ctx = {"cliente": eng.client_name, "escopo": eng.scope,
+           "exploracao_autorizada": plan["authorized_exploitation"],
+           "acoes": [{"capacidade": a["capability"], "tipo": a["kind"],
+                      "motivo": a["reason"], "gated": a["gated"]} for a in plan["actions"]]}
+    try:
+        msg = await client.messages.create(
+            model=settings.ai_model, max_tokens=400, system=sys,
+            messages=[{"role": "user", "content": _json.dumps(ctx, ensure_ascii=False)}])
+        txt = "".join(b.text for b in msg.content if b.type == "text").strip()
+        return txt or None
+    except Exception:  # noqa: BLE001
+        return None

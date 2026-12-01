@@ -191,9 +191,11 @@ Mínimo obrigatório antes de pedir `git pull` na VM:
 O script roda DENTRO do container (`docker compose exec api python3 smoke_test.py`)
 e valida, sem precisar de Postgres/Redis/navegador:
 - Import de `app.main` e contagem de rotas (regressão de registro de rota).
-- Lógica pura: regra de CVE (menor severidade), seleção de credenciais
-  (`_build_pairs`), fingerprints de rede (`netinfo`), conclusão do relatório
-  (`_conclusion`), template do relatório (Jinja renderiza sem erro).
+- Lógica pura: regra de CVE (menor severidade), nível de exposição (AEV) e matriz
+  re-pesada, **plano do agente orquestrador** (`build_plan`: recon primeiro, ações
+  de exploração gated, coletores reais), seleção de credenciais (`_build_pairs`),
+  fingerprints de rede (`netinfo`), conclusão do relatório (`_conclusion`),
+  template do relatório (Jinja renderiza sem erro).
 - Motores contra **mocks locais**: `web_content` catch-all (0 falsos num SPA),
   `content_discovery` (acha login/API/arquivo/dir), `api_exploit` (BOLA+IDOR),
   `cred_attack` (acha credencial + progresso/ETA).
@@ -257,5 +259,27 @@ Para cada onda/feature nova, acrescentar aqui:
     **"Cadeias de ataque"** lista ativo → serviço → vuln → impacto.
   - Relatório: subseção **"Cadeias de ataque"** na Conclusão.
 - **Regressão afetada**: 8 (topologia), 9 (relatório).
-- **AEV concluída** (fatias 1–3). Próxima onda: Agente de IA orquestrador OU
-  Serviço contínuo + portal do cliente.
+- **AEV concluída** (fatias 1–3).
+
+### [Agente orquestrador] — fatia 1 (Próximos passos, operador-no-loop) ✅
+- **Objetivo**: a IA lê o estado do engagement e recomenda as próximas ações
+  priorizadas; **o operador aprova cada uma** (nada roda sozinho, nada fora do
+  escopo, sem DoS/exploração destrutiva).
+- **Automático** (em `smoke_test.py`, seção "4c. Agente orquestrador"):
+  - Engagement novo (só escopo) → plano recomenda reconhecimento (subenum/netrecon/ports).
+  - Login exposto → ação **Ataque de Credenciais** marcada `gated`.
+  - Exploração desautorizada → `authorized_exploitation=False`; autorizada → `True`.
+  - **Toda ação aponta para coletores que existem** (`COLLECTORS` + validate/validate_intrusive).
+- **[E2E]**:
+  - Aba **"🤖 Agente"** no cliente: mostra resumo/narrativa + lista de ações com
+    motivo, tipo (Reconhecimento/Web/Exploração/Validação) e alvos.
+  - **"Replanejar"** recarrega o plano após um scan (as ações já feitas somem).
+  - **"Aprovar e executar"** inicia o scan da ação e leva para **Achados**.
+  - Sem autorização de exploração: ações ofensivas aparecem **🔒 bloqueadas**
+    (botão desabilitado); com autorização, ficam liberadas.
+  - Sem chave de IA: cai no resumo determinístico (sem narrativa) — ainda funcional.
+- **Governança**: o plano só recomenda; a execução passa pelos gates do
+  `create_scan` (autorização + escopo + teto de hosts); exploração exige `allow_exploitation`.
+- **Regressão afetada**: 3 (scans), 6 (exploração gated).
+- Próxima fatia/onda: encadeamento automático pós-aprovação (agentes especialistas)
+  e narrativa da cadeia no relatório; OU Serviço contínuo + portal do cliente.

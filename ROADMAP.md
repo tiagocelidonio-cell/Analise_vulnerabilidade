@@ -348,13 +348,20 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 
 #### Onda Agente IA — Pentest assistido por agentes (operador-no-loop) 🟠
 > Alinha ao mercado (orquestrador + especialistas) SEM virar exploração autônoma.
-- [ ] **Agente orquestrador**: planeja o próximo passo do engagement a partir dos
-  achados (recon → validar → sugerir exploração), **o operador aprova cada passo**.
+- [x] **Agente orquestrador — fatia 1 (Próximos passos):** planeja o próximo passo
+  do engagement a partir dos achados (recon → web → validar → sugerir exploração),
+  **o operador aprova cada ação** (aba “🤖 Agente” → “Aprovar e executar”). Motor
+  determinístico (regras sobre o estado) + narrativa estratégica da IA por cima.
+  Ações de exploração vêm `gated` (bloqueadas sem autorização de exploração).
+  `app/ai/orchestrator.py` (`build_plan`/`narrate_plan`), `GET /engagements/{id}/agent/plan`.
 - [ ] **Agentes especialistas** (recon, web, credenciais, API) acionados pelo
-  orquestrador, sempre no escopo, não-destrutivos, com evidência.
+  orquestrador, sempre no escopo, não-destrutivos, com evidência. *(parcial: o plano
+  já aciona os coletores existentes; falta o encadeamento automático pós-aprovação.)*
 - [ ] **Narrativa automática da cadeia de ataque** para o relatório (a IA descreve
   o caminho **provado**, nunca inventado).
 - [ ] Trava dura: nada executa fora do escopo nem sem aprovação; sem DoS/RCE.
+  *(fatia 1 já respeita: plano só recomenda; execução passa pelos gates do `create_scan`;
+  exploração exige `allow_exploitation`.)*
 
 #### Onda Serviço/CTEM — vender como serviço contínuo 🟢
 > O pedido central: uma plataforma para **vender** pentest/análise.

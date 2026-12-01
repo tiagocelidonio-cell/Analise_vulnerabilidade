@@ -152,6 +152,55 @@ def test_exposure():
         check("exposure importa", False, repr(e))
 
 
+def test_orchestrator():
+    section("4c. Agente orquestrador — plano (operador-no-loop)")
+    try:
+        from types import SimpleNamespace as NS
+        from app.ai.orchestrator import build_plan
+
+        def F(**k):
+            k.setdefault("title", ""); k.setdefault("service", None)
+            k.setdefault("port", None); k.setdefault("target", None)
+            k.setdefault("data", {})
+            return NS(**k)
+
+        # Engagement novo (só escopo) → recon primeiro.
+        eng0 = NS(scope=["exemplo.com.br"], allow_exploitation=False,
+                  allow_intrusive=False, client_name="C")
+        p0 = build_plan(eng0, [])
+        ids0 = [a["id"] for a in p0["actions"]]
+        check("plano inicial recomenda recon", {"subenum", "netrecon", "ports"} <= set(ids0), str(ids0))
+
+        fs = [
+            F(title="Porta 443 aberta", port=443, service="https", target="exemplo.com.br"),
+            F(service="https", port=443, target="exemplo.com.br", data={"category": "pagina_login"}),
+            F(service="https", port=443, target="exemplo.com.br", data={"kind": "api_surface"}),
+            F(service="subdomain", target="www.exemplo.com.br"),
+            F(target="exemplo.com.br", data={"kind": "protection", "waf_cdn": ["Cloudflare"]}),
+            F(target="exemplo.com.br", data={"source": "web_content", "path": "/"}),
+        ]
+        # Exploração OFF → ações ofensivas existem, porém gated.
+        eng_off = NS(scope=["exemplo.com.br"], allow_exploitation=False,
+                     allow_intrusive=False, client_name="C")
+        p_off = build_plan(eng_off, fs)
+        creds = next((a for a in p_off["actions"] if a["id"] == "creds"), None)
+        check("login exposto → ataque de credenciais (gated)", creds is not None and creds["gated"])
+        check("exploração não autorizada", p_off["authorized_exploitation"] is False)
+        # Ações apontam para coletores reais.
+        from app.collectors import COLLECTORS
+        bad = [c for a in p_off["actions"] for c in a["collectors"]
+               if c not in COLLECTORS and c not in ("validate", "validate_intrusive")]
+        check("ações mapeiam coletores existentes", not bad, str(bad))
+
+        # Exploração ON → autorizado.
+        eng_on = NS(scope=["exemplo.com.br"], allow_exploitation=True,
+                    allow_intrusive=False, client_name="C")
+        p_on = build_plan(eng_on, fs)
+        check("exploração autorizada libera plano ofensivo", p_on["authorized_exploitation"] is True)
+    except Exception as e:  # noqa: BLE001
+        check("orchestrator importa", False, repr(e))
+
+
 def test_netinfo():
     section("4. Fingerprints de rede (netinfo)")
     try:
@@ -302,6 +351,7 @@ def main():
     test_imports_routes()
     test_cve_rule()
     test_exposure()
+    test_orchestrator()
     test_credscan_logic()
     test_netinfo()
     test_report()
