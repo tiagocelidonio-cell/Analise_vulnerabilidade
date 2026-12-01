@@ -195,6 +195,19 @@ _TEMPLATE = Template(
 <ul>{% for e in conclusion.achados.exploited %}<li>{{ e }}</li>{% endfor %}</ul>
 {% endif %}
 
+{% if conclusion.achados.cadeias %}
+<h3>Cadeias de ataque (caminhos acionáveis)</h3>
+<p class="muted small">Caminho do ativo exposto até o impacto, para os achados
+   <b>confirmados</b> (exploração provada) e <b>expostos</b> (alcançáveis sem proteção).</p>
+<table><thead><tr><th>Exposição</th><th>Caminho (ativo → serviço → vulnerabilidade)</th><th>Impacto</th></tr></thead><tbody>
+{% for c in conclusion.achados.cadeias %}
+<tr><td><span class="pill" style="background:{{ '#7f1d1d' if c.level_raw == 'confirmado' else '#b91c1c' }}">{{ c.level }}</span></td>
+    <td><strong>{{ c.asset }}</strong> → {{ c.service }} → {{ c.finding }}</td>
+    <td>{{ c.impact }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endif %}
+
 <h3>Implicações — riscos para o negócio</h3>
 <p class="muted small">Além do que foi explorado, o que um atacante poderia obter,
    nas dimensões de confidencialidade, integridade, disponibilidade e privacidade.{%
@@ -470,6 +483,21 @@ def _conclusion(findings: list, surface: dict) -> dict:
         f"{f.title} — {f.target}{(':' + str(f.port)) if f.port else ''}"
         for f in exploited]
 
+    # AEV — cadeias de ataque (confirmado/exposto): ativo → serviço → vuln → impacto.
+    from app.enrichment.exposure import impact_dims as _imp
+    cadeias = []
+    for f in findings:
+        exp = (f.data or {}).get("exposure") or {}
+        if exp.get("level") not in ("confirmado", "exposto"):
+            continue
+        svc = f"{f.port}/{f.service or 'tcp'}" if f.port else (f.service or "web")
+        cadeias.append({
+            "asset": f.target or "", "service": svc, "finding": f.title,
+            "level": exp.get("level_pt") or exp.get("level", "").upper(),
+            "level_raw": exp.get("level"),
+            "impact": " · ".join(_imp(f.data or {}))})
+    cadeias.sort(key=lambda c: 0 if c["level_raw"] == "confirmado" else 1)
+
     partes = []
     for s, lbl in (("critical", "crítico(s)"), ("high", "alto(s)"),
                    ("medium", "médio(s)"), ("low", "baixo(s)")):
@@ -574,7 +602,8 @@ def _conclusion(findings: list, surface: dict) -> dict:
         "fatos": fatos,
         "protecoes": protecoes,
         "achados": {"resumo": resumo, "exploited": exploited_list,
-                    "sev_counts": sevc, "cve_n": cve_n, "exposure": exp_counts},
+                    "sev_counts": sevc, "cve_n": cve_n, "exposure": exp_counts,
+                    "cadeias": cadeias},
         "implicacoes": implicacoes,
         "implicacoes_ai": False,
         "ai_context": ai_context,

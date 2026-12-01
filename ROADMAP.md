@@ -341,8 +341,10 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 - [x] **Matriz re-pesada pela exposição**: a probabilidade da matriz deriva do
   nível de exposição; `mitigado`+KEV tem teto 2 (diferencial AEV). *(fatia 2)*
 - [x] EPSS/KEV como **filtro** que eleva, não veredito final. *(fatia 2)*
-- [ ] **Cadeia até o impacto**: desenhar o caminho (exposto → explorável →
-  dado/priv) na topologia, destacando o ataque provado. *(fatia 3 — a fazer)*
+- [x] **Cadeia até o impacto**: topologia marca nós de ENTRADA (confirmado/
+  exposto) com anel vermelho, botão "⚡ Cadeia" realça o caminho, painel lista
+  ativo → serviço → vuln → impacto; relatório traz a subseção "Cadeias de
+  ataque". *(fatia 3 — AEV concluída)*
 
 #### Onda Agente IA — Pentest assistido por agentes (operador-no-loop) 🟠
 > Alinha ao mercado (orquestrador + especialistas) SEM virar exploração autônoma.

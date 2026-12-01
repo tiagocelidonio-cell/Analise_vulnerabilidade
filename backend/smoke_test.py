@@ -144,6 +144,10 @@ def test_exposure():
         check("mitigado+KEV → teto 2 (diferencial AEV)",
               P({"exposure": {"level": "mitigado"}, "in_kev": True}) == 2)
         check("sem exposição → legado (KEV=5)", P({"in_kev": True}) == 5)
+        # Cadeia de ataque — impacto por tipo.
+        from app.enrichment.exposure import impact_dims
+        check("impacto SQLi = C+I", impact_dims({"vuln": "sqli"}) == ["Confidencialidade", "Integridade"])
+        check("impacto IDOR inclui Privacidade", "Privacidade" in impact_dims({"vuln": "idor"}))
     except Exception as e:  # noqa: BLE001
         check("exposure importa", False, repr(e))
 

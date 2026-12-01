@@ -245,5 +245,17 @@ Para cada onda/feature nova, acrescentar aqui:
     mitigados descem; confirmados/expostos sobem).
   - Topologia: ao clicar num nó, a tabela de riscos mostra a coluna **Exposição**.
 - **Regressão afetada**: seções 9 (relatório/matriz), 8 (topologia), Overview.
-- **Próxima fatia (a fazer)**: cadeia exposto→explorável→impacto desenhada na
-  topologia (destacar o caminho de ataque provado).
+
+### [AEV — Validação de Exposição] — fatia 3 (cadeia de ataque) ✅
+- **Objetivo**: mostrar o caminho ativo → serviço → vulnerabilidade → impacto
+  para os achados confirmados/expostos.
+- **Automático** (smoke): `impact_dims` (SQLi=C+I, IDOR inclui Privacidade);
+  cadeias renderizam no template do relatório.
+- **[E2E]**:
+  - Topologia: nós de ENTRADA (confirmado/exposto) com **anel vermelho**; botão
+    **"⚡ Cadeia"** dim no resto e realça as entradas + vizinhança; painel
+    **"Cadeias de ataque"** lista ativo → serviço → vuln → impacto.
+  - Relatório: subseção **"Cadeias de ataque"** na Conclusão.
+- **Regressão afetada**: 8 (topologia), 9 (relatório).
+- **AEV concluída** (fatias 1–3). Próxima onda: Agente de IA orquestrador OU
+  Serviço contínuo + portal do cliente.

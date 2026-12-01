@@ -54,6 +54,9 @@ def _is_ip(v: str) -> bool:
         return False
 
 
+from app.enrichment.exposure import impact_dims as _impact_dims  # noqa: E402
+
+
 @router.get("/engagements/{engagement_id}/topology")
 async def topology(
     eng: Engagement = Depends(require_engagement_access),
@@ -134,7 +137,34 @@ async def topology(
                 add_item(sn, f, sev, d)
                 edges.add((tgt, sid))
 
+    # AEV — CADEIA DE ATAQUE: para cada achado CONFIRMADO/EXPOSTO, o caminho
+    # ativo → serviço → vulnerabilidade → impacto. Marca os nós de ENTRADA.
+    attack_paths = []
+    _sr = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+    for f in findings:
+        d = f.data or {}
+        exp = d.get("exposure") or {}
+        lvl = exp.get("level")
+        if lvl not in ("confirmado", "exposto"):
+            continue
+        tgt = f.target or ""
+        sev = f.severity.value if hasattr(f.severity, "value") else str(f.severity)
+        service = (f"{f.port}/{f.service or 'tcp'}" if f.port else (f.service or "web"))
+        attack_paths.append({
+            "asset": tgt, "service": service, "finding": f.title,
+            "level": exp.get("level_pt") or lvl.upper(), "level_raw": lvl,
+            "severity": sev, "impact": _impact_dims(d)})
+        for nid in (tgt, (f"{tgt}:{f.port}" if f.port else None)):
+            if nid and nid in nodes:
+                nn = nodes[nid]
+                if lvl == "confirmado" or nn.get("entry_level") != "confirmado":
+                    nn["entry"] = True
+                    nn["entry_level"] = lvl
+    attack_paths.sort(key=lambda p: (0 if p["level_raw"] == "confirmado" else 1,
+                                     _sr.get(p["severity"], 5)))
+
     node_ids = set(nodes.keys())
     edge_list = [{"source": s, "target": t} for (s, t) in edges
                  if s in node_ids and t in node_ids]
-    return {"nodes": list(nodes.values()), "edges": edge_list}
+    return {"nodes": list(nodes.values()), "edges": edge_list,
+            "attack_paths": attack_paths}

@@ -31,6 +31,25 @@ _LEVEL_COLOR = {
 }
 
 
+def impact_dims(data: dict | None) -> list[str]:
+    """Dimensões de impacto (C/I/D + Privacidade) pelo tipo de achado — usado na
+    cadeia de ataque (o que um atacante compromete)."""
+    d = data or {}
+    v = d.get("vuln")
+    cat = d.get("category")
+    if v == "sqli":
+        return ["Confidencialidade", "Integridade"]
+    if v == "xss":
+        return ["Confidencialidade"]
+    if v == "weak_credentials":
+        return ["Confidencialidade", "Integridade"]
+    if v in ("idor", "broken_auth"):
+        return ["Confidencialidade", "Privacidade"]
+    if cat in ("arquivo_sensivel", "diretorio_listado"):
+        return ["Confidencialidade"]
+    return ["Confidencialidade"]
+
+
 def compute_exposure(data: dict | None, cve_ids=None, in_kev: bool = False,
                      host_protected: bool = False) -> dict:
     """Classifica a exposição de UM achado a partir de sinais que já temos.

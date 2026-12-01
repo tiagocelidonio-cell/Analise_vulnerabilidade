@@ -27,6 +27,24 @@ export default function Topology({ engagement }) {
   const [sel, setSel] = useState(null);
   const [stats, setStats] = useState({ nodes: 0, edges: 0, orphans: 0 });
   const [busy, setBusy] = useState("");
+  const [chain, setChain] = useState(false);
+
+  // Realça a CADEIA DE ATAQUE: entradas (confirmado/exposto) + vizinhança; dim no resto.
+  function toggleChain() {
+    const cy = cyRef.current;
+    if (!cy) return;
+    const on = !chain; setChain(on);
+    setSel(null);
+    if (on) {
+      cy.elements().addClass("dim");
+      const entry = cy.nodes("[entry = 1]");
+      entry.removeClass("dim");
+      entry.connectedEdges().removeClass("dim");
+      entry.connectedEdges().connectedNodes().removeClass("dim");
+    } else {
+      cy.elements().removeClass("dim");
+    }
+  }
   const [fs, setFs] = useState(false);
 
   const load = useCallback(async () => {
@@ -142,7 +160,7 @@ export default function Topology({ engagement }) {
       ...data.nodes.map((n) => ({
         data: { id: n.id, label: n.label, type: n.type, risk: n.risk,
           findings: n.findings, items: n.items || [], techs: n.techs || [],
-          protection: n.protection ? 1 : 0 },
+          protection: n.protection ? 1 : 0, entry: n.entry ? 1 : 0 },
       })),
       ...data.edges.map((e, i) => ({ data: { id: `e${i}`, source: e.source, target: e.target } })),
     ];
@@ -183,6 +201,11 @@ export default function Topology({ engagement }) {
             "border-width": 3, "border-color": "#d97706", "border-style": "dashed",
             "background-color": "#fbbf24",
           },
+        },
+        // Nó de ENTRADA de cadeia de ataque (achado confirmado/exposto): anel vermelho.
+        {
+          selector: 'node[entry = 1]',
+          style: { "border-width": 4, "border-color": "#dc2626", "border-style": "double" },
         },
         { selector: "node:selected", style: { "border-width": 4, "border-color": "#0a7d2b", "border-style": "solid" } },
         { selector: "node.dim", style: { "opacity": 0.2 } },
@@ -260,6 +283,10 @@ export default function Topology({ engagement }) {
           <button title="Ajustar à tela" onClick={() => cyRef.current && cyRef.current.fit(undefined, 30)}>⤢</button>
           <button title={fs ? "Sair da tela cheia" : "Tela cheia"} onClick={toggleFs}>{fs ? "✕" : "⛶"}</button>
           <span className="sep" />
+          <button title="Realçar a cadeia de ataque (achados confirmados/expostos)"
+            onClick={toggleChain} style={chain ? { background: "#fee2e2", borderColor: "#dc2626" } : undefined}>
+            ⚡ Cadeia</button>
+          <span className="sep" />
           <button title="Exportar imagem PNG" onClick={exportPng}>🖼️ PNG</button>
           <button title="Exportar PowerPoint editável (.pptx)" onClick={exportPpt} disabled={busy === "ppt"}>
             {busy === "ppt" ? "…" : "📊 PPT"}</button>
@@ -286,6 +313,29 @@ export default function Topology({ engagement }) {
       {!data && <div className="muted" style={{ marginTop: 8 }}>Carregando…</div>}
       {data && data.nodes.length === 0 && <p className="muted" style={{ marginTop: 8 }}>
         Sem dados para o grafo. Rode varreduras (portas, subdomínios, web).</p>}
+
+      {data && (data.attack_paths || []).length > 0 && (
+        <div className="card" style={{ marginTop: 10 }}>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+            <h3 style={{ margin: 0 }}>⚡ Cadeias de ataque ({data.attack_paths.length})</h3>
+            <span className="muted" style={{ fontSize: 12 }}>caminhos provados (CONFIRMADO) ou alcançáveis (EXPOSTO)</span>
+          </div>
+          <table className="t" style={{ marginTop: 6 }}>
+            <thead><tr><th>Exposição</th><th>Caminho (ativo → serviço → vulnerabilidade)</th><th>Impacto</th></tr></thead>
+            <tbody>
+              {data.attack_paths.map((p, i) => (
+                <tr key={i}>
+                  <td><span className="pill" style={{ background: p.level_raw === "confirmado" ? "#7f1d1d" : "#b91c1c", fontSize: 10 }}>{p.level}</span></td>
+                  <td style={{ fontSize: 12 }}>
+                    <b>{p.asset}</b> <span className="muted">→</span> {p.service} <span className="muted">→</span> {p.finding}
+                  </td>
+                  <td style={{ fontSize: 11 }}>{(p.impact || []).join(" · ")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {sel && (
         <div className="card" style={{ marginTop: 10 }}>
