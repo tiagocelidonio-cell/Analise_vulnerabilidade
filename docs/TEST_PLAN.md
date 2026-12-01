@@ -216,10 +216,21 @@ Para cada onda/feature nova, acrescentar aqui:
 - Regressão afetada: <quais seções acima re-rodar>
 ```
 
-### [AEV — Validação de Exposição]  *(a preencher ao implementar)*
-- Objetivo: provar que o score de exposição validada e a alcançabilidade funcionam.
-- Casos (rascunho):
-  - achado atrás de WAF/auth → prioridade **cai** (não validado).
-  - serviço exposto + responde sem auth → marcado **VALIDADO**, prioridade sobe.
-  - EPSS/KEV usados como filtro, não veredito.
-  - cadeia exposto→explorável→impacto aparece na topologia e no relatório.
+### [AEV — Validação de Exposição] — fatia 1 (nível de exposição) ✅
+- **Objetivo**: cada achado recebe um NÍVEL de exposição
+  (confirmado/exposto/mitigado/inferido/informativo) para priorizar o que está
+  realmente acionável, não só o CVSS.
+- **Automático** (em `smoke_test.py`, seção "4b. AEV"):
+  - validado → `confirmado`; alcançável (200/porta) → `exposto`; host com WAF ou
+    401/403 → `mitigado`; CVE por regra sem alcance → `inferido`.
+  - ordem de prioridade por `rank`: confirmado < exposto < inferido.
+- **[E2E]**:
+  - Rodar scan → cada achado mostra o **badge de exposição** na lista e no detalhe.
+  - Botão **"🎯 Validar exposição"** → alerta com a contagem por nível; achados em
+    host com proteção (rodar "Rede e Proteções" antes) viram **MITIGADO**.
+  - Ordenação **"exposição (AEV)"** sobe confirmados/expostos ao topo.
+  - Relatório: linha de AEV na Conclusão (contagens) + **badge** por achado no
+    detalhamento por host.
+- **Regressão afetada**: seções 5 (CVE), 6 (exploração), 9 (relatório) + smoke.
+- **Próxima fatia (a fazer)**: re-pesar a **matriz de risco** pela exposição e
+  desenhar a **cadeia exposto→explorável→impacto** na topologia.

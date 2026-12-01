@@ -144,6 +144,47 @@ async def reenrich_cves(
             "confirmed": confirmed, "potential": potential, "diag": diag}
 
 
+@router.post("/engagements/{engagement_id}/revalidate-exposure")
+async def revalidate_exposure(
+    engagement_id: str,
+    eng: Engagement = Depends(require_engagement_access),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """AEV — recalcula o NÍVEL de exposição de cada achado, agora com o contexto
+    de WAF/CDN do host (um achado num host protegido vira 'mitigado'). Retorna a
+    contagem por nível para priorização."""
+    from app.enrichment.exposure import compute_exposure
+
+    findings = list(await session.scalars(
+        select(Finding).where(Finding.engagement_id == engagement_id)))
+
+    # Hosts com WAF/CDN (achado de proteção do net_recon).
+    protected: set[str] = set()
+    for f in findings:
+        d = f.data or {}
+        if d.get("kind") == "protection" and d.get("waf_cdn"):
+            h = (f.target or "").split(":")[0].lower()
+            if h:
+                protected.add(h)
+
+    counts: dict[str, int] = {}
+    for f in findings:
+        d = dict(f.data or {})
+        if f.port and "aberta" in (f.title or "").lower():
+            d["port_open"] = True
+        host = (f.target or "").split(":")[0].lower()
+        exp = compute_exposure(d, cve_ids=f.cve_ids, in_kev=f.in_kev,
+                               host_protected=host in protected)
+        d2 = dict(f.data or {})
+        d2["exposure"] = exp
+        f.data = d2
+        counts[exp["level"]] = counts.get(exp["level"], 0) + 1
+
+    await session.commit()
+    return {"total": len(findings), "by_level": counts,
+            "protected_hosts": sorted(protected)}
+
+
 @router.patch("/findings/{finding_id}", response_model=FindingOut)
 async def update_finding(
     finding_id: str,

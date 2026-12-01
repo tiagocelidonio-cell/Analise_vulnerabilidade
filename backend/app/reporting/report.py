@@ -180,6 +180,16 @@ _TEMPLATE = Template(
 <p class="muted small">Vulnerabilidades identificadas e, quando confirmada, a
    exploração realizada durante o pentest (prova de conceito não-destrutiva).</p>
 <p>{{ conclusion.achados.resumo }}</p>
+{% if conclusion.achados.exposure %}
+<p class="muted small"><b>Validação de exposição (AEV)</b> — o que está realmente
+   acionável vs. apenas inferido:
+   {% set e = conclusion.achados.exposure %}
+   <b>{{ e.get('confirmado', 0) }}</b> confirmado(s) (exploração provada),
+   <b>{{ e.get('exposto', 0) }}</b> exposto(s) (alcançável sem proteção),
+   <b>{{ e.get('mitigado', 0) }}</b> mitigado(s) (atrás de WAF/autenticação),
+   <b>{{ e.get('inferido', 0) }}</b> inferido(s) (por metadado/CVE, não validado).
+   Priorize os <b>confirmados</b> e <b>expostos</b>.</p>
+{% endif %}
 {% if conclusion.achados.exploited %}
 <p><strong style="color:#7f1d1d">Vulnerabilidades exploradas (invasão/acesso confirmado):</strong></p>
 <ul>{% for e in conclusion.achados.exploited %}<li>{{ e }}</li>{% endfor %}</ul>
@@ -288,7 +298,9 @@ identificados em cada host. (A versão interativa está no painel &gt; Topologia
 <div class="finding">
   <h3 style="border-left-color:{{ sev_color[f.severity.value] }}">
     <span class="pill" style="background:{{ sev_color[f.severity.value] }}">{{ sev_pt[f.severity.value]|upper }}</span>
+    {% if f.data and f.data.get('exposure') %}<span class="pill" style="background:{{ f.data.get('exposure').get('color') }}">{{ f.data.get('exposure').get('level_pt') }}</span>{% endif %}
     {{ f.title }}</h3>
+  {% if f.data and f.data.get('exposure') %}<p class="meta small"><em>Exposição (AEV):</em> {{ f.data.get('exposure').get('reason') }}</p>{% endif %}
   <p class="meta">Alvo: {{ f.target }}{% if f.port %}:{{ f.port }}{% endif %}
      &nbsp;|&nbsp; Serviço: {{ f.service or '-' }}
      &nbsp;|&nbsp; Identificado em: {{ f.created_at.strftime('%d/%m/%Y') if f.created_at else '-' }}
@@ -447,6 +459,12 @@ def _conclusion(findings: list, surface: dict) -> dict:
     sevc = {s: sum(1 for f in real if f.severity.value == s)
             for s in ("critical", "high", "medium", "low")}
     cve_n = sum(1 for f in findings if f.cve_ids)
+    # AEV — contagem por nível de exposição validada.
+    exp_counts = {}
+    for f in findings:
+        lv = ((f.data or {}).get("exposure") or {}).get("level")
+        if lv:
+            exp_counts[lv] = exp_counts.get(lv, 0) + 1
     exploited = [f for f in findings if (f.data or {}).get("validated")]
     exploited_list = [
         f"{f.title} — {f.target}{(':' + str(f.port)) if f.port else ''}"
@@ -556,7 +574,7 @@ def _conclusion(findings: list, surface: dict) -> dict:
         "fatos": fatos,
         "protecoes": protecoes,
         "achados": {"resumo": resumo, "exploited": exploited_list,
-                    "sev_counts": sevc, "cve_n": cve_n},
+                    "sev_counts": sevc, "cve_n": cve_n, "exposure": exp_counts},
         "implicacoes": implicacoes,
         "implicacoes_ai": False,
         "ai_context": ai_context,

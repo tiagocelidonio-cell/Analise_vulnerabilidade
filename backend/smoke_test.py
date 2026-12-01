@@ -125,6 +125,22 @@ def test_credscan_logic():
         check("credscan importa", False, repr(e))
 
 
+def test_exposure():
+    section("4b. AEV — nível de exposição")
+    try:
+        from app.enrichment.exposure import compute_exposure as E
+        check("validado → confirmado", E({"validated": True})["level"] == "confirmado")
+        check("alcançável → exposto", E({"status": 200})["level"] == "exposto")
+        check("WAF → mitigado", E({"status": 200}, host_protected=True)["level"] == "mitigado")
+        check("401 → mitigado", E({"status": 401})["level"] == "mitigado")
+        check("CVE por regra → inferido", E({"cve_rule": True}, cve_ids=["X"])["level"] == "inferido")
+        r0, r2, r4 = (E({"validated": True})["rank"], E({"status": 200})["rank"],
+                      E({"cve_rule": True}, cve_ids=["X"])["rank"])
+        check("ordem de prioridade (rank)", r0 < r2 < r4, f"{r0}<{r2}<{r4}")
+    except Exception as e:  # noqa: BLE001
+        check("exposure importa", False, repr(e))
+
+
 def test_netinfo():
     section("4. Fingerprints de rede (netinfo)")
     try:
@@ -274,6 +290,7 @@ def main():
     print("Lozinsky VulnScope — fumaça automática")
     test_imports_routes()
     test_cve_rule()
+    test_exposure()
     test_credscan_logic()
     test_netinfo()
     test_report()

@@ -302,6 +302,11 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
             title="CVEs conhecidos do produto — versão não confirmada"
             style={{ background: "#78350f", color: "#fde68a", borderColor: "#78350f" }}>
             {f.data.potential_cves.length} CVE? potenciais</span>}
+          {f.data?.exposure && (
+            <span className="persist" title={f.data.exposure.reason}
+              style={{ background: f.data.exposure.color, color: "#fff", borderColor: f.data.exposure.color }}>
+              {f.data.exposure.level_pt}</span>
+          )}
         </td>
         <td>{f.cvss?.toFixed(1) ?? "-"}</td>
         <td>{f.epss?.toFixed(2) ?? "-"}</td>
@@ -351,6 +356,13 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
             {f.data?.cve_rule_reason && (
               <p className="warn" style={{ fontSize: 12 }}>
                 ⚠ <b>Associação por regra:</b> {f.data.cve_rule_reason}
+              </p>
+            )}
+            {f.data?.exposure && (
+              <p style={{ fontSize: 12 }}>
+                <span className="pill" style={{ background: f.data.exposure.color, fontSize: 10 }}>
+                  {f.data.exposure.level_pt}</span>{" "}
+                <b>Exposição (AEV):</b> {f.data.exposure.reason}
               </p>
             )}
             {f.data?.cve_lookup_error && (
@@ -647,6 +659,25 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
     finally { setReenriching(false); }
   }
 
+  async function revalidateExposure() {
+    setReenriching(true);
+    try {
+      const r = await api.revalidateExposure(engagement.id);
+      const b = r.by_level || {};
+      window.alert(
+        `Validação de exposição (AEV) — ${r.total} achado(s):\n`
+        + `• CONFIRMADO (exploração provada): ${b.confirmado || 0}\n`
+        + `• EXPOSTO (alcançável, sem proteção): ${b.exposto || 0}\n`
+        + `• MITIGADO (atrás de WAF/autenticação): ${b.mitigado || 0}\n`
+        + `• INFERIDO (por metadado/CVE, não validado): ${b.inferido || 0}\n`
+        + `• INFORMATIVO: ${b.informativo || 0}\n\n`
+        + `Hosts com proteção detectada: ${(r.protected_hosts || []).join(", ") || "nenhum"}\n\n`
+        + "Priorize CONFIRMADO e EXPOSTO. Rode 'Rede e Proteções' antes para que o WAF rebaixe os achados mitigados.");
+      await refresh();
+    } catch (e) { window.alert(`Falha: ${e.message}`); }
+    finally { setReenriching(false); }
+  }
+
   useEffect(() => { refresh(); }, [refresh]);
 
   // Poll enquanto houver scan rodando.
@@ -861,6 +892,7 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}
             style={{ width: "auto", padding: "4px 8px", fontSize: 13 }} title="Ordenar por">
             <option value="sev">Ordenar: criticidade</option>
+            <option value="exposure">Ordenar: exposição (AEV)</option>
             <option value="date">Ordenar: data (recente)</option>
             <option value="cvss">Ordenar: CVSS</option>
             <option value="target">Ordenar: alvo (A-Z)</option>
@@ -868,6 +900,9 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
             title="Associa CVEs da base local aos achados existentes (produto/versão já detectados), sem re-escanear"
             onClick={reenrichCves}>{reenriching ? "Associando…" : "⟳ Re-associar CVEs"}</button>
+          <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
+            title="AEV: recalcula o nível de exposição (confirmado/exposto/mitigado/inferido) para priorizar o que está realmente explorável"
+            onClick={revalidateExposure}>{reenriching ? "…" : "🎯 Validar exposição"}</button>
           <button className="btn" style={{ padding: "4px 10px" }} title="Exportar achados (CSV)"
             onClick={() => exportFindings()}>⬇ CSV</button>
         </div>
@@ -889,10 +924,12 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
       {(() => {
         const rank = (s) => { const i = SEV_ORDER.indexOf(s); return i < 0 ? 99 : i; };
         const filtered = findings.filter((f) => !sevFilter || f.severity === sevFilter);
+        const expRank = (f) => (f.data?.exposure?.rank ?? 9);
         const sorted = [...filtered].sort((a, b) => {
           if (sortBy === "date") return new Date(b.created_at) - new Date(a.created_at);
           if (sortBy === "cvss") return (b.cvss || 0) - (a.cvss || 0);
           if (sortBy === "target") return (a.target || "").localeCompare(b.target || "");
+          if (sortBy === "exposure") return expRank(a) - expRank(b) || rank(a.severity) - rank(b.severity);
           return rank(a.severity) - rank(b.severity) || (b.cvss || 0) - (a.cvss || 0);
         });
 

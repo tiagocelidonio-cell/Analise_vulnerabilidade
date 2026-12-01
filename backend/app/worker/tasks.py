@@ -145,6 +145,15 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
         assessment = await analyst.assess(fact_dict, enrichment)
         assess_dict = assessment.to_dict()
 
+        # 3a) AEV — nível de EXPOSIÇÃO (validado/exposto/mitigado/inferido). Base,
+        #     sem contexto de WAF do host (esse refinamento é no revalidate).
+        from app.enrichment.exposure import compute_exposure
+        _exp_data = dict(fdata)
+        if fact.port and "aberta" in (fact.title or "").lower():
+            _exp_data["port_open"] = True
+        fdata["exposure"] = compute_exposure(
+            _exp_data, cve_ids=cve_ids, in_kev=enrichment.get("any_kev", False))
+
         # 3b) Remediacao (NVD, cacheada) para o CVE principal.
         if cve_ids:
             try:

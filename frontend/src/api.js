@@ -70,6 +70,7 @@ export const api = {
     { method: "POST", body: JSON.stringify({ new_password }) }),
   saveTopologyImage: (id, image) => req(`/engagements/${id}/topology-image`,
     { method: "PUT", body: JSON.stringify({ image }) }),
+  revalidateExposure: (id) => req(`/engagements/${id}/revalidate-exposure`, { method: "POST" }),
   netlookup: (target) => req(`/netlookup?target=${encodeURIComponent(target)}`),
   listWordlists: () => req("/wordlists"),
   getWordlist: (id) => req(`/wordlists/${id}`),
