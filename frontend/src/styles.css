@@ -289,25 +289,26 @@ textarea { resize: vertical; }
 
 /* Login */
 /* Barra de ferramentas flutuante da topologia (sobre o grafo preto) */
+/* Painéis flutuantes sobre o grafo CLARO (fundo branco) */
 .topoTools { position: absolute; top: 10px; right: 10px; display: flex;
-  align-items: center; gap: 4px; background: rgba(12,16,22,.82);
-  border: 1px solid #2b3647; border-radius: 10px; padding: 4px 6px; z-index: 5;
-  backdrop-filter: blur(3px); }
+  align-items: center; gap: 4px; background: rgba(255,255,255,.92);
+  border: 1px solid #d7dbe2; border-radius: 10px; padding: 4px 6px; z-index: 5;
+  backdrop-filter: blur(3px); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .topoTools button { background: transparent; border: 1px solid transparent;
-  color: #e2e8f0; cursor: pointer; font-size: 13px; line-height: 1;
+  color: #14181f; cursor: pointer; font-size: 13px; line-height: 1;
   padding: 5px 8px; border-radius: 7px; font-weight: 600; white-space: nowrap; }
-.topoTools button:hover { background: #1e2a3a; border-color: #3b82f6; }
+.topoTools button:hover { background: #eef2f7; border-color: #0a7d2b; }
 .topoTools button:disabled { opacity: .5; cursor: default; }
-.topoTools .sep { width: 1px; height: 18px; background: #2b3647; margin: 0 2px; }
+.topoTools .sep { width: 1px; height: 18px; background: #d7dbe2; margin: 0 2px; }
 /* Legenda sobre o grafo (canto inferior esquerdo) */
 .topoLegend { position: absolute; left: 10px; bottom: 10px; z-index: 5;
-  background: rgba(12,16,22,.82); border: 1px solid #2b3647; border-radius: 10px;
-  padding: 7px 10px; backdrop-filter: blur(3px); color: #e2e8f0; font-size: 11px;
-  max-width: calc(100% - 20px); }
+  background: rgba(255,255,255,.92); border: 1px solid #d7dbe2; border-radius: 10px;
+  padding: 7px 10px; backdrop-filter: blur(3px); color: #14181f; font-size: 11px;
+  max-width: calc(100% - 20px); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .topoLegend span { display: inline-flex; align-items: center; white-space: nowrap; }
 .topoLegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
-.topoLegend .sh { color: #94a3b8; margin-top: 5px; }
-.topoLegend .st { color: #cbd5e1; margin-top: 3px; }
+.topoLegend .sh { color: #596270; margin-top: 5px; }
+.topoLegend .st { color: #14181f; margin-top: 3px; }
 
 .loginWrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
 .loginCard { background: var(--card); border: 1px solid var(--line); border-radius: 12px;

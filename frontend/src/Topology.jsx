@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import cytoscape from "cytoscape";
+import fcose from "cytoscape-fcose";
 import { api } from "./api.js";
+
+try { cytoscape.use(fcose); } catch { /* já registrado */ }
 
 const RISK_COLOR = {
   critical: "#7f1d1d", high: "#b91c1c", medium: "#c2410c",
-  low: "#a16207", info: "#475569",
+  low: "#a16207", info: "#64748b",
 };
 const TYPE_SHAPE = {
   domain: "round-rectangle", subdomain: "ellipse", host: "ellipse",
@@ -12,7 +15,7 @@ const TYPE_SHAPE = {
 };
 
 const RISK_HEX = {
-  critical: "7f1d1d", high: "b91c1c", medium: "c2410c", low: "a16207", info: "475569",
+  critical: "7f1d1d", high: "b91c1c", medium: "c2410c", low: "a16207", info: "64748b",
 };
 
 export default function Topology({ engagement }) {
@@ -60,7 +63,7 @@ export default function Topology({ engagement }) {
   function exportPng() {
     const cy = cyRef.current;
     if (!cy || cy.nodes().length === 0) { setErr("Nada para exportar — rode varreduras primeiro."); return; }
-    const png = cy.png({ full: true, scale: 2, bg: "#0b0b0c" });
+    const png = cy.png({ full: true, scale: 2, bg: "#ffffff" });
     const a = document.createElement("a");
     a.href = png; a.download = `topologia-${_slug}.png`;
     document.body.appendChild(a); a.click(); a.remove();
@@ -150,72 +153,70 @@ export default function Topology({ engagement }) {
         {
           selector: "node",
           style: {
-            "background-color": (n) => RISK_COLOR[n.data("risk")] || "#475569",
+            "background-color": (n) => RISK_COLOR[n.data("risk")] || "#64748b",
             "shape": (n) => TYPE_SHAPE[n.data("type")] || "ellipse",
-            "label": "data(label)", "color": "#e2e8f0", "font-size": 10,
-            "text-valign": "bottom", "text-margin-y": 3,
-            "text-background-color": "#0b0b0c", "text-background-opacity": 0.65,
+            // Fundo CLARO: rótulo escuro com caixa branca -> sempre legível.
+            "label": "data(label)", "color": "#111827", "font-size": 10,
+            "font-weight": 600, "text-valign": "bottom", "text-margin-y": 3,
+            "text-background-color": "#ffffff", "text-background-opacity": 0.85,
             "text-background-padding": 2, "text-background-shape": "roundrectangle",
-            "min-zoomed-font-size": 7,   // esconde rótulos quando afastado (menos poluição)
+            "min-zoomed-font-size": 7,
             "width": (n) => 16 + Math.min(26, (n.data("findings") || 0) * 3),
             "height": (n) => 16 + Math.min(26, (n.data("findings") || 0) * 3),
-            "border-width": 1, "border-color": "#0b0b0c",
+            "border-width": 1.5, "border-color": "#ffffff",
           },
         },
-        { selector: "edge", style: { "width": 1.2, "line-color": "#334155", "curve-style": "bezier", "opacity": 0.55 } },
+        { selector: "edge", style: { "width": 1.2, "line-color": "#94a3b8", "curve-style": "bezier", "opacity": 0.7 } },
         // Camada de proteção (DNS/WAF/e-mail): verde (defesa = mérito).
         {
           selector: 'node[protection = 1]',
           style: {
-            "background-color": "#15803d", "shape": "tag",
-            "border-color": "#22c55e", "border-width": 2,
-            "color": "#dcfce7", "width": 22, "height": 16,
+            "background-color": "#16a34a", "shape": "tag",
+            "border-color": "#166534", "border-width": 2,
+            "width": 22, "height": 16,
           },
         },
-        // Ativo SEM conexão: destaque (borda tracejada âmbar + halo).
+        // Ativo SEM conexão: destaque (borda tracejada âmbar).
         {
           selector: "node.orphan",
           style: {
-            "border-width": 3, "border-color": "#f59e0b", "border-style": "dashed",
-            "background-color": "#3b2f0a",
-            "color": "#fde68a", "font-weight": "bold",
+            "border-width": 3, "border-color": "#d97706", "border-style": "dashed",
+            "background-color": "#fbbf24",
           },
         },
-        { selector: "node:selected", style: { "border-width": 4, "border-color": "#0fdb2b", "border-style": "solid" } },
-        { selector: "node.dim", style: { "opacity": 0.25 } },
-        { selector: "edge.dim", style: { "opacity": 0.1 } },
+        { selector: "node:selected", style: { "border-width": 4, "border-color": "#0a7d2b", "border-style": "solid" } },
+        { selector: "node.dim", style: { "opacity": 0.2 } },
+        { selector: "edge.dim", style: { "opacity": 0.08 } },
       ],
-      layout: {
-        name: "cose",
-        animate: false,
-        nodeDimensionsIncludeLabels: true,
-        padding: 30,
-        componentSpacing: 160,       // separa bem os grupos (clusters legíveis)
-        nodeRepulsion: () => 14000,  // afasta os nós -> rótulos não colidem
-        idealEdgeLength: () => 95,
-        edgeElasticity: () => 110,
-        gravity: 0.25,               // pouca gravidade -> clusters espalhados
-        numIter: 2000,
-        coolingFactor: 0.97,
-        randomize: true,
-      },
       wheelSensitivity: 0.25,
     });
-    // Nós isolados (sem conexão): organiza numa COLUNA vertical à direita do
-    // grafo conectado — evita a sobreposição aleatória (deixa igual sempre).
-    let orphans = 0;
-    const orphanNodes = cy.nodes().filter((n) => n.degree(false) === 0);
-    const connected = cy.nodes().filter((n) => n.degree(false) > 0);
-    orphanNodes.forEach((n) => { n.addClass("orphan"); orphans++; });
-    if (orphanNodes.length && connected.length) {
-      const bb = connected.boundingBox();
-      const x = bb.x2 + 160;
-      const gap = Math.max(90, bb.h / (orphanNodes.length + 1));
-      const y0 = bb.y1 + (bb.h - gap * (orphanNodes.length - 1)) / 2;
-      orphanNodes.forEach((n, i) => n.position({ x, y: y0 + gap * i }));
+    // Após o layout (fcose pode ser assíncrono): organiza os nós sem conexão
+    // numa COLUNA à direita (resultado igual sempre) e ajusta à tela.
+    function afterLayout() {
+      let orphans = 0;
+      const orphanNodes = cy.nodes().filter((n) => n.degree(false) === 0);
+      const connected = cy.nodes().filter((n) => n.degree(false) > 0);
+      orphanNodes.forEach((n) => { n.addClass("orphan"); orphans++; });
+      if (orphanNodes.length && connected.length) {
+        const bb = connected.boundingBox();
+        const x = bb.x2 + 160;
+        const gap = Math.max(90, bb.h / (orphanNodes.length + 1));
+        const y0 = bb.y1 + (bb.h - gap * (orphanNodes.length - 1)) / 2;
+        orphanNodes.forEach((n, i) => n.position({ x, y: y0 + gap * i }));
+      }
+      cy.fit(undefined, 40);
+      setStats({ nodes: cy.nodes().length, edges: cy.edges().length, orphans });
     }
-    cy.fit(undefined, 40);
-    setStats({ nodes: cy.nodes().length, edges: cy.edges().length, orphans });
+    cy.one("layoutstop", afterLayout);
+    // Fallback: roda o layout e, se já estiver parado, garante o pós-processo.
+    const _lay = cy.layout({
+      name: "fcose", quality: "proof", animate: false, randomize: true,
+      packComponents: true, nodeDimensionsIncludeLabels: true,
+      nodeSeparation: 130, idealEdgeLength: () => 95, nodeRepulsion: () => 9000,
+      gravity: 0.2, gravityRangeCompound: 1.5, numIter: 2500, padding: 30,
+    });
+    _lay.run();
+
     cy.on("tap", "node", (ev) => {
       const node = ev.target;
       const d = node.data();
@@ -248,7 +249,7 @@ export default function Topology({ engagement }) {
         </div>
       </div>
 
-      <div ref={boxWrap} style={{ position: "relative", background: "#0b0b0c",
+      <div ref={boxWrap} style={{ position: "relative", background: "#ffffff",
         border: "1px solid var(--line)", borderRadius: 10, overflow: "hidden",
         height: fs ? "100vh" : "66vh" }}>
         <div ref={box} style={{ width: "100%", height: "100%" }} />
@@ -270,8 +271,8 @@ export default function Topology({ engagement }) {
               {Object.entries(RISK_COLOR).map(([k, c]) => (
                 <span key={k}><i style={{ background: c }} />{k}</span>
               ))}
-              <span><i style={{ background: "#3b2f0a", border: "2px dashed #f59e0b" }} />sem conexão</span>
-              <span><i style={{ background: "#15803d", border: "2px solid #22c55e" }} />proteção</span>
+              <span><i style={{ background: "#fbbf24", border: "2px dashed #d97706" }} />sem conexão</span>
+              <span><i style={{ background: "#16a34a", border: "2px solid #166534" }} />proteção</span>
             </div>
             <div className="sh">◆ IP · ⬡ serviço · ▭ domínio · ○ host · ▷ proteção</div>
             <div className="st">
