@@ -18,6 +18,16 @@ const RISK_HEX = {
   critical: "7f1d1d", high: "b91c1c", medium: "c2410c", low: "a16207", info: "64748b",
 };
 
+// Texto curto do balão sobre o nó (comentário da proteção/achado ou resumo de risco).
+function nodeTipText(d) {
+  if (d.comment) return d.comment;
+  const items = d.items || [];
+  const withC = items.find((it) => it.comment);
+  if (withC) return withC.comment;
+  if (d.findings) return `${d.findings} achado(s) · maior risco: ${(d.risk || "info").toUpperCase()}`;
+  return d.type === "service" ? "Serviço exposto." : "Ativo mapeado — sem achados registrados.";
+}
+
 export default function Topology({ engagement }) {
   const box = useRef(null);
   const boxWrap = useRef(null);
@@ -29,13 +39,15 @@ export default function Topology({ engagement }) {
   const [busy, setBusy] = useState("");
   const [chain, setChain] = useState(false);
   const [chainsOpen, setChainsOpen] = useState(false);  // painel de cadeias recolhido
+  const [tip, setTip] = useState(null);   // balão sobre o nó clicado {x,y,text,protection}
+  const tipNode = useRef(null);            // nó do balão (p/ reposicionar ao mover/zoom)
 
   // Realça a CADEIA DE ATAQUE: entradas (confirmado/exposto) + vizinhança; dim no resto.
   function toggleChain() {
     const cy = cyRef.current;
     if (!cy) return;
     const on = !chain; setChain(on);
-    setSel(null);
+    setSel(null); setTip(null); tipNode.current = null;
     if (on) {
       cy.elements().addClass("dim");
       const entry = cy.nodes("[entry = 1]");
@@ -157,10 +169,12 @@ export default function Topology({ engagement }) {
 
   useEffect(() => {
     if (!data || !box.current) return;
+    setTip(null); tipNode.current = null;
     const elements = [
       ...data.nodes.map((n) => ({
         data: { id: n.id, label: n.label, type: n.type, risk: n.risk,
           findings: n.findings, items: n.items || [], techs: n.techs || [],
+          comment: n.comment || "",
           protection: n.protection ? 1 : 0, entry: n.entry ? 1 : 0 },
       })),
       ...data.edges.map((e, i) => ({ data: { id: `e${i}`, source: e.source, target: e.target } })),
@@ -253,9 +267,24 @@ export default function Topology({ engagement }) {
         items: d.items || [], techs: d.techs || [],
         comment: d.comment || "", protection: !!d.protection,
         orphan: node.hasClass("orphan") });
+      // Balão no próprio desenho, junto ao nó.
+      const rp = node.renderedPosition();
+      tipNode.current = node;
+      setTip({ x: rp.x, y: rp.y, text: nodeTipText(d), protection: !!d.protection,
+        risk: d.risk || "info" });
     });
     cy.on("tap", (ev) => {
-      if (ev.target === cy) { setSel(null); cy.elements().removeClass("dim"); }
+      if (ev.target === cy) {
+        setSel(null); setTip(null); tipNode.current = null;
+        cy.elements().removeClass("dim");
+      }
+    });
+    // Reposiciona o balão ao mover/dar zoom no grafo.
+    cy.on("pan zoom", () => {
+      const n = tipNode.current;
+      if (!n) return;
+      const rp = n.renderedPosition();
+      setTip((t) => (t ? { ...t, x: rp.x, y: rp.y } : t));
     });
     cyRef.current = cy;
     return () => cy.destroy();
@@ -278,6 +307,25 @@ export default function Topology({ engagement }) {
         border: "1px solid var(--line)", borderRadius: 10, overflow: "hidden",
         height: fs ? "100vh" : "66vh" }}>
         <div ref={box} style={{ width: "100%", height: "100%" }} />
+        {/* Balão de comentário sobre o nó clicado (no próprio desenho). */}
+        {tip && tip.text && (
+          <div style={{ position: "absolute", left: tip.x, top: tip.y,
+            transform: "translate(-50%, calc(-100% - 16px))", maxWidth: 250,
+            background: tip.protection ? "#065f46" : "#111827", color: "#fff",
+            fontSize: 11.5, lineHeight: 1.35, padding: "7px 10px", borderRadius: 8,
+            boxShadow: "0 6px 18px rgba(0,0,0,.35)", pointerEvents: "none", zIndex: 30,
+            border: `1px solid ${tip.protection ? "#10b981" : "#374151"}` }}>
+            <span style={{ fontWeight: 700 }}>
+              {tip.protection ? "🛡 Proteção" : `Risco ${(tip.risk || "info").toUpperCase()}`}
+            </span>
+            <div style={{ marginTop: 2 }}>{tip.text}</div>
+            {/* seta apontando para o nó */}
+            <span style={{ position: "absolute", left: "50%", top: "100%",
+              transform: "translateX(-50%)", width: 0, height: 0,
+              borderLeft: "7px solid transparent", borderRight: "7px solid transparent",
+              borderTop: `7px solid ${tip.protection ? "#065f46" : "#111827"}` }} />
+          </div>
+        )}
         {/* Barra de ferramentas flutuante sobre o grafo (tela preta). */}
         <div className="topoTools">
           <button title="Aproximar" onClick={() => zoomBy(1.3)}>＋</button>
