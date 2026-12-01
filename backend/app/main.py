@@ -18,6 +18,7 @@ from app.api import (
     agent,
     assets,
     audit,
+    diagnostics,
     config as config_api,
     cve,
     documents,
@@ -123,6 +124,7 @@ app.include_router(intel.router, dependencies=_auth)
 app.include_router(netlookup.router, dependencies=_auth)
 app.include_router(wordlists.router, dependencies=_auth)
 app.include_router(agent.router, dependencies=_auth)
+app.include_router(diagnostics.router, dependencies=_auth)
 
 
 @app.exception_handler(Exception)

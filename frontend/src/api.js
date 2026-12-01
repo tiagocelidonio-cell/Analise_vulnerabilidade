@@ -54,6 +54,7 @@ export const api = {
   },
   me: () => req("/auth/me"),
   workerHealth: () => req("/health/worker"),
+  diagnosticsTools: () => req("/diagnostics/tools"),
   updateMe: (body) => req("/auth/me", { method: "PATCH", body: JSON.stringify(body) }),
   getConfig: () => req("/config"),
   getAudit: () => req("/audit"),

@@ -346,7 +346,79 @@ const SECTIONS = [
   { k: "identity", label: "Identidade visual" },
   { k: "clock", label: "Data / hora" },
   { k: "audit", label: "Auditoria" },
+  { k: "diag", label: "Diagnóstico do motor" },
 ];
+
+function Diagnostics() {
+  const [data, setData] = useState(null);
+  const [worker, setWorker] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
+
+  const run = useCallback(async () => {
+    setLoading(true); setErr("");
+    try {
+      const [d, w] = await Promise.all([api.diagnosticsTools(), api.workerHealth().catch(() => null)]);
+      setData(d); setWorker(w);
+    } catch (e) { setErr(e.message); }
+    finally { setLoading(false); }
+  }, []);
+  useEffect(() => { run(); }, [run]);
+
+  const s = data?.summary;
+  return (
+    <div className="card">
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <div>
+          <h3 style={{ margin: 0 }}>Diagnóstico do motor</h3>
+          <p className="muted" style={{ margin: "4px 0 0", fontSize: 12 }}>
+            Testa cada ferramenta de verdade (presença + execução + versão). Rode após
+            cada deploy para garantir que os scans vão produzir resultado.
+          </p>
+        </div>
+        <button className="btn" onClick={run} disabled={loading}>{loading ? "testando…" : "↻ Re-testar"}</button>
+      </div>
+
+      {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
+
+      <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        {worker && (
+          <span className="pill" style={{ background: worker.alive ? "#14532d" : "#7f1d1d" }}>
+            {worker.alive ? `● Worker ativo (${worker.age_seconds ?? "?"}s)` : "● Worker inativo"}
+          </span>
+        )}
+        {s && (
+          <span className="pill" style={{ background: s.motor_pronto ? "#14532d" : "#7f1d1d" }}>
+            {s.motor_pronto ? "✓ Ferramentas essenciais OK" : `⚠ Falta essencial: ${s.essenciais_com_falha.join(", ")}`}
+          </span>
+        )}
+        {s && <span className="pill" style={{ background: "#334155" }}>{s.ok}/{s.total} ferramentas OK</span>}
+      </div>
+
+      {data && (
+        <table className="t" style={{ marginTop: 10 }}>
+          <thead><tr><th>Ferramenta (capacidade)</th><th>Status</th><th>Versão / detalhe</th><th>Se faltar</th></tr></thead>
+          <tbody>
+            {data.tools.map((t) => (
+              <tr key={t.key}>
+                <td>{t.label}{t.essential && <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>essencial</span>}</td>
+                <td><span className="pill" style={{ background: t.ok ? "#14532d" : (t.essential ? "#7f1d1d" : "#92600a"), fontSize: 10 }}>
+                  {t.ok ? "✓ OK" : (t.essential ? "✗ FALHA" : "— ausente")}</span></td>
+                <td style={{ fontSize: 11 }}>{t.version}{t.path ? <div className="muted" style={{ fontSize: 10 }}>{t.path}</div> : null}</td>
+                <td className="muted" style={{ fontSize: 11 }}>{t.impact}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="muted small" style={{ marginTop: 8 }}>
+        Se uma ferramenta <b>essencial</b> estiver em FALHA na VM, reconstrua a imagem
+        (<code>docker compose build --no-cache</code> e <code>up -d</code>) — ela é instalada no
+        Dockerfile do backend. Ferramentas opcionais ausentes não impedem o scan.
+      </p>
+    </div>
+  );
+}
 
 export default function Admin({ me }) {
   const [sec, setSec] = useState("users");
@@ -371,6 +443,7 @@ export default function Admin({ me }) {
       {sec === "identity" && <Identity />}
       {sec === "clock" && <Clock />}
       {sec === "audit" && <Audit />}
+      {sec === "diag" && <Diagnostics />}
     </div>
   );
 }
