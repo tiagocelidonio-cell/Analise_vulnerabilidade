@@ -205,9 +205,11 @@ um **teste funcional por ferramenta**, que roda uma verificação mínima real e
   telas principais e nas mensagens do agente.
 - **Fase 4** — Ao aprovar uma ação, o agente abre a mesma revisão da Nova
   Varredura, com alvos, portas e etapas à vista para conferência antes de rodar.
+- **Fase 5** — Teste funcional por ferramenta no Diagnóstico do motor: cada motor
+  roda contra um alvo local controlado e reporta se está operacional.
 
-Pendentes: **Fase 2** integrações com backup, **Fase 5** teste funcional por
-ferramenta, **Fase 6** OT/IoT real conforme o desenho da seção 7.1.
+Pendentes: **Fase 2** integrações com backup, **Fase 6** OT/IoT real conforme o
+desenho da seção 7.1.
 
 ---
 

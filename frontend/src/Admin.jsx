@@ -413,9 +413,75 @@ function Diagnostics() {
       )}
       <p className="muted small" style={{ marginTop: 8 }}>
         Se uma ferramenta <b>essencial</b> estiver em FALHA na VM, reconstrua a imagem
-        (<code>docker compose build --no-cache</code> e <code>up -d</code>) — ela é instalada no
+        com <code>docker compose build --no-cache</code> e <code>up -d</code>. Ela é instalada no
         Dockerfile do backend. Ferramentas opcionais ausentes não impedem o scan.
       </p>
+
+      <FunctionalTests />
+    </div>
+  );
+}
+
+function FunctionalTests() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
+
+  async function run() {
+    setLoading(true); setErr("");
+    try { setData(await api.diagnosticsFunctional()); }
+    catch (e) { setErr(e.message); }
+    finally { setLoading(false); }
+  }
+
+  const BADGE = {
+    operacional: ["#14532d", "✓ operacional"],
+    "com problema": ["#7f1d1d", "✗ com problema"],
+    "indisponível": ["#475569", "— indisponível"],
+  };
+  const s = data?.summary;
+  return (
+    <div style={{ marginTop: 18, borderTop: "1px solid var(--line)", paddingTop: 14 }}>
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <div>
+          <h3 style={{ margin: 0 }}>Teste funcional por ferramenta</h3>
+          <p className="muted" style={{ margin: "4px 0 0", fontSize: 12 }}>
+            Roda cada motor contra um alvo local controlado e confirma que ele
+            produz o resultado esperado. Mais lento — leva alguns segundos.
+          </p>
+        </div>
+        <button className="btn primary" onClick={run} disabled={loading}>
+          {loading ? "rodando…" : "Rodar testes"}</button>
+      </div>
+
+      {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
+
+      {s && (
+        <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+          <span className="pill" style={{ background: s.tudo_ok ? "#14532d" : "#7f1d1d" }}>
+            {s.tudo_ok ? "✓ Todos os motores operacionais" : `⚠ Com problema: ${s.com_problema.join(", ")}`}
+          </span>
+          <span className="pill" style={{ background: "#334155" }}>{s.operacionais}/{s.total} operacionais</span>
+        </div>
+      )}
+
+      {data && (
+        <table className="t" style={{ marginTop: 10 }}>
+          <thead><tr><th>Ferramenta</th><th>Status</th><th>Detalhe</th></tr></thead>
+          <tbody>
+            {data.tools.map((t) => {
+              const [bg, txt] = BADGE[t.status] || ["#475569", t.status];
+              return (
+                <tr key={t.key}>
+                  <td>{t.label}</td>
+                  <td><span className="pill" style={{ background: bg, fontSize: 10 }}>{txt}</span></td>
+                  <td className="muted" style={{ fontSize: 11 }}>{t.detail}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

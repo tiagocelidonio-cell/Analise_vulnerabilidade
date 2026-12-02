@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 
 from app.auth import require_admin
 from app.diagnostics import tool_diagnostics
+from app.diagnostics_func import functional_diagnostics
 from app.models import User
 
 router = APIRouter(tags=["diagnostics"])
@@ -16,3 +17,10 @@ async def diagnostics_tools(_: User = Depends(require_admin)) -> dict:
     reporta presença/versão/impacto. Operador-only (expõe nomes de binários,
     como o console de depuração)."""
     return await tool_diagnostics()
+
+
+@router.get("/diagnostics/functional")
+async def diagnostics_functional(_: User = Depends(require_admin)) -> dict:
+    """Teste FUNCIONAL: roda cada motor contra um alvo local controlado e diz se
+    está operacional. Mais lento — executado sob demanda. Operador-only."""
+    return await functional_diagnostics()
