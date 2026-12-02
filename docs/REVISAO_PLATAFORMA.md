@@ -203,9 +203,11 @@ um **teste funcional por ferramenta**, que roda uma verificação mínima real e
   unificadas. Ficha técnica com fluxo em cada ferramenta.
 - **Fase 3** — Polimento visual do mapa e limpeza de copy sem parênteses nas
   telas principais e nas mensagens do agente.
+- **Fase 4** — Ao aprovar uma ação, o agente abre a mesma revisão da Nova
+  Varredura, com alvos, portas e etapas à vista para conferência antes de rodar.
 
-Pendentes: **Fase 2** integrações com backup, **Fase 4** agente assertivo, **5**
-teste funcional por ferramenta, **6** OT/IoT real.
+Pendentes: **Fase 2** integrações com backup, **Fase 5** teste funcional por
+ferramenta, **Fase 6** OT/IoT real conforme o desenho da seção 7.1.
 
 ---
 
@@ -225,6 +227,53 @@ Ordem recomendada: **0 → 1 → 3 → 4 → 2 → 5 → 6**. As integrações f
 da estabilização visual e de ferramentas, pelo risco de dados, e com backup.
 
 ---
+
+## 7.1 Ferramenta de Automação Industrial — OT/IoT (fase futura, não priorizada)
+
+A "Detecção OT/IoT" antiga era fachada: rodava só scan de portas. A versão real
+fala os protocolos industriais e extrai identidade de forma segura. É onde a
+nossa filosofia mais brilha, porque OT exige exatamente a gentileza que já
+praticamos: a regra de ouro é não perturbar o processo.
+
+**Protocolos alvo**
+
+- Modbus TCP na 502 — leitura de identificação do dispositivo.
+- Siemens S7comm na 102 — CPU, módulo e firmware.
+- EtherNet/IP e CIP na 44818 — List Identity, fabricante e modelo.
+- BACnet na 47808 — automação predial, Who-Is e I-Am.
+- MQTT na 1883 e 8883 — broker aberto, acesso anônimo, enumeração de tópicos.
+- DNP3, IEC 60870-5-104, OPC UA, CoAP e Niagara Fox na segunda onda.
+
+**Como funciona**
+
+Descobre a porta do protocolo, envia uma requisição de leitura de identidade,
+lê fabricante, modelo e firmware, e cruza com os avisos do ICS-CERT para trazer
+os CVEs industriais. O ativo entra na topologia com ícone próprio e no relatório,
+com destaque quando um dispositivo OT está exposto à rede corporativa ou à
+internet, o achado mais crítico nesse mundo.
+
+**Travas de segurança, inegociáveis**
+
+- Somente leitura. Nunca escreve em PLC, nunca muda estado, nunca envia escrita.
+- Gentil. Uma conexão por vez, taxa baixa, timeout por host, aborta na anomalia.
+- Padrão passivo. Só identidade de leitura; qualquer passo mais fundo é gated.
+- Escopo e autorização pelos gates que já existem.
+
+**Onde rende melhor**
+
+De dentro da rede da planta. Redes OT são segmentadas, então da internet quase
+nunca se alcança a 502 ou a 102. Aproveita o proxy de saída da Fase 0 como ponto
+de entrada autorizado e evolui para o sensor interno do roadmap.
+
+**Entrega em duas ondas**
+
+1. Inventário OT seguro: Modbus, S7, EtherNet/IP, BACnet e MQTT, somente
+   identidade de leitura, com as travas acima, topologia e relatório.
+2. Profundidade: DNP3, IEC-104, OPC UA, CoAP, Fox e CVEs ICS-CERT por firmware,
+   com um modo de inventário mais fundo, gated.
+
+Dependências mínimas: sondas de leitura feitas à mão para os protocolos, sem
+bibliotecas pesadas. Enriquecimento de CVE reaproveita o pipeline atual.
 
 ## 8. Plano de teste por mudança
 

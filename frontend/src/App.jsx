@@ -563,7 +563,7 @@ function AgentPanel({ engagement, onRan }) {
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
-  const [running, setRunning] = useState(null);  // id da ação em execução
+  const [review, setReview] = useState(null);  // {tool, target} para a revisão
 
   const load = useCallback(async () => {
     setLoading(true); setErr("");
@@ -574,23 +574,17 @@ function AgentPanel({ engagement, onRan }) {
 
   useEffect(() => { load(); }, [load]);
 
-  async function approve(a) {
+  // Aprovar abre a MESMA revisão da Nova Varredura: alvos, portas e etapas à
+  // vista para o operador conferir e ajustar antes de executar.
+  function openReview(a) {
     if (a.gated && !engagement.allow_exploitation) return;
-    if (!window.confirm(
-      `Aprovar e executar: ${a.capability}\n\n`
-      + `Alvos (${a.targets.length}): ${a.targets.slice(0, 8).join(", ")}`
-      + (a.targets.length > 8 ? " …" : "") + "\n\n"
-      + (a.gated ? "⚠ Ação de exploração (não-destrutiva), dentro do escopo autorizado.\n\n" : "")
-      + "O agente apenas recomenda; esta execução é sua.")) return;
-    setRunning(a.id);
-    try {
-      await api.createScan(engagement.id, {
-        targets: a.targets, collectors: a.collectors, profile: a.profile || "full",
-        params: a.params || {},
-      });
-      onRan && onRan();
-    } catch (e) { window.alert(`Falha ao iniciar: ${e.message}`); }
-    finally { setRunning(null); }
+    const base = FLAT_TOOLS.find((t) => t.name === a.capability);
+    const tool = base || {
+      name: a.capability, icon: "📸",
+      kind: a.kind === "web" ? "url" : "host",
+      collectors: a.collectors, needsExploit: a.gated,
+    };
+    setReview({ tool, target: (a.targets || []).join(" ") });
   }
 
   return (
@@ -599,9 +593,9 @@ function AgentPanel({ engagement, onRan }) {
         <div>
           <h2>Agente orquestrador</h2>
           <p className="muted">
-            A IA planeja os próximos passos a partir dos achados. Você aprova cada
-            ação — nada roda sozinho, nada fora do escopo, sem DoS nem exploração
-            destrutiva.
+            A IA planeja os próximos passos a partir dos achados. Ao aprovar, você
+            revisa alvos, portas e etapas antes de executar. Nada roda sozinho,
+            nada fora do escopo, sem DoS nem exploração destrutiva.
           </p>
         </div>
         <div className="row">
@@ -655,15 +649,21 @@ function AgentPanel({ engagement, onRan }) {
                       {a.targets.length > 6 ? " …" : ""}
                     </p>
                   </div>
-                  <button className="btn primary" disabled={locked || running === a.id}
-                    onClick={() => approve(a)}>
-                    {running === a.id ? "iniciando…" : locked ? "bloqueado" : "Aprovar e executar"}
+                  <button className="btn primary" disabled={locked}
+                    onClick={() => openReview(a)}>
+                    {locked ? "bloqueado" : "Aprovar e revisar"}
                   </button>
                 </div>
               </div>
             );
           })}
         </>
+      )}
+
+      {review && (
+        <ToolForm engagement={engagement} tool={review.tool} initialTarget={review.target}
+          onClose={() => setReview(null)} onUpdated={onUpdated}
+          onRan={() => { setReview(null); onRan && onRan(); }} />
       )}
     </div>
   );
