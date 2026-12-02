@@ -141,12 +141,12 @@ function NewEngagement({ onCreated }) {
       <label className="check">
         <input type="checkbox" checked={form.allow_exploitation}
           onChange={(e) => setForm({ ...form, allow_exploitation: e.target.checked })} />
-        Permitir <b>exploração</b> (operador confirma cada passo; requer autorização) — opt-in
+        Permitir <b>exploração</b> — o operador confirma cada passo
       </label>
       <label className="check">
         <input type="checkbox" checked={form.auto_recon}
           onChange={(e) => setForm({ ...form, auto_recon: e.target.checked })} />
-        <b>Recon automático</b> (ao achar subdomínios, varre-os sozinho: portas + web + tecnologias) — opt-in
+        <b>Recon automático</b> — varre sozinho os subdomínios descobertos
       </label>
       {err && <div className="err">{err}</div>}
       <div className="row">

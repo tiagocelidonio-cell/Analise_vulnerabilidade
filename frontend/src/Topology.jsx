@@ -255,19 +255,34 @@ export default function Topology({ engagement, onScanStarted }) {
           selector: "node",
           style: {
             "background-color": (n) => RISK_COLOR[n.data("risk")] || "#64748b",
+            "background-opacity": 0.95,
             "shape": (n) => TYPE_SHAPE[n.data("type")] || "ellipse",
-            // Fundo CLARO: rótulo escuro com caixa branca -> sempre legível.
-            "label": "data(label)", "color": "#111827", "font-size": 10,
-            "font-weight": 600, "text-valign": "bottom", "text-margin-y": 3,
-            "text-background-color": "#ffffff", "text-background-opacity": 0.85,
-            "text-background-padding": 2, "text-background-shape": "roundrectangle",
+            // Rótulo escuro com contorno e caixa branca -> nítido em qualquer fundo.
+            "label": "data(label)", "color": "#0f172a", "font-size": 11,
+            "font-family": "'IBM Plex Mono', ui-monospace, monospace",
+            "font-weight": 600, "text-valign": "bottom", "text-margin-y": 5,
+            "text-background-color": "#ffffff", "text-background-opacity": 0.92,
+            "text-background-padding": 3, "text-background-shape": "roundrectangle",
+            "text-outline-color": "#ffffff", "text-outline-width": 1, "text-outline-opacity": 0.9,
+            "text-max-width": "120px", "text-wrap": "ellipsis",
             "min-zoomed-font-size": 7,
-            "width": (n) => 16 + Math.min(26, (n.data("findings") || 0) * 3),
-            "height": (n) => 16 + Math.min(26, (n.data("findings") || 0) * 3),
-            "border-width": 1.5, "border-color": "#ffffff",
+            "width": (n) => 18 + Math.min(30, (n.data("findings") || 0) * 3),
+            "height": (n) => 18 + Math.min(30, (n.data("findings") || 0) * 3),
+            "border-width": 2.5, "border-color": "#ffffff",
+            "overlay-color": (n) => RISK_COLOR[n.data("risk")] || "#64748b",
+            "overlay-opacity": 0.1, "overlay-padding": 3,
+            "transition-property": "width height border-color overlay-opacity",
+            "transition-duration": "0.15s",
           },
         },
-        { selector: "edge", style: { "width": 1.2, "line-color": "#94a3b8", "curve-style": "bezier", "opacity": 0.7 } },
+        {
+          selector: "edge",
+          style: {
+            "width": 1.6, "line-color": "#cbd5e1", "curve-style": "bezier",
+            "opacity": 0.75, "line-cap": "round",
+            "target-arrow-color": "#cbd5e1", "target-arrow-shape": "none",
+          },
+        },
         // Camada de proteção (DNS/WAF/e-mail): verde (defesa = mérito).
         {
           selector: 'node[protection = 1]',

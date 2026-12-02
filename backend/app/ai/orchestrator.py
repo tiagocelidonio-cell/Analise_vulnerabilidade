@@ -89,27 +89,27 @@ def build_plan(eng, findings: list) -> dict:
     # ---- RECONHECIMENTO (base) ----
     if domains and not has_subdomain:
         add("subenum", "Enumeração de Ativos", ["subdomain_enum"], "recon",
-            domains, "Há domínio(s) no escopo e nenhum subdomínio mapeado — "
-            "descobrir a superfície antes de aprofundar.", 1)
+            domains, "Há domínio no escopo e nenhum subdomínio mapeado. "
+            "Descobrir a superfície antes de aprofundar.", 1)
     if domains and not has_protection:
         add("netrecon", "Rede e Proteções", ["net_recon"], "recon",
-            domains, "Mapear DNS/hospedagem e as camadas de proteção (WAF/e-mail/"
-            "DMARC) — orienta todo o resto do teste.", 1)
+            domains, "Mapear DNS, hospedagem e as camadas de proteção como WAF, "
+            "gateway de e-mail e DMARC. Orienta todo o resto do teste.", 1)
     if host_targets and not has_ports:
         add("ports", "Descoberta de Portas", ["port_scan"], "recon",
-            host_targets, "Nenhuma porta/serviço descoberto ainda — é a base para "
-            "achar vulnerabilidades por versão.", 1)
+            host_targets, "Nenhuma porta ou serviço descoberto ainda. É a base para "
+            "achar vulnerabilidades pela versão.", 1)
 
     # ---- WEB ----
     web_for_scan = web_hosts or [h for h in host_targets if not _is_ip(h)] or host_targets
     if web_for_scan and not has_web_content:
         add("web", "Varredura Web", ["http_probe", "web_content", "content_discovery",
                                       "tech_detect", "web_vuln"], "web",
-            web_for_scan, "Serviço(s) web identificado(s) sem varredura de conteúdo/"
-            "vulnerabilidades — mapear login/API/arquivos e checar vulnerabilidades.", 2)
+            web_for_scan, "Serviço web identificado sem varredura de conteúdo. "
+            "Mapear login, API e arquivos e checar vulnerabilidades.", 2)
     if web_hosts and not has_screenshot:
         add("shot", "Captura de Tela", ["screenshot"], "web", web_hosts,
-            "Registrar evidência visual dos serviços web.", 3)
+            "Registrar a evidência visual dos serviços web.", 3)
 
     # ---- EXPLORAÇÃO (gated) ----
     if login_hosts:
@@ -118,27 +118,27 @@ def build_plan(eng, findings: list) -> dict:
                  if login_urls else "/")
         add("creds", "Ataque de Credenciais", ["cred_attack"], "exploit",
             login_hosts,
-            f"{n} página(s) de login exposta(s) ({alvos}) — testar credenciais "
-            "fracas/padrão em TODAS elas (anti-lockout, para no 1º acerto). "
+            f"{n} página de login exposta em {alvos}. Testar credenciais fracas e "
+            "padrão em todas elas, com anti-bloqueio e parada no primeiro acerto. "
             "Requer autorização de exploração.",
             2, gated=True,
             params={"cred_login_urls": login_urls} if login_urls else None)
     if api_hosts:
         add("api", "Exploração de API", ["api_exploit"], "exploit",
-            api_hosts, "Endpoint(s) de API exposto(s) — avaliar autorização "
-            "(BOLA/IDOR). Somente GET, não-destrutivo. Requer autorização.",
+            api_hosts, "Endpoint de API exposto. Avaliar os controles de autorização "
+            "BOLA e IDOR, somente com requisições de leitura. Requer autorização.",
             2, gated=True)
     if web_hosts:
-        add("webexp", "Exploração Web (XSS/SQLi)", ["web_exploit"], "exploit",
-            web_hosts, "Confirmar XSS/SQLi nos pontos de injeção (não-destrutivo). "
-            "Requer autorização de exploração.", 3, gated=True)
+        add("webexp", "Exploração Web", ["web_exploit"], "exploit",
+            web_hosts, "Confirmar XSS e SQL injection nos pontos de injeção, de forma "
+            "não-destrutiva. Requer autorização de exploração.", 3, gated=True)
 
     # ---- VALIDAÇÃO (gated) ----
     if inferred:
         tgs = sorted({f.target for f in inferred if f.target})
         add("validate", "Validação avançada", ["validate_intrusive"], "validate",
-            tgs, f"{len(inferred)} achado(s) EXPOSTO/INFERIDO sem prova — validar "
-            "para confirmar (ou descartar) a exposição real. Requer autorização.",
+            tgs, f"{len(inferred)} achado exposto ou inferido sem prova. Validar "
+            "para confirmar ou descartar a exposição real. Requer autorização.",
             3, gated=True)
 
     # Ordena por prioridade; não-gated primeiro dentro da mesma prioridade.
@@ -146,16 +146,16 @@ def build_plan(eng, findings: list) -> dict:
 
     # Resumo determinístico (a IA pode reescrever por cima).
     if not actions:
-        summary = ("Nada a recomendar no momento: rode uma varredura inicial "
-                   "(portas/rede) para o agente ter o que planejar.")
+        summary = ("Nada a recomendar no momento. Rode uma varredura inicial de "
+                   "portas e rede para o agente ter o que planejar.")
     else:
         nxt = actions[0]
-        summary = (f"Estado atual: {len(findings)} achado(s), {len(web_hosts)} host(s) "
-                   f"web, {len(confirmed)} exploração(ões) confirmada(s). "
+        summary = (f"Estado atual: {len(findings)} achados, {len(web_hosts)} hosts "
+                   f"web e {len(confirmed)} explorações confirmadas. "
                    f"Próximo passo recomendado: {nxt['capability']}. "
                    + ("Exploração autorizada — posso sugerir passos ofensivos."
                       if allow_expl else
-                      "Exploração NÃO autorizada — passos ofensivos ficam bloqueados "
+                      "Exploração não autorizada — passos ofensivos ficam bloqueados "
                       "até o opt-in no engagement."))
 
     return {"summary": summary, "actions": actions,
