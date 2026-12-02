@@ -12,19 +12,29 @@ import os
 import shutil
 import tempfile
 
-from app.collectors.base import CollectedFact, http_fetch
+from app.collectors.base import CollectedFact
 from app.collectors.proc import run_killable
 
 _HTTPS_PORTS = {443, 8443}
 _MAX = 30  # teto de capturas por scan (evita payload gigante)
+# Portas web consideradas quando nenhuma é informada (cobre painéis em portas altas).
+_DEFAULT_WEB_PORTS = [443, 80, 8443, 8080, 8000, 3000, 9000, 8081, 8888, 5000]
 
 
-async def _responds(url: str) -> bool:
-    """Checa rapido se ha servico web (evita screenshot de IP morto do range).
-
-    Usa o fetch com teto de tempo + corpo limitado (nao pendura em host trickle)."""
-    res = await http_fetch(url, timeout=5, max_body=2048)
-    return res is not None and res[0] < 500
+async def _port_open(host: str, port: int, timeout: float = 5.0) -> bool:
+    """Porta aberta = há serviço. Mais confiável que HTTP (não falha por TLS/
+    redirect/503), e o Chromium cuida do render de verdade."""
+    try:
+        fut = asyncio.open_connection(host, port)
+        _, w = await asyncio.wait_for(fut, timeout=timeout)
+        w.close()
+        try:
+            await w.wait_closed()
+        except Exception:  # noqa: BLE001
+            pass
+        return True
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _chromium() -> str | None:
@@ -65,16 +75,16 @@ class ScreenshotCollector:
                 raw="Rebuild com o Dockerfile atualizado para habilitar screenshots.",
                 data={"severity_hint": "info", "source": "screenshot_setup"})]
 
-        plist = ports or [443, 80]
+        plist = ports or _DEFAULT_WEB_PORTS
         hosts = [h.split("://")[-1].split("/")[0].split(":")[0] for h in targets]
 
-        # 1) Descobre em PARALELO quais hosts tem web (evita travar num /24).
+        # 1) Descobre em PARALELO quais hosts tem web (porta aberta — robusto).
         sem = asyncio.Semaphore(50)
 
         async def first_alive(host: str) -> str | None:
             async with sem:
                 for p in plist:
-                    if await _responds(f"{_scheme(p)}://{host}:{p}"):
+                    if await _port_open(host, p):
                         return f"{_scheme(p)}://{host}:{p}"
             return None
 
@@ -98,9 +108,12 @@ class ScreenshotCollector:
                     await on_tick(f"screenshot: {url}")
                 except Exception:  # noqa: BLE001
                     pass
-            tmp = tempfile.mktemp(suffix=".png")
-            args = [chrome, "--headless", "--no-sandbox", "--disable-gpu",
+            fd, tmp = tempfile.mkstemp(suffix=".png")
+            os.close(fd)
+            args = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
                     "--hide-scrollbars", "--disable-dev-shm-usage",
+                    "--ignore-certificate-errors", "--no-first-run",
+                    "--no-default-browser-check", "--disable-extensions",
                     "--virtual-time-budget=8000", "--window-size=1280,800",
                     f"--screenshot={tmp}", url]
             b64 = None

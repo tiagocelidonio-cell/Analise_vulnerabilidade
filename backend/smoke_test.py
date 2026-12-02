@@ -366,10 +366,28 @@ async def _amock_backup_probe():
     check("backup: dump SQL real É detectado", r is not None and "backup.sql" in (r.note or ""))
 
 
+async def _amock_screenshot():
+    from app.collectors.screenshot import ScreenshotCollector, _chromium
+    if _chromium() is None:
+        check("screenshot: Chromium presente", False, "Chromium não instalado")
+        return
+
+    def g(h):
+        b = "<html><body style='background:#0a7d2b'><h1>TESTE</h1></body></html>"
+        h._send(200, b, "text/html")
+    with _Mock(8917, _json_handler(g)):
+        facts = await ScreenshotCollector().run(["127.0.0.1"], ports=[8917])
+    shot = next((f for f in facts if f.service == "screenshot"
+                 and (f.data or {}).get("screenshot_b64")), None)
+    check("screenshot: captura PNG do host web", shot is not None,
+          f"{len(facts)} fato(s)")
+
+
 def test_engines():
     section("6. Motores contra mocks locais")
     for coro in (_amock_web_content, _amock_content_discovery,
-                 _amock_api_exploit, _amock_cred_attack, _amock_backup_probe):
+                 _amock_api_exploit, _amock_cred_attack, _amock_backup_probe,
+                 _amock_screenshot):
         try:
             asyncio.run(asyncio.wait_for(coro(), timeout=60))
         except Exception as e:  # noqa: BLE001
