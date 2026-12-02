@@ -50,6 +50,11 @@ services:
     build: ./backend
     command: arq app.worker.tasks.WorkerSettings
     env_file: .env
+    # Teto de recursos: impede que uma ferramenta pesada (ex. amass) sature a VM
+    # e trave o kernel. Ajuste pelo tamanho da VM no .env:
+    #   WORKER_CPUS=1.5  numa VM de 2 vCPU   ·   WORKER_CPUS=3  numa de 4 vCPU.
+    cpus: ${WORKER_CPUS:-2}
+    mem_limit: ${WORKER_MEM:-3g}
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-vulnscope}:${POSTGRES_PASSWORD:-vulnscope}@db:5432/${POSTGRES_DB:-vulnscope}
       REDIS_URL: redis://redis:6379/0

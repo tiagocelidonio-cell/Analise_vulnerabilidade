@@ -9,6 +9,21 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import os
+import signal
+
+
+def _kill_group(proc, sig) -> None:
+    """Mata o GRUPO de processos da ferramenta, não só o filho direto.
+
+    Ferramentas como amass/nuclei criam subprocessos; matar só o pai deixa
+    órfãos que continuam consumindo CPU e podem travar a VM. Com start_new_session
+    o filho é líder de um grupo próprio, então matamos o grupo inteiro."""
+    with contextlib.suppress(ProcessLookupError, PermissionError, OSError):
+        os.killpg(os.getpgid(proc.pid), sig)
+        return
+    with contextlib.suppress(ProcessLookupError):
+        proc.send_signal(sig)
 
 
 async def run_killable(
@@ -37,6 +52,7 @@ async def run_killable(
             *args,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            start_new_session=True,  # grupo próprio: dá para matar a árvore toda
         )
     except OSError:
         if on_log is not None:
@@ -60,13 +76,11 @@ async def run_killable(
                 pass
         timed_out = max_seconds is not None and (loop.time() - started) > max_seconds
         if timed_out:
-            with contextlib.suppress(ProcessLookupError):
-                proc.terminate()
+            _kill_group(proc, signal.SIGTERM)
             try:
                 await asyncio.wait_for(comm, 5)
             except Exception:  # noqa: BLE001  nao morreu -> kill
-                with contextlib.suppress(ProcessLookupError):
-                    proc.kill()
+                _kill_group(proc, signal.SIGKILL)
                 await asyncio.gather(comm, return_exceptions=True)
             return b""
         if cancel_check is not None:
@@ -75,13 +89,11 @@ async def run_killable(
             except Exception:  # noqa: BLE001  nunca derruba o scan por isso
                 stop = False
             if stop:
-                with contextlib.suppress(ProcessLookupError):
-                    proc.terminate()
+                _kill_group(proc, signal.SIGTERM)
                 try:
                     await asyncio.wait_for(comm, 5)
                 except Exception:  # noqa: BLE001  nao morreu em 5s -> kill
-                    with contextlib.suppress(ProcessLookupError):
-                        proc.kill()
+                    _kill_group(proc, signal.SIGKILL)
                     await asyncio.gather(comm, return_exceptions=True)
                 return b""
     try:

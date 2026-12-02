@@ -113,8 +113,12 @@ class SubfinderCollector:
                 return True
             return bool(await cancel_check()) if cancel_check else False
 
+        # amass é pesado: roda com prioridade baixa (nice) e teto de consultas
+        # DNS, para não saturar as CPUs da VM. O kill de grupo (proc.py) garante
+        # que ele não vire órfão ao parar/cancelar.
         out = await run_killable(
-            ["amass", "enum", "-passive", "-d", domain, "-silent", "-timeout", "3"],
+            ["nice", "-n", "19", "amass", "enum", "-passive", "-d", domain,
+             "-silent", "-timeout", "2", "-max-dns-queries", "1000"],
             cancel_check=stop, on_tick=on_tick, on_log=on_log)
         if not out:
             return []
