@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { api } from "./api.js";
+import { FichaConteudo } from "./FichaTecnica.jsx";
 
 // Portas do modo "Rápido". "Completo" usa top-200 do nmap (ports vazio).
 const LIGHT_PORTS = [21, 22, 23, 25, 53, 80, 110, 143, 443, 445, 3306, 3389,
@@ -44,6 +45,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
   const hasProfiles = (tool.collectors || []).some((c) => c === "port_scan" || c === "web_vuln");
   const mask = MASKS[tool.kind] || MASKS.host;
 
+  const [fichaOpen, setFichaOpen] = useState(false);
   // Ataque de credenciais: biblioteca + modo + colar na hora.
   const [wordlists, setWordlists] = useState([]);
   const [credLists, setCredLists] = useState(() => new Set());
@@ -289,7 +291,19 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
           <h2 style={{ margin: 0 }}>{tool.icon} {tool.name}</h2>
           <button className="btn" onClick={onClose}>✕</button>
         </div>
-        <p className="muted">{tool.desc}</p>
+        <p className="muted" style={{ marginBottom: 4 }}>{tool.desc}</p>
+        {tool.doc && (
+          <>
+            <button type="button" className="btn" style={{ padding: "2px 10px", fontSize: 12 }}
+              onClick={() => setFichaOpen((v) => !v)}>
+              {fichaOpen ? "Ocultar detalhes" : "Como funciona"}</button>
+            {fichaOpen && (
+              <div className="info" style={{ marginTop: 8 }}>
+                <FichaConteudo tool={tool} />
+              </div>
+            )}
+          </>
+        )}
 
         {isExploit ? (
           /* ---- Validação (SAFE / avançada) — item 8 ---- */

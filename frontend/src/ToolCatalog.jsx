@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import ToolForm from "./ToolForm.jsx";
+import FichaTecnica from "./FichaTecnica.jsx";
 import { CATEGORIES } from "./tools.js";
 
 export default function ToolCatalog({ engagement, onRan, onUpdated }) {
   const [openTool, setOpenTool] = useState(null);
+  const [ficha, setFicha] = useState(null);
   const [msg, setMsg] = useState("");
 
   return (
@@ -25,25 +27,32 @@ export default function ToolCatalog({ engagement, onRan, onUpdated }) {
                 && !(engagement.allow_exploitation || engagement.allow_intrusive);
               const locked = lockInt || lockExp;
               return (
-                <button key={t.name} className="toolCard" disabled={locked}
-                  onClick={() => setOpenTool(t)}>
+                <div key={t.name} className={`toolCard ${locked ? "locked" : ""}`}
+                  onClick={() => { if (!locked) setOpenTool(t); }}
+                  style={{ cursor: locked ? "not-allowed" : "pointer", opacity: locked ? 0.6 : 1 }}>
                   <div className="toolIcon">{t.icon}</div>
                   <div style={{ flex: 1 }}>
                     <div className="toolName">{t.name}</div>
                     <div className="muted" style={{ fontSize: 12 }}>{t.desc}</div>
                     {lockInt && (
                       <div style={{ fontSize: 11, color: "#a16207" }}>
-                        ative "sondas intrusivas" no cliente
+                        ative sondas intrusivas em Editar escopo
                       </div>
                     )}
                     {lockExp && !lockInt && (
                       <div style={{ fontSize: 11, color: "#a16207" }}>
-                        ative "exploração" no cliente (Editar escopo)
+                        ative exploração em Editar escopo
                       </div>
                     )}
                   </div>
-                  <span className="muted" style={{ fontSize: 12 }}>Configurar ▸</span>
-                </button>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-end" }}>
+                    {t.doc && (
+                      <button className="btn" style={{ padding: "2px 8px", fontSize: 11 }}
+                        onClick={(e) => { e.stopPropagation(); setFicha(t); }}>Como funciona</button>
+                    )}
+                    <span className="muted" style={{ fontSize: 12 }}>Configurar ▸</span>
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -56,6 +65,7 @@ export default function ToolCatalog({ engagement, onRan, onUpdated }) {
           onUpdated={onUpdated}
           onRan={(m) => { setMsg(m); onRan && onRan(); }} />
       )}
+      {ficha && <FichaTecnica tool={ficha} onClose={() => setFicha(null)} />}
     </div>
   );
 }
