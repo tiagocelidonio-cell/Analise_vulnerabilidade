@@ -190,8 +190,22 @@ um **teste funcional por ferramenta**, que roda uma verificação mínima real e
 - [x] Remover o robô do Agente orquestrador.
 - [x] Remover o botão "Atualizar CVEs vistos".
 - [x] Aumentar a engrenagem e o botão de ajuda.
-- [ ] Falhas como evidência no relatório, com print e explicação.
-- [ ] Proxy de saída configurável e nota de allowlisting de IP no engagement.
+- [x] Falhas como evidência no relatório, com print e explicação. **Fase 0.**
+- [x] Proxy de saída configurável e nota de allowlisting de IP no engagement. **Fase 0.**
+
+### Entregue nesta leva — Fases 0, 1 e 3
+
+- **Fase 0** — Saída autorizada e allowlisting no engagement; coletores ativos
+  roteiam pelo proxy. Falhas e cobertura viram seção de evidência no relatório,
+  com print quando há.
+- **Fase 1** — Catálogo consolidado de 18 para 12 capacidades, sem duplicatas.
+  OT/IoT fachada removida; recortes web absorvidos pela Varredura Web; exposições
+  unificadas. Ficha técnica com fluxo em cada ferramenta.
+- **Fase 3** — Polimento visual do mapa e limpeza de copy sem parênteses nas
+  telas principais e nas mensagens do agente.
+
+Pendentes: **Fase 2** integrações com backup, **Fase 4** agente assertivo, **5**
+teste funcional por ferramenta, **6** OT/IoT real.
 
 ---
 
