@@ -78,6 +78,20 @@ async def cred_surfaces(
     }
 
 
+@router.post("/engagements/{engagement_id}/smart-wordlist")
+async def smart_wordlist(
+    eng: Engagement = Depends(require_engagement_access),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Gera uma lista de credenciais DIRECIONADA ao alvo, a partir do contexto
+    (nome da empresa, domínios, tecnologias, e-mails achados). Usa IA quando há
+    chave; determinístico sempre. Complementa a biblioteca — não substitui."""
+    from app.exploitation.smartcreds import smart_credentials
+    findings = list(await session.scalars(
+        select(Finding).where(Finding.engagement_id == eng.id)))
+    return await smart_credentials(eng, findings)
+
+
 def _sev_from_cvss(cvss):
     if cvss is None:
         return None

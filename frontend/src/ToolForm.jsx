@@ -55,6 +55,19 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
   const [selFtp, setSelFtp] = useState(() => new Set());
   const [selLogin, setSelLogin] = useState(() => new Set());
   const [selWeb, setSelWeb] = useState(() => new Set());
+  // Lista inteligente (gerada por contexto/IA).
+  const [smart, setSmart] = useState(null);       // {lines, ai_used, count, context}
+  const [smartOn, setSmartOn] = useState(false);   // incluir no scan
+  const [smartBusy, setSmartBusy] = useState(false);
+  const [smartOpen, setSmartOpen] = useState(false);
+  async function genSmart() {
+    setSmartBusy(true);
+    try {
+      const r = await api.smartWordlist(engagement.id);
+      setSmart(r); setSmartOn(true);
+    } catch (e) { setErr(`Falha ao gerar lista inteligente: ${e.message}`); }
+    finally { setSmartBusy(false); }
+  }
   useEffect(() => {
     if (!hasCred) return;
     api.listWordlists().then((ls) => {
@@ -199,7 +212,8 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
         credTargets = [...tg];
         credPorts = [...pt];
         credParams = { cred_lists: [...credLists], cred_mode: credMode,
-          cred_extra: credExtra, cred_login_urls: loginUrls };
+          cred_extra: credExtra, cred_login_urls: loginUrls,
+          cred_smart_lines: (smartOn && smart) ? smart.lines : [] };
       }
 
       if (addToScope) {
@@ -437,6 +451,38 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                     onChange={(e) => { const f = e.target.files?.[0]; if (!f) return;
                       const rd = new FileReader(); rd.onload = () => setCredExtra((p) => (p ? p + "\n" : "") + String(rd.result || "")); rd.readAsText(f); }} />
                 </label>
+
+                {/* LISTA INTELIGENTE (contexto + IA) — complementa a biblioteca. */}
+                <div style={{ marginTop: 12, padding: "8px 10px", border: "1px dashed var(--line)", borderRadius: 8 }}>
+                  <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                    <b style={{ fontSize: 12 }}>🧠 Lista inteligente (contexto do alvo + IA)</b>
+                    <button type="button" className="btn" style={{ padding: "3px 10px" }}
+                      disabled={smartBusy} onClick={genSmart}>
+                      {smartBusy ? "gerando…" : (smart ? "↻ Regenerar" : "Gerar")}</button>
+                  </div>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
+                    Monta candidatos a partir do nome da empresa, domínios, tecnologias e
+                    e-mails achados (padrões que um atacante real tentaria). Complementa a
+                    biblioteca — não substitui.
+                  </div>
+                  {smart && (
+                    <div style={{ marginTop: 6 }}>
+                      <label className="check" style={{ display: "flex", gap: 6 }}>
+                        <input type="checkbox" checked={smartOn} onChange={(e) => setSmartOn(e.target.checked)} />
+                        <span>Incluir <b>{smart.count}</b> credencial(is) gerada(s)
+                          {smart.ai_used ? <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>IA</span>
+                            : <span className="pill" style={{ background: "#475569", fontSize: 9, marginLeft: 6 }}>regras</span>}
+                        </span>
+                      </label>
+                      <button type="button" className="btn" style={{ padding: "1px 8px", fontSize: 11, marginTop: 4 }}
+                        onClick={() => setSmartOpen((v) => !v)}>{smartOpen ? "ocultar" : "ver amostra"}</button>
+                      {smartOpen && (
+                        <textarea readOnly value={(smart.lines || []).join("\n")}
+                          style={{ minHeight: 90, fontFamily: "monospace", fontSize: 11, marginTop: 4 }} />
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 <label className="muted" style={{ fontSize: 12, marginTop: 10, display: "block" }}>Modo (velocidade × risco de bloqueio):</label>
                 <div className="row" style={{ gap: 14, flexWrap: "wrap" }}>

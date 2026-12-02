@@ -117,6 +117,7 @@ export const api = {
   updateFinding: (fid, body) => req(`/findings/${fid}`, { method: "PATCH", body: JSON.stringify(body) }),
   reenrichCves: (id) => req(`/engagements/${id}/reenrich-cves`, { method: "POST" }),
   credSurfaces: (id) => req(`/engagements/${id}/cred-surfaces`),
+  smartWordlist: (id) => req(`/engagements/${id}/smart-wordlist`, { method: "POST" }),
   agentPlan: (id) => req(`/engagements/${id}/agent/plan`),
   listFindings: (id) => req(`/engagements/${id}/findings`),
   risk: (id) => req(`/engagements/${id}/risk`),
