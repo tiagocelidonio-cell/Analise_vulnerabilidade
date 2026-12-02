@@ -871,7 +871,8 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
       {tab === "agent" && <AgentPanel engagement={engagement}
         onRan={() => { setTab("ops"); refresh(); }} />}
       {tab === "assets" && <Assets engagement={engagement} onUpdated={onUpdated} />}
-      {tab === "topo" && <Topology engagement={engagement} />}
+      {tab === "topo" && <Topology engagement={engagement}
+        onScanStarted={() => { setTab("ops"); refresh(); }} />}
       {tab === "docs" && <Documents engagement={engagement} />}
       {tab === "ops" && (
       <>

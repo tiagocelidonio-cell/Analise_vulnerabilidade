@@ -36,26 +36,86 @@ function nodeTipText(d) {
     : "Ativo mapeado — sem achados registrados.";
 }
 
-export default function Topology({ engagement }) {
+const WEB_PORTS = new Set([80, 443, 8080, 8443, 8000, 3000, 9000, 8081, 8888, 5000]);
+
+// Ações de scan oferecidas no menu de contexto, por nó.
+function buildActions(node, eng) {
+  const d = node.data();
+  if (d.protection) return [];  // camada de proteção não é alvo de scan
+  const id = d.id || "";
+  let host = id, port = null;
+  if (d.type === "service") {
+    const i = id.lastIndexOf(":");
+    if (i > 0) { host = id.slice(0, i); port = parseInt(id.slice(i + 1), 10) || null; }
+  }
+  const isDomain = d.type === "domain" || d.type === "subdomain";
+  const isWeb = d.type === "service" ? WEB_PORTS.has(port) : true;
+  const expl = !!eng.allow_exploitation;
+  const A = [];
+  A.push({ key: "ports", label: "Descoberta de portas", icon: "🔌", host, collectors: ["port_scan"], profile: "full" });
+  if (isWeb)
+    A.push({ key: "web", label: "Varredura web completa", icon: "🌐", host, port,
+      collectors: ["http_probe", "web_content", "content_discovery", "tech_detect", "web_vuln"], profile: "full" });
+  if (isDomain) {
+    A.push({ key: "sub", label: "Enumeração de ativos", icon: "🧭", host, collectors: ["subdomain_enum"], profile: "full" });
+    A.push({ key: "net", label: "Rede e proteções", icon: "🛰", host, collectors: ["net_recon"], profile: "full" });
+  }
+  if (isWeb)
+    A.push({ key: "shot", label: "Captura de tela", icon: "📸", host, port, collectors: ["screenshot"], profile: "full" });
+  A.push({ key: "val", label: "Validar exposição", icon: "🎯", host, validate: true });
+  // Ofensivas (gated).
+  A.push({ key: "creds", label: "Ataque de credenciais", icon: "🔑", host, port, collectors: ["cred_attack"], gated: true });
+  if (isWeb) {
+    A.push({ key: "webx", label: "Exploração web (XSS/SQLi)", icon: "💥", host, port, collectors: ["web_exploit"], gated: true });
+    A.push({ key: "apix", label: "Exploração de API", icon: "🧬", host, port, collectors: ["api_exploit"], gated: true });
+  }
+  return A.map((a) => ({ ...a, locked: a.gated && !expl }));
+}
+
+export default function Topology({ engagement, onScanStarted }) {
   const box = useRef(null);
   const boxWrap = useRef(null);
   const cyRef = useRef(null);
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [sel, setSel] = useState(null);
+  const [menu, setMenu] = useState(null);   // menu de contexto {x,y,actions,title}
+  const [flash, setFlash] = useState(null);  // feedback curto {ok|err, msg}
   const [stats, setStats] = useState({ nodes: 0, edges: 0, orphans: 0 });
   const [busy, setBusy] = useState("");
   const [chain, setChain] = useState(false);
   const [chainsOpen, setChainsOpen] = useState(false);  // painel de cadeias recolhido
   const [tip, setTip] = useState(null);   // balão sobre o nó clicado {x,y,text,protection}
   const tipNode = useRef(null);            // nó do balão (p/ reposicionar ao mover/zoom)
+  const menuNode = useRef(null);           // nó do menu de contexto (reposiciona junto)
+
+  // Executa a ação de scan escolhida no menu de contexto, já mirando o nó.
+  async function runAction(a) {
+    if (a.locked) return;
+    setMenu(null);
+    try {
+      if (a.validate) {
+        await api.validate(engagement.id, { targets: [a.host] });
+      } else {
+        await api.createScan(engagement.id, {
+          targets: [a.host], ports: a.port ? [a.port] : [],
+          collectors: a.collectors, profile: a.profile || "full",
+        });
+      }
+      setFlash({ ok: true, msg: `${a.label} iniciada em ${a.host}${a.port ? ":" + a.port : ""}` });
+      onScanStarted && onScanStarted();
+    } catch (e) {
+      setFlash({ ok: false, msg: `Falha: ${e.message}` });
+      setTimeout(() => setFlash(null), 6000);
+    }
+  }
 
   // Realça a CADEIA DE ATAQUE: entradas (confirmado/exposto) + vizinhança; dim no resto.
   function toggleChain() {
     const cy = cyRef.current;
     if (!cy) return;
     const on = !chain; setChain(on);
-    setSel(null); setTip(null); tipNode.current = null;
+    setSel(null); setTip(null); tipNode.current = null; setMenu(null); menuNode.current = null;
     if (on) {
       cy.elements().addClass("dim");
       const entry = cy.nodes("[entry = 1]");
@@ -177,7 +237,7 @@ export default function Topology({ engagement }) {
 
   useEffect(() => {
     if (!data || !box.current) return;
-    setTip(null); tipNode.current = null;
+    setTip(null); tipNode.current = null; setMenu(null); menuNode.current = null;
     const elements = [
       ...data.nodes.map((n) => ({
         data: { id: n.id, label: n.label, type: n.type, risk: n.risk,
@@ -231,6 +291,14 @@ export default function Topology({ engagement }) {
           style: { "border-width": 4, "border-color": "#dc2626", "border-style": "double" },
         },
         { selector: "node:selected", style: { "border-width": 4, "border-color": "#0a7d2b", "border-style": "solid" } },
+        // Alvo TRAVADO (menu de contexto aberto): anel vermelho forte + halo.
+        {
+          selector: "node.locked",
+          style: {
+            "border-width": 5, "border-color": "#ef4444", "border-style": "solid",
+            "overlay-color": "#ef4444", "overlay-opacity": 0.18, "overlay-padding": 10,
+          },
+        },
         { selector: "node.dim", style: { "opacity": 0.2 } },
         { selector: "edge.dim", style: { "opacity": 0.08 } },
       ],
@@ -283,16 +351,28 @@ export default function Topology({ engagement }) {
     });
     cy.on("tap", (ev) => {
       if (ev.target === cy) {
-        setSel(null); setTip(null); tipNode.current = null;
-        cy.elements().removeClass("dim");
+        setSel(null); setTip(null); tipNode.current = null; setMenu(null);
+        cy.elements().removeClass("dim").removeClass("locked");
       }
     });
-    // Reposiciona o balão ao mover/dar zoom no grafo.
+    // CLIQUE DIREITO no nó → menu operacional de scan (alvo travado).
+    cy.on("cxttap", "node", (ev) => {
+      const node = ev.target;
+      const d = node.data();
+      const actions = buildActions(node, engagement);
+      if (!actions.length) { setMenu(null); return; }
+      cy.nodes().removeClass("locked");
+      node.addClass("locked");                 // efeito de "alvo travado"
+      menuNode.current = node;
+      const rp = node.renderedPosition();
+      setMenu({ x: rp.x, y: rp.y, title: d.label || d.id, sub: d.type, actions });
+    });
+    // Reposiciona o balão e o menu ao mover/dar zoom no grafo.
     cy.on("pan zoom", () => {
       const n = tipNode.current;
-      if (!n) return;
-      const rp = n.renderedPosition();
-      setTip((t) => (t ? { ...t, x: rp.x, y: rp.y } : t));
+      if (n) { const rp = n.renderedPosition(); setTip((t) => (t ? { ...t, x: rp.x, y: rp.y } : t)); }
+      const m = menuNode.current;
+      if (m) { const rp = m.renderedPosition(); setMenu((mm) => (mm ? { ...mm, x: rp.x, y: rp.y } : mm)); }
     });
     cyRef.current = cy;
     return () => cy.destroy();
@@ -304,14 +384,16 @@ export default function Topology({ engagement }) {
     <div>
       <div className="head"><div>
         <h2>Topologia do ambiente</h2>
-        <p className="muted">Nós coloridos por risco; tamanho = nº de achados. Clique para detalhes.</p>
+        <p className="muted">Nós coloridos por risco; tamanho = nº de achados. Clique para detalhes ·
+          <b> clique direito para agir no alvo</b> (iniciar scan/exploração).</p>
       </div>
         <div className="row">
           <button className="btn" onClick={load}>Atualizar</button>
         </div>
       </div>
 
-      <div ref={boxWrap} style={{ position: "relative", background: "#ffffff",
+      <div ref={boxWrap} onContextMenu={(e) => e.preventDefault()}
+        style={{ position: "relative", background: "#ffffff",
         border: "1px solid var(--line)", borderRadius: 10, overflow: "hidden",
         height: fs ? "100vh" : "66vh" }}>
         <div ref={box} style={{ width: "100%", height: "100%" }} />
@@ -332,6 +414,48 @@ export default function Topology({ engagement }) {
               transform: "translateX(-50%)", width: 0, height: 0,
               borderLeft: "7px solid transparent", borderRight: "7px solid transparent",
               borderTop: `7px solid ${tip.protection ? "#065f46" : "#111827"}` }} />
+          </div>
+        )}
+        {/* MENU DE CONTEXTO (clique direito no nó) — operacional, alvo travado. */}
+        {menu && (
+          <>
+            <div onClick={() => { setMenu(null); menuNode.current = null;
+              cyRef.current && cyRef.current.nodes().removeClass("locked"); }}
+              style={{ position: "absolute", inset: 0, zIndex: 40 }} />
+            <div style={{ position: "absolute", left: Math.min(menu.x + 12, (boxWrap.current?.clientWidth || 600) - 240),
+              top: Math.max(8, Math.min(menu.y, (boxWrap.current?.clientHeight || 400) - 40)),
+              width: 226, background: "#0b1220", color: "#e5e7eb", zIndex: 41,
+              border: "1px solid #233046", borderRadius: 10, overflow: "hidden",
+              boxShadow: "0 10px 30px rgba(0,0,0,.5)", fontSize: 12.5 }}>
+              <div style={{ padding: "8px 11px", borderBottom: "1px solid #233046",
+                background: "linear-gradient(90deg,#0f1b2e,#0b1220)" }}>
+                <div style={{ fontSize: 10, letterSpacing: 1, color: "#ef4444", fontWeight: 700 }}>⌖ ALVO TRAVADO</div>
+                <div style={{ fontWeight: 700, overflowWrap: "anywhere", color: "#fff" }}>{menu.title}</div>
+                <div style={{ fontSize: 10, color: "#7c8aa3" }}>{menu.sub}</div>
+              </div>
+              {menu.actions.map((a) => (
+                <div key={a.key} onClick={() => runAction(a)}
+                  title={a.locked ? "Requer autorização de exploração no engagement" : `Iniciar em ${a.host}${a.port ? ":" + a.port : ""}`}
+                  style={{ display: "flex", alignItems: "center", gap: 9, padding: "7px 11px",
+                    cursor: a.locked ? "not-allowed" : "pointer", opacity: a.locked ? 0.45 : 1,
+                    borderLeft: a.gated ? "3px solid #7f1d1d" : "3px solid transparent" }}
+                  onMouseEnter={(e) => { if (!a.locked) e.currentTarget.style.background = "#16233a"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
+                  <span style={{ width: 18, textAlign: "center" }}>{a.icon}</span>
+                  <span style={{ flex: 1 }}>{a.label}</span>
+                  {a.locked && <span style={{ fontSize: 11 }}>🔒</span>}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {/* Feedback curto de ação disparada. */}
+        {flash && (
+          <div style={{ position: "absolute", left: "50%", bottom: 14, transform: "translateX(-50%)",
+            zIndex: 42, background: flash.ok ? "#064e3b" : "#7f1d1d", color: "#fff",
+            padding: "8px 14px", borderRadius: 8, fontSize: 12.5, maxWidth: "90%",
+            boxShadow: "0 6px 18px rgba(0,0,0,.4)", border: `1px solid ${flash.ok ? "#10b981" : "#ef4444"}` }}>
+            {flash.ok ? "▶ " : "⚠ "}{flash.msg}
           </div>
         )}
         {/* Barra de ferramentas flutuante sobre o grafo (tela preta). */}
