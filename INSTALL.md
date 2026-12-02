@@ -89,10 +89,20 @@ ARM, como as instâncias Graviton da AWS, o build funciona, mas confirme que os
 binários de nmap, nuclei e subfinder têm versão ARM — por garantia, comece em
 x86-64.
 
-**Rede:** a VM precisa de saída para a internet no build e nos scans. Para
-acessar o painel de outra máquina, libere a **porta 5173** no firewall ou no
-grupo de segurança da nuvem. As portas do banco e da fila ficam restritas ao
-localhost da VM e não devem ser abertas para fora.
+**Rede e portas.** A VM precisa de saída para a internet no build e nos scans.
+O painel é acessado de outro computador na mesma rede, pelo **IP da VM**, não por
+localhost. Só **uma** porta precisa ser liberada:
+
+| Porta | Serviço | Liberar para a rede? |
+|-------|---------|----------------------|
+| **5173/tcp** | Painel web | **Sim.** É por onde você acessa. |
+| 8000/tcp | API | Não. Fica atrás do proxy `/api` na 5173. |
+| 5432/tcp, 6379/tcp | Banco e fila | Não. Restritas ao localhost da VM. |
+
+O `start.sh` **detecta o IP da VM e libera a 5173 no firewall** `ufw`
+automaticamente, e mostra no final o endereço de acesso, por exemplo
+`http://192.168.1.44:5173`. Em nuvem, libere a **5173/tcp** no Grupo de
+Segurança da instância.
 
 ---
 
@@ -213,7 +223,9 @@ Quando terminar, aparece:
 
 ## Etapa 4 — Acessar e usar
 
-1. Abra o navegador em **http://localhost:5173**
+1. Abra o navegador. De outro computador na mesma rede, use o **IP da VM**:
+   **http://IP_DA_VM:5173**, por exemplo `http://192.168.1.44:5173`. O `start.sh`
+   mostra esse endereço no final. Na própria VM, `http://localhost:5173`.
 2. **Faça login** com as credenciais iniciais:
    - E-mail: `admin@vulnscope.local`
    - Senha: `changeme`

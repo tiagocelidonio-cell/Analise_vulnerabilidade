@@ -78,6 +78,20 @@ for _ in $(seq 1 60); do
   sleep 3
 done
 
+# 7) Rede: descobre o IP da LAN e libera a porta do painel no firewall.
+# O painel usa SOMENTE a porta 5173. A API fica atras do proxy /api na 5173,
+# entao a 8000 NAO precisa ser aberta para a rede.
+LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+[ -z "${LAN_IP:-}" ] && LAN_IP="SEU_IP_DA_VM"
+
+if command -v ufw >/dev/null 2>&1; then
+  echo
+  echo "--> Firewall ufw detectado: liberando a porta 5173/tcp (painel)..."
+  sudo ufw allow 5173/tcp >/dev/null 2>&1 \
+    && echo "    porta 5173/tcp liberada." \
+    || echo "    nao foi possivel liberar automaticamente. Rode: sudo ufw allow 5173/tcp"
+fi
+
 echo
 echo "=============================================="
 if [ "$READY" -eq 1 ]; then
@@ -87,8 +101,14 @@ else
   echo " Aguarde 1 minuto e recarregue o painel."
 fi
 echo
-echo "   Painel:   http://localhost:5173    <- comece aqui"
-echo "   API/docs: http://localhost:8000/docs"
+echo "   Acesse de OUTRO computador na mesma rede:"
+echo "      http://${LAN_IP}:5173"
+echo
+echo "   Nesta propria VM:  http://localhost:5173"
+echo
+echo "   PORTA A LIBERAR no firewall/rede: 5173/tcp (painel). Apenas ela."
+echo "   Em nuvem (AWS/Azure/GCP): libere 5173/tcp no Grupo de Seguranca."
+echo "   A 8000 (API) e a 5432/6379 (banco/fila) NAO devem ser abertas para fora."
 echo
 if grep -q '^ADMIN_PASSWORD=changeme' .env 2>/dev/null; then
   echo " PRIMEIRO ACESSO:"

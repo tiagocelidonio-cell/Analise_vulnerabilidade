@@ -8,6 +8,8 @@ export default defineConfig({
   server: {
     host: "0.0.0.0",
     port: 5173,
+    // Acesso de outras máquinas da rede, por IP ou nome. Ferramenta interna.
+    allowedHosts: true,
     proxy: {
       "/api": {
         target: "http://api:8000",
