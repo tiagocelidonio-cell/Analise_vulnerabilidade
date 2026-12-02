@@ -7,8 +7,10 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-vulnscope}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # Exposto apenas no localhost da VM (debug). Os containers falam pela rede
+    # interna do compose; o banco NAO fica aberto na interface publica.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vulnscope}"]
       interval: 5s
@@ -17,8 +19,9 @@ services:
 
   redis:
     image: redis:7-alpine
+    # Idem: apenas localhost da VM, nao exposto na interface publica.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

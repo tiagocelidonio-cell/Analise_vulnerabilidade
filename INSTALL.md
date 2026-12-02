@@ -44,9 +44,7 @@ servidor precisa de:
    momento.)
 2. **Internet durante os scans** — o subfinder e o nuclei consultam fontes/CVEs
    externos. O nmap não precisa (funciona só na rede local).
-3. **Recursos**: recomendado **≥ 2 vCPU e ≥ 4 GB de RAM** (nmap e nuclei são mais
-   pesados que o scanner antigo). A primeira construção (`--build`) é mais lenta
-   porque baixa as ferramentas e os templates.
+3. **Recursos**: veja a tabela de **dimensionamento da VM** na seção abaixo.
 4. **Privilégios de rede**: nenhum especial. O nmap roda em modo TCP connect
    (`-sT -Pn`), que **não exige root nem capabilities** — por isso acha hosts com
    porta aberta **mesmo que não respondam a ping**, sem configuração extra.
@@ -56,6 +54,45 @@ servidor precisa de:
 > subfinder caem no scanner Python próprio (mais simples), e o nuclei
 > simplesmente não roda. Mas, para funcionar "muito bem", mantenha as premissas
 > acima.
+
+---
+
+## Dimensionamento da máquina virtual
+
+A plataforma sobe seis cargas num mesmo host: banco PostgreSQL, fila Redis, API,
+worker e painel. O worker é o mais pesado: ele executa nmap, nuclei, subfinder e
+o Chromium para a captura de tela, às vezes em paralelo. Dimensione pelo worker.
+
+| Perfil | vCPU | RAM | Disco | Para que serve |
+|--------|------|-----|-------|----------------|
+| **Mínimo** | 2 | 4 GB | 20 GB | Testar a plataforma, escopos pequenos, poucos hosts. Chromium e nuclei ficam apertados. |
+| **Recomendado** | 4 | 8 GB | 40 GB | Uso real em consultoria. Engajamentos típicos, varredura web com captura de tela e vulnerabilidades com folga. |
+| **Robusto** | 8 | 16 GB | 80 GB+ | Ranges grandes, vários scans simultâneos e a base completa de CVE importada localmente. |
+
+Notas de dimensionamento:
+
+- **RAM** é o recurso mais sensível. Chromium headless e o nuclei consomem
+  memória; com 4 GB e vários hosts web, o worker pode ficar no limite. Para uso
+  profissional, 8 GB é o ponto confortável.
+- **Disco.** As imagens Docker, os binários e os templates do nuclei somam cerca
+  de 3 GB. A **base completa de CVE**, se você importá-la pelo painel, cresce
+  vários GB no banco. Por isso 40 GB é o recomendado e 20 GB o mínimo absoluto.
+  O worker avisa e libera espaço sozinho quando aperta, mas disco curto trava
+  scans longos.
+- **CPU.** nmap e nuclei paralelizam. Com 2 vCPU os scans rodam, porém mais
+  devagar. 4 vCPU melhora bem a vazão.
+- **Sistema de arquivos.** Prefira SSD. A importação de CVE e o Postgres gostam
+  de IOPS.
+
+**Sistema operacional:** Ubuntu 24.04 LTS, 64 bits. **Arquitetura:** x86-64. Em
+ARM, como as instâncias Graviton da AWS, o build funciona, mas confirme que os
+binários de nmap, nuclei e subfinder têm versão ARM — por garantia, comece em
+x86-64.
+
+**Rede:** a VM precisa de saída para a internet no build e nos scans. Para
+acessar o painel de outra máquina, libere a **porta 5173** no firewall ou no
+grupo de segurança da nuvem. As portas do banco e da fila ficam restritas ao
+localhost da VM e não devem ser abertas para fora.
 
 ---
 
@@ -155,10 +192,11 @@ bash start.sh
 O que esse script faz sozinho:
 1. Confere se o Docker está rodando.
 2. Cria o arquivo de configuração (`.env`) automaticamente.
-3. **Pergunta (opcional)** se você tem uma chave da IA (Claude). Se não tiver,
+3. **Gera um `JWT_SECRET` aleatório** no `.env`, para a sessão ser segura desde
+   o primeiro acesso.
+4. **Pergunta (opcional)** se você tem uma chave da IA (Claude). Se não tiver,
    é só apertar **ENTER** — o sistema funciona mesmo assim, em modo básico.
-4. Baixa e sobe **tudo**: banco de dados, fila, armazenamento, API, worker e o
-   painel.
+5. Baixa e sobe **tudo**: banco de dados, fila, API, worker e o painel.
 
 > Na **primeira vez** isso demora alguns minutos (ele baixa as imagens). Nas
 > próximas é rápido.
@@ -176,21 +214,20 @@ Quando terminar, aparece:
 ## Etapa 4 — Acessar e usar
 
 1. Abra o navegador em **http://localhost:5173**
-2. **Faça login** com as credenciais iniciais (definidas no `.env`):
+2. **Faça login** com as credenciais iniciais:
    - E-mail: `admin@vulnscope.local`
    - Senha: `changeme`
-   > ⚠️ **Troque a senha e o `JWT_SECRET` no `.env` antes de publicar** o sistema
-   > em qualquer endereço acessível por outras pessoas. Edite o `.env` e rode
-   > `bash stop.sh && bash start.sh`.
-3. Clique em **"+ Novo cliente / engagement"** e preencha:
+   > ⚠️ **Troque a senha no painel, em Administração, logo após o primeiro
+   > acesso.** O `JWT_SECRET` já é gerado aleatoriamente pelo `start.sh`.
+3. Clique em **Novo cliente** e preencha:
    - **Cliente** e **Nome do trabalho**
-   - **Escopo**: um alvo por linha (ex.: `scanme.nmap.org`, `127.0.0.1`,
-     `10.0.0.0/24`)
-   - Marque **"Autorizo o scan deste escopo"** (sem isso o scan é bloqueado)
-3. Selecione o cliente criado e clique em **"Disparar scan"** (informe os
-   alvos).
-4. Acompanhe os **achados** aparecerem. Clique num achado para ver detalhes.
-5. Use **"Baixar PDF"** para gerar o relatório.
+   - **Escopo**: um alvo por linha, por exemplo `scanme.nmap.org`, `127.0.0.1`,
+     `10.0.0.0/24`
+   - Marque a **autorização do escopo**, sem ela o scan é bloqueado
+4. Selecione o cliente e abra **Nova varredura**. Escolha a ferramenta, informe
+   o alvo e inicie.
+5. Acompanhe os **achados** na aba Achados. Clique num achado para ver detalhes.
+6. Gere o **relatório** em PDF ou HTML pela própria tela do cliente.
 
 > **Primeiro teste seguro:** use `scanme.nmap.org` — é um alvo público
 > disponibilizado justamente para testar scanners.

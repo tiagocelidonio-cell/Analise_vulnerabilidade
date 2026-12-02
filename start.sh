@@ -35,6 +35,12 @@ fi
 if [ ! -f .env ]; then
   cp .env.example .env
   echo "--> Arquivo de configuracao '.env' criado."
+  # Gera um JWT_SECRET forte e aleatorio (seguranca: nunca use o default).
+  SECRET="$(openssl rand -hex 32 2>/dev/null || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+  if [ -n "${SECRET:-}" ]; then
+    sed -i.bak "s|^JWT_SECRET=.*|JWT_SECRET=${SECRET}|" .env && rm -f .env.bak
+    echo "--> JWT_SECRET aleatorio gerado automaticamente."
+  fi
 fi
 
 # 4) (Opcional) pergunta a chave da IA, so se o terminal for interativo
@@ -84,6 +90,12 @@ echo
 echo "   Painel:   http://localhost:5173    <- comece aqui"
 echo "   API/docs: http://localhost:8000/docs"
 echo
+if grep -q '^ADMIN_PASSWORD=changeme' .env 2>/dev/null; then
+  echo " PRIMEIRO ACESSO:"
+  echo "   Usuario: admin@vulnscope.local   Senha: changeme"
+  echo "   >> TROQUE a senha no painel (Administracao) logo apos entrar. <<"
+  echo
+fi
 echo " Para ver os logs:  docker compose logs -f"
 echo " Para parar:        bash stop.sh"
 echo "=============================================="
