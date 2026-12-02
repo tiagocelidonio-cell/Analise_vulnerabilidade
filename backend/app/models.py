@@ -86,6 +86,11 @@ class Engagement(Base):
     # Opt-in para RECON RECURSIVO (nivel 1): apos descobrir subdominios, varre-os
     # automaticamente (portas+web+tecnologias). So subdominios no escopo; sem IPs.
     auto_recon: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Saída autorizada: proxy pelo qual o tráfego dos scans sai (evita bloqueio
+    # de IP único em teste autorizado). Ex.: http://host:porta ou socks5://host:porta.
+    egress_proxy: Mapped[str | None] = mapped_column(String, nullable=True)
+    # IP(s) de origem do teste, para pedir allowlist ao cliente.
+    source_ips: Mapped[str | None] = mapped_column(String, nullable=True)
     # Imagem (data URI PNG) da topologia capturada no painel, para o relatório.
     # deferred: não carrega nas consultas comuns (pode ser grande).
     topology_png: Mapped[str | None] = mapped_column(

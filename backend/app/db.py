@@ -44,6 +44,8 @@ _MIGRATIONS = [
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS allow_exploitation BOOLEAN DEFAULT false",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS auto_recon BOOLEAN DEFAULT false",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS topology_png TEXT",
+    "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS egress_proxy VARCHAR",
+    "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS source_ips VARCHAR",
     "ALTER TABLE scan_jobs ADD COLUMN IF NOT EXISTS auto_level INTEGER DEFAULT 0",
     "ALTER TABLE scan_jobs ADD COLUMN IF NOT EXISTS collectors JSON DEFAULT '[]'",
     "ALTER TABLE scan_jobs ADD COLUMN IF NOT EXISTS progress INTEGER DEFAULT 0",

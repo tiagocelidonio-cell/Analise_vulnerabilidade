@@ -48,6 +48,8 @@ class EngagementCreate(BaseModel):
     allow_intrusive: bool = False
     allow_exploitation: bool = False
     auto_recon: bool = False
+    egress_proxy: str | None = None
+    source_ips: str | None = None
 
 
 class EngagementUpdate(BaseModel):
@@ -60,6 +62,8 @@ class EngagementUpdate(BaseModel):
     allow_intrusive: bool | None = None
     allow_exploitation: bool | None = None
     auto_recon: bool | None = None
+    egress_proxy: str | None = None
+    source_ips: str | None = None
 
 
 class EngagementOut(BaseModel):
@@ -76,6 +80,8 @@ class EngagementOut(BaseModel):
     allow_intrusive: bool
     allow_exploitation: bool = False
     auto_recon: bool = False
+    egress_proxy: str | None = None
+    source_ips: str | None = None
     created_at: datetime
 
 

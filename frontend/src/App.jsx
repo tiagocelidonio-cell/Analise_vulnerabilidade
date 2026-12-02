@@ -475,6 +475,8 @@ function ScopeEditor({ engagement, onSaved, onCancel }) {
   const [etype, setEtype] = useState(engagement.engagement_type || "vuln_analysis");
   const [expl, setExpl] = useState(!!engagement.allow_exploitation);
   const [autoRec, setAutoRec] = useState(!!engagement.auto_recon);
+  const [proxy, setProxy] = useState(engagement.egress_proxy || "");
+  const [srcIps, setSrcIps] = useState(engagement.source_ips || "");
   const [err, setErr] = useState("");
 
   function add() {
@@ -485,7 +487,8 @@ function ScopeEditor({ engagement, onSaved, onCancel }) {
   async function save() {
     try {
       const upd = await api.updateEngagement(engagement.id, {
-        scope: list, engagement_type: etype, allow_exploitation: expl, auto_recon: autoRec });
+        scope: list, engagement_type: etype, allow_exploitation: expl, auto_recon: autoRec,
+        egress_proxy: proxy.trim(), source_ips: srcIps.trim() });
       onSaved(upd);
     } catch (e) { setErr(e.message); }
   }
@@ -499,13 +502,30 @@ function ScopeEditor({ engagement, onSaved, onCancel }) {
       </select>
       <label className="check" style={{ marginBottom: 8 }}>
         <input type="checkbox" checked={expl} onChange={(e) => setExpl(e.target.checked)} />
-        Permitir exploração (operador confirma; requer autorização)
+        Permitir exploração — o operador confirma cada ação
       </label>
       <label className="check" style={{ marginBottom: 8 }}>
         <input type="checkbox" checked={autoRec} onChange={(e) => setAutoRec(e.target.checked)} />
-        Recon automático (varre subdomínios descobertos: portas + web + tecnologias)
+        Recon automático — varre os subdomínios descobertos
       </label>
-      <h3 style={{ marginTop: 6 }}>Escopo (IPs, CIDRs, domínios, hosts)</h3>
+
+      <h3 style={{ marginTop: 6 }}>Saída autorizada e origem do teste</h3>
+      <label className="muted" style={{ fontSize: 12 }}>Proxy de saída</label>
+      <input placeholder="http://host:porta   ou   socks5://host:porta" value={proxy}
+        onChange={(e) => setProxy(e.target.value)} />
+      <div className="muted" style={{ fontSize: 11, marginTop: 2, marginBottom: 8 }}>
+        Roteia o tráfego dos scans por uma saída autorizada. Resolve bloqueio de IP
+        em teste legítimo. Deixe em branco para sair pelo IP do servidor.
+      </div>
+      <label className="muted" style={{ fontSize: 12 }}>IP de origem do teste</label>
+      <input placeholder="ex.: 203.0.113.10, 203.0.113.11" value={srcIps}
+        onChange={(e) => setSrcIps(e.target.value)} />
+      <div className="muted" style={{ fontSize: 11, marginTop: 2, marginBottom: 8 }}>
+        Informe ao cliente para liberar estes IPs no firewall/WAF antes do teste.
+        Evita que o alvo bloqueie o scanner.
+      </div>
+
+      <h3 style={{ marginTop: 6 }}>Escopo — IPs, CIDRs, domínios e hosts</h3>
       <div className="scopeList">
         {list.map((s) => (
           <span key={s} className="chip">

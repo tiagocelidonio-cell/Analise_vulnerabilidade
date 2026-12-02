@@ -257,6 +257,11 @@ async def run_scan(ctx: dict, scan_id: str) -> dict:
         from app.models import Engagement
         eng = await session.get(Engagement, scan.engagement_id)
 
+        # Saída autorizada: injeta o proxy do engagement nos params, para os
+        # coletores rotearem o tráfego por ele (evita bloqueio de IP único).
+        if eng is not None and getattr(eng, "egress_proxy", None):
+            scan.params = {**(scan.params or {}), "egress_proxy": eng.egress_proxy}
+
         # Defesa em profundidade: revalida escopo no worker.
         if eng is None or not eng.authorized:
             scan.status = ScanStatus.failed
