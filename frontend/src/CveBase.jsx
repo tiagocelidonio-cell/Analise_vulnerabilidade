@@ -179,7 +179,6 @@ export default function CveBase() {
       <div className="cveopt">
         <b style={{ fontSize: 13 }}>Atualização manual</b>
         <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: "wrap" }}>
-          <button className="btn" onClick={() => update(false)} disabled={running && !stale}>↻ Atualizar CVEs vistos</button>
           <button className="btn primary" onClick={() => update(true, stale)} disabled={running && !stale}
             title="Baixa a base completa pela API oficial da NVD (paginada, com progresso).">
             {stale ? "⬇ Retomar download (de onde parou)" : "⬇ Baixar base completa (NVD)"}

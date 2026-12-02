@@ -577,7 +577,7 @@ function AgentPanel({ engagement, onRan }) {
     <div>
       <div className="head">
         <div>
-          <h2>🤖 Agente orquestrador</h2>
+          <h2>Agente orquestrador</h2>
           <p className="muted">
             A IA planeja os próximos passos a partir dos achados. Você aprova cada
             ação — nada roda sozinho, nada fora do escopo, sem DoS nem exploração
@@ -854,7 +854,7 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
         <button className={`tab ${tab === "tools" ? "active" : ""}`}
           onClick={() => setTab("tools")}>Nova varredura</button>
         <button className={`tab ${tab === "agent" ? "active" : ""}`}
-          onClick={() => setTab("agent")}>🤖 Agente</button>
+          onClick={() => setTab("agent")}>Agente</button>
         <button className={`tab ${tab === "assets" ? "active" : ""}`}
           onClick={() => setTab("assets")}>Ativos</button>
         <button className={`tab ${tab === "ops" ? "active" : ""}`}
