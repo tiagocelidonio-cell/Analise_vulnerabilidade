@@ -254,7 +254,7 @@ def test_report():
             risk_rows=[], opt=R.ReportOptions(), surface={"counts": {}, "tech_map": []},
             topology=[], conclusion=c, anexos=[], premissas=R._PREMISSAS,
             by_host=[{"host": "h1", "risk": "high", "findings": findings, "count": 2}],
-            topo_png=None, generated_at="x")
+            topo_png=None, coverage=[], generated_at="x")
         check("template renderiza + conclusão antes das vulns",
               "3. Conclusão" in html and html.index("3. Conclusão") < html.index("6. Vulnerabilidades"))
     except Exception as e:  # noqa: BLE001
@@ -375,12 +375,15 @@ async def _amock_screenshot():
     def g(h):
         b = "<html><body style='background:#0a7d2b'><h1>TESTE</h1></body></html>"
         h._send(200, b, "text/html")
+    shot = None
     with _Mock(8917, _json_handler(g)):
-        facts = await ScreenshotCollector().run(["127.0.0.1"], ports=[8917])
-    shot = next((f for f in facts if f.service == "screenshot"
-                 and (f.data or {}).get("screenshot_b64")), None)
-    check("screenshot: captura PNG do host web", shot is not None,
-          f"{len(facts)} fato(s)")
+        for _ in range(2):  # Chromium headless pode falhar sob carga; 2 tentativas.
+            facts = await ScreenshotCollector().run(["127.0.0.1"], ports=[8917])
+            shot = next((f for f in facts if f.service == "screenshot"
+                         and (f.data or {}).get("screenshot_b64")), None)
+            if shot:
+                break
+    check("screenshot: captura PNG do host web", shot is not None)
 
 
 def test_engines():

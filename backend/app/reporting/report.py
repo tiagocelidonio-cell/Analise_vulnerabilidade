@@ -375,8 +375,26 @@ identificados em cada host. (A versão interativa está no painel &gt; Topologia
 {% endfor %}
 {% if not findings %}<p class="muted">Nenhum achado no filtro selecionado.</p>{% endif %}
 
+{% if opt.include_evidence and coverage %}
+<h2 class="pb">7. Evidências de teste e cobertura</h2>
+<p class="muted">Registro dos testes executados, inclusive os de resultado
+   negativo. Um resultado negativo também é evidência: comprova que o vetor foi
+   avaliado e que o controle resistiu, ou que a superfície não estava acessível.</p>
+{% for c in coverage %}
+<div class="finding" style="page-break-inside:avoid;">
+  <h3 style="border-left-color:#64748b">{{ c.title }}</h3>
+  <p class="meta">Alvo: {{ c.target }}{% if c.note %} &nbsp;|&nbsp; {{ c.note }}{% endif %}</p>
+  {% if c.detail %}<div class="evi">{{ c.detail }}</div>{% endif %}
+  {% for s in c.shots %}
+    <p class="meta small">Evidência visual</p>
+    <img src="{{ s.content }}" style="max-width:100%; border:1px solid #e2e8f0; border-radius:6px;">
+  {% endfor %}
+</div>
+{% endfor %}
+{% endif %}
+
 {% if anexos %}
-<h2 class="pb">7. Anexos</h2>
+<h2 class="pb">{{ 8 if (opt.include_evidence and coverage) else 7 }}. Anexos</h2>
 <p>Os documentos a seguir integram este engagement e são citados como anexos
    deste relatório. O conteúdo é mantido em arquivo e disponibilizado ao cliente
    em separado, conforme os termos de confidencialidade acordados.</p>
@@ -633,6 +651,25 @@ async def render_html(
     eng, findings = await _load(session, engagement_id, opt.min_sev)
     if eng is None:
         return None
+
+    # Separa VULNERABILIDADES dos achados de COBERTURA/diagnóstico — os testes
+    # realizados, inclusive os de resultado negativo. A cobertura vira uma seção
+    # de EVIDÊNCIA: o que foi testado, o resultado e o porquê, com print quando há.
+    _cov_ids = {f.id for f in findings
+                if f.service == "diag" or (f.data or {}).get("kind") == "coverage"}
+    coverage = []
+    for f in findings:
+        if f.id not in _cov_ids:
+            continue
+        d = f.data or {}
+        raw_ev = next((e.content for e in (f.evidences or []) if e.kind == "raw"), None)
+        shots = [e for e in (f.evidences or []) if e.kind == "screenshot"
+                 and (e.content or "").startswith("data:image")]
+        coverage.append({"title": f.title, "target": f.target or "—",
+                         "note": d.get("note") or f.description or "",
+                         "detail": raw_ev or f.description or "", "shots": shots})
+    findings = [f for f in findings if f.id not in _cov_ids]
+
     counts = {s: sum(1 for f in findings if f.severity.value == s) for s in _SEV_ORDER}
     hosts = sorted({f.target for f in findings})
 
@@ -740,6 +777,7 @@ async def render_html(
         sev_pt=_SEV_PT, exec_line=_exec_line(counts), risk=risk, risk_rows=risk_rows,
         opt=opt, surface=surface, topology=topology, conclusion=conclusion,
         anexos=anexos, premissas=_PREMISSAS, by_host=by_host, topo_png=topo_png,
+        coverage=coverage,
         generated_at=datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC"),
     )
 
