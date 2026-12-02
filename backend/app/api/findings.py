@@ -14,6 +14,69 @@ from app.schemas import FINDING_STATUSES, FindingOut, FindingUpdate
 
 router = APIRouter(tags=["findings"])
 
+_WEB_PORTS = {80, 443, 8080, 8443, 8000, 3000, 9000, 8081, 8888, 5000}
+
+
+def _url_path(u: str) -> str:
+    rest = (u or "").split("://")[-1]
+    i = rest.find("/")
+    return rest[i:] if i >= 0 else "/"
+
+
+@router.get("/engagements/{engagement_id}/cred-surfaces")
+async def cred_surfaces(
+    eng: Engagement = Depends(require_engagement_access),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Superfícies de autenticação detectadas nos achados, para o Ataque de
+    Credenciais: SSH, FTP e portais de login HTTP (com suas URLs). O painel usa
+    para o operador ESCOLHER o que testar, em vez de digitar às cegas."""
+    findings = list(await session.scalars(
+        select(Finding).where(Finding.engagement_id == eng.id)))
+
+    ssh: dict[tuple, dict] = {}
+    ftp: dict[tuple, dict] = {}
+    web_logins: dict[str, dict] = {}
+    login_hosts: set[str] = set()
+    web_hosts: set[str] = set()
+
+    for f in findings:
+        d = f.data or {}
+        svc = (f.service or "").lower()
+        host = f.target or ""
+        port = f.port
+        title = (f.title or "").lower()
+        if not host:
+            continue
+        open_port = "aberta" in title or svc in ("ssh", "ftp", "http", "https")
+        if (svc == "ssh" or port in (22, 2222)) and open_port:
+            p = port or 22
+            ssh[(host, p)] = {"host": host, "port": p, "label": f"{host}:{p}"}
+        if (svc == "ftp" or port in (21, 2121)) and open_port:
+            p = port or 21
+            ftp[(host, p)] = {"host": host, "port": p, "label": f"{host}:{p}"}
+        if d.get("category") == "pagina_login":
+            url = d.get("url") or ""
+            key = url or f"{host}:login"
+            if key not in web_logins:
+                web_logins[key] = {"host": host, "url": url,
+                                   "path": _url_path(url) if url else "/",
+                                   "label": f"{host}  {_url_path(url) if url else ''}".strip()}
+            login_hosts.add(host)
+        if svc in ("http", "https") or (port in _WEB_PORTS):
+            web_hosts.add(host)
+
+    # Hosts web SEM página de login detectada (o motor ainda tenta achar o login).
+    web_only = sorted(web_hosts - login_hosts)
+
+    return {
+        "ssh": list(ssh.values()),
+        "ftp": list(ftp.values()),
+        "web_logins": list(web_logins.values()),
+        "web_hosts": [{"host": h, "label": h} for h in web_only],
+        "has_any": bool(ssh or ftp or web_logins or web_only),
+    }
+
 
 def _sev_from_cvss(cvss):
     if cvss is None:

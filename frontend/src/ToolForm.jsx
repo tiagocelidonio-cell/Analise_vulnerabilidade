@@ -49,6 +49,12 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
   const [credLists, setCredLists] = useState(() => new Set());
   const [credMode, setCredMode] = useState("cauteloso");
   const [credExtra, setCredExtra] = useState("");
+  // Superfícies de autenticação detectadas nos achados (SSH/FTP/login web).
+  const [credSurf, setCredSurf] = useState(null);
+  const [selSsh, setSelSsh] = useState(() => new Set());
+  const [selFtp, setSelFtp] = useState(() => new Set());
+  const [selLogin, setSelLogin] = useState(() => new Set());
+  const [selWeb, setSelWeb] = useState(() => new Set());
   useEffect(() => {
     if (!hasCred) return;
     api.listWordlists().then((ls) => {
@@ -56,9 +62,24 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
       // Por padrão marca as listas públicas embutidas.
       setCredLists(new Set(ls.filter((l) => l.builtin).map((l) => l.id)));
     }).catch(() => setWordlists([]));
-  }, [hasCred]);
+    api.credSurfaces(engagement.id).then((s) => {
+      setCredSurf(s);
+      setSelSsh(new Set(s.ssh.map((x) => x.label)));
+      setSelFtp(new Set(s.ftp.map((x) => x.label)));
+      setSelLogin(new Set(s.web_logins.map((x) => x.url || `${x.host}:login`)));
+      setSelWeb(new Set());  // hosts web sem login detectado começam desmarcados
+    }).catch(() => setCredSurf({ ssh: [], ftp: [], web_logins: [], web_hosts: [], has_any: false }));
+  }, [hasCred, engagement.id]);
   function toggleCredList(id) {
     setCredLists((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  }
+  function toggleIn(setter, key) {
+    setter((prev) => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
+  }
+  function _portFromUrl(u) {
+    const m = (u || "").match(/^https?:\/\/[^/:]+:(\d+)/);
+    if (m) return parseInt(m[1], 10);
+    return (u || "").startsWith("https") ? 443 : 80;
   }
 
   // Alvo começa VAZIO (máscara é só exemplo). Só herda se veio de "escanear
@@ -158,18 +179,41 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
         onClose();
         return;
       }
+      // Ataque de credenciais: alvos/portas/URLs vêm das superfícies escolhidas
+      // (SSH/FTP/login web detectados nos achados) + alvo manual opcional.
+      let credTargets = null, credPorts = null, credParams = null;
+      if (hasCred) {
+        const tg = new Set(), pt = new Set(), loginUrls = [];
+        (credSurf?.ssh || []).forEach((x) => { if (selSsh.has(x.label)) { tg.add(x.host); pt.add(x.port); } });
+        (credSurf?.ftp || []).forEach((x) => { if (selFtp.has(x.label)) { tg.add(x.host); pt.add(x.port); } });
+        (credSurf?.web_logins || []).forEach((x) => {
+          const k = x.url || `${x.host}:login`;
+          if (selLogin.has(k)) { tg.add(x.host); if (x.url) { loginUrls.push(x.url); pt.add(_portFromUrl(x.url)); } else { pt.add(443); pt.add(80); } }
+        });
+        (credSurf?.web_hosts || []).forEach((x) => { if (selWeb.has(x.label)) { tg.add(x.host); pt.add(443); pt.add(80); } });
+        targetList().forEach((t) => tg.add(t));   // alvo manual opcional
+        if (tg.size === 0) {
+          setErr("Selecione pelo menos uma superfície (SSH/FTP/login) ou informe um alvo.");
+          setBusy(false); return;
+        }
+        credTargets = [...tg];
+        credPorts = [...pt];
+        credParams = { cred_lists: [...credLists], cred_mode: credMode,
+          cred_extra: credExtra, cred_login_urls: loginUrls };
+      }
+
       if (addToScope) {
-        const novo = [...new Set([...(engagement.scope || []), ...targetList()])];
+        const novo = [...new Set([...(engagement.scope || []), ...(credTargets || targetList())])];
         const upd = await api.updateEngagement(engagement.id, { scope: novo });
         onUpdated && onUpdated(upd);
       }
       await api.createScan(engagement.id, {
-        targets: targetList(), ports: portsForRun(), collectors: tool.collectors,
+        targets: credTargets || targetList(),
+        ports: credPorts || portsForRun(),
+        collectors: tool.collectors,
         profile: scanType === "light" ? "basic" : "full",
         steps: [...selSteps],
-        params: hasCred ? {
-          cred_lists: [...credLists], cred_mode: credMode, cred_extra: credExtra,
-        } : {},
+        params: credParams || {},
       });
       onRan && onRan(`${tool.name} iniciada.`);
       onClose();
@@ -252,10 +296,12 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
         ) : (
           /* ---- Ferramentas de varredura/recon ---- */
           <>
-            <label className="muted" style={{ fontSize: 12 }}>Alvo(s)</label>
-            <input autoFocus value={target} onChange={(e) => setTarget(e.target.value)}
+            <label className="muted" style={{ fontSize: 12 }}>
+              {hasCred ? "Alvo adicional (opcional)" : "Alvo(s)"}</label>
+            <input autoFocus={!hasCred} value={target} onChange={(e) => setTarget(e.target.value)}
               placeholder={mask.placeholder} />
-            <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{mask.hint}</div>
+            <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+              {hasCred ? "Opcional — o teste usa as superfícies selecionadas abaixo. Use este campo só para somar um alvo que não apareceu nos achados." : mask.hint}</div>
 
             {hasProfiles ? (
               <>
@@ -299,6 +345,66 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                 <span className="muted" style={{ fontSize: 11 }}>
                   Passos marcados “sempre” são o núcleo da capacidade e não podem ser desligados.
                 </span>
+              </div>
+            )}
+
+            {/* ATAQUE DE CREDENCIAIS: superfícies detectadas nos achados. */}
+            {hasCred && (
+              <div className="info" style={{ marginTop: 12 }}>
+                <b>O que testar</b> — superfícies de autenticação encontradas nos achados
+                <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
+                  Selecione o que testar; o motor usa a porta/URL certa de cada uma.
+                  Pode somar um alvo manual no campo acima.
+                </div>
+                {credSurf === null ? (
+                  <div className="muted" style={{ fontSize: 12 }}>Carregando achados…</div>
+                ) : !credSurf.has_any ? (
+                  <div className="muted" style={{ fontSize: 12 }}>
+                    Nenhuma superfície de login detectada ainda. Rode <b>Descoberta de Portas</b> e
+                    <b> Varredura Web</b> antes, ou informe um alvo manual no campo acima.
+                  </div>
+                ) : (
+                  <>
+                    {credSurf.web_logins.length > 0 && (
+                      <div style={{ marginTop: 4 }}>
+                        <b style={{ fontSize: 12 }}>🌐 Login web (formulário / portal)</b>
+                        {credSurf.web_logins.map((x) => { const k = x.url || `${x.host}:login`; return (
+                          <label key={k} className="check" style={{ display: "flex", gap: 6 }}>
+                            <input type="checkbox" checked={selLogin.has(k)} onChange={() => toggleIn(setSelLogin, k)} />
+                            <span>{x.host}<span className="muted" style={{ fontSize: 11 }}> {x.path}</span></span>
+                          </label>); })}
+                      </div>
+                    )}
+                    {credSurf.ssh.length > 0 && (
+                      <div style={{ marginTop: 8 }}>
+                        <b style={{ fontSize: 12 }}>🔐 SSH</b>
+                        {credSurf.ssh.map((x) => (
+                          <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
+                            <input type="checkbox" checked={selSsh.has(x.label)} onChange={() => toggleIn(setSelSsh, x.label)} /> {x.label}
+                          </label>))}
+                      </div>
+                    )}
+                    {credSurf.ftp.length > 0 && (
+                      <div style={{ marginTop: 8 }}>
+                        <b style={{ fontSize: 12 }}>📁 FTP</b>
+                        {credSurf.ftp.map((x) => (
+                          <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
+                            <input type="checkbox" checked={selFtp.has(x.label)} onChange={() => toggleIn(setSelFtp, x.label)} /> {x.label}
+                          </label>))}
+                      </div>
+                    )}
+                    {credSurf.web_hosts.length > 0 && (
+                      <div style={{ marginTop: 8 }}>
+                        <b style={{ fontSize: 12 }}>🌐 Outros serviços web (sem login detectado)</b>
+                        <div className="muted" style={{ fontSize: 11 }}>O motor ainda procura o formulário de login nesses hosts.</div>
+                        {credSurf.web_hosts.map((x) => (
+                          <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
+                            <input type="checkbox" checked={selWeb.has(x.label)} onChange={() => toggleIn(setSelWeb, x.label)} /> {x.host}
+                          </label>))}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
 
