@@ -11,8 +11,56 @@ from app.auth import can_access, get_current_user, require_engagement_access
 from app.db import get_session
 from app.models import Engagement, Evidence, Finding, User
 from app.schemas import FINDING_STATUSES, FindingOut, FindingUpdate
+from app.scope import validate_targets
 
 router = APIRouter(tags=["findings"])
+
+
+class ReachBody(BaseModel):
+    checks: list[dict]  # [{host, port}]
+
+
+async def _tcp_check(host: str, port: int, timeout: float = 6.0) -> dict:
+    import asyncio
+    import time as _t
+    t0 = _t.monotonic()
+    try:
+        fut = asyncio.open_connection(host, port)
+        _, w = await asyncio.wait_for(fut, timeout=timeout)
+        w.close()
+        try:
+            await w.wait_closed()
+        except Exception:  # noqa: BLE001
+            pass
+        return {"host": host, "port": port, "status": "aberto",
+                "ms": int((_t.monotonic() - t0) * 1000)}
+    except asyncio.TimeoutError:
+        return {"host": host, "port": port, "status": "filtrado", "ms": int(timeout * 1000)}
+    except ConnectionRefusedError:
+        return {"host": host, "port": port, "status": "fechado",
+                "ms": int((_t.monotonic() - t0) * 1000)}
+    except (OSError, Exception):  # noqa: BLE001
+        return {"host": host, "port": port, "status": "inacessível",
+                "ms": int((_t.monotonic() - t0) * 1000)}
+
+
+@router.post("/engagements/{engagement_id}/reach-test")
+async def reach_test(
+    body: ReachBody,
+    eng: Engagement = Depends(require_engagement_access),
+) -> dict:
+    """Teste de ALCANCE (TCP connect ao vivo) às portas, a partir do worker/API.
+    Diz na hora se a porta responde — antes de disparar um ataque inteiro.
+    aberto = conectou · fechado = recusou · filtrado = sem resposta (firewall/IPS)."""
+    import asyncio
+    checks = [(c["host"], int(c["port"])) for c in (body.checks or [])
+              if c.get("host") and c.get("port")][:40]
+    hosts = list({h for h, _ in checks})
+    oos = validate_targets(hosts, eng.scope)
+    if oos:
+        raise HTTPException(422, f"Alvos fora do escopo autorizado: {oos}")
+    results = await asyncio.gather(*[_tcp_check(h, p) for h, p in checks])
+    return {"results": results}
 
 _WEB_PORTS = {80, 443, 8080, 8443, 8000, 3000, 9000, 8081, 8888, 5000}
 

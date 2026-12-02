@@ -118,6 +118,7 @@ export const api = {
   reenrichCves: (id) => req(`/engagements/${id}/reenrich-cves`, { method: "POST" }),
   credSurfaces: (id) => req(`/engagements/${id}/cred-surfaces`),
   smartWordlist: (id) => req(`/engagements/${id}/smart-wordlist`, { method: "POST" }),
+  reachTest: (id, checks) => req(`/engagements/${id}/reach-test`, { method: "POST", body: JSON.stringify({ checks }) }),
   agentPlan: (id) => req(`/engagements/${id}/agent/plan`),
   listFindings: (id) => req(`/engagements/${id}/findings`),
   risk: (id) => req(`/engagements/${id}/risk`),

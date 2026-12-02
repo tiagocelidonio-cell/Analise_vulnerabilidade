@@ -89,6 +89,34 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
   function toggleIn(setter, key) {
     setter((prev) => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
   }
+  // Teste de alcance (TCP ao vivo) das superfícies selecionadas.
+  const [reach, setReach] = useState({});   // "host:port" -> {status,ms}
+  const [reachBusy, setReachBusy] = useState(false);
+  async function testReach() {
+    if (!credSurf) return;
+    const checks = [];
+    (credSurf.ssh || []).forEach((x) => { if (selSsh.has(x.label)) checks.push({ host: x.host, port: x.port }); });
+    (credSurf.ftp || []).forEach((x) => { if (selFtp.has(x.label)) checks.push({ host: x.host, port: x.port }); });
+    (credSurf.web_logins || []).forEach((x) => { const k = x.url || `${x.host}:login`; if (selLogin.has(k)) checks.push({ host: x.host, port: _portFromUrl(x.url) }); });
+    (credSurf.web_hosts || []).forEach((x) => { if (selWeb.has(x.label)) { checks.push({ host: x.host, port: 443 }); checks.push({ host: x.host, port: 80 }); } });
+    if (!checks.length) { setErr("Selecione ao menos uma superfície para testar o alcance."); return; }
+    setReachBusy(true); setErr("");
+    try {
+      const r = await api.reachTest(engagement.id, checks);
+      const m = {};
+      for (const it of r.results) m[`${it.host}:${it.port}`] = it;
+      setReach(m);
+    } catch (e) { setErr(`Falha no teste de alcance: ${e.message}`); }
+    finally { setReachBusy(false); }
+  }
+  const REACH_BADGE = { aberto: ["#14532d", "✓ aberto"], fechado: ["#7f1d1d", "✗ fechado"],
+    filtrado: ["#92600a", "⚠ filtrado"], "inacessível": ["#7f1d1d", "✗ inacessível"] };
+  function reachBadge(host, port) {
+    const it = reach[`${host}:${port}`];
+    if (!it) return null;
+    const [bg, txt] = REACH_BADGE[it.status] || ["#475569", it.status];
+    return <span className="pill" style={{ background: bg, fontSize: 9, marginLeft: 6 }}>{txt} ({it.ms}ms)</span>;
+  }
   function _portFromUrl(u) {
     const m = (u || "").match(/^https?:\/\/[^/:]+:(\d+)/);
     if (m) return parseInt(m[1], 10);
@@ -365,10 +393,20 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
             {/* ATAQUE DE CREDENCIAIS: superfícies detectadas nos achados. */}
             {hasCred && (
               <div className="info" style={{ marginTop: 12 }}>
-                <b>O que testar</b> — superfícies de autenticação encontradas nos achados
+                <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                  <b>O que testar</b>
+                  {credSurf && credSurf.has_any && (
+                    <button type="button" className="btn" style={{ padding: "3px 10px" }}
+                      disabled={reachBusy} onClick={testReach}
+                      title="Testa, ao vivo, se as portas das superfícies selecionadas respondem (antes de disparar o ataque)">
+                      {reachBusy ? "testando…" : "📡 Testar alcance"}</button>
+                  )}
+                </div>
                 <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
-                  Selecione o que testar; o motor usa a porta/URL certa de cada uma.
-                  Pode somar um alvo manual no campo acima.
+                  Superfícies de autenticação encontradas nos achados. Selecione o que
+                  testar; o motor usa a porta/URL certa de cada uma. Pode somar um alvo
+                  manual no campo acima. Dica: <b>Testar alcance</b> confirma se a porta
+                  responde antes de gastar o ataque inteiro.
                 </div>
                 {credSurf === null ? (
                   <div className="muted" style={{ fontSize: 12 }}>Carregando achados…</div>
@@ -385,7 +423,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                         {credSurf.web_logins.map((x) => { const k = x.url || `${x.host}:login`; return (
                           <label key={k} className="check" style={{ display: "flex", gap: 6 }}>
                             <input type="checkbox" checked={selLogin.has(k)} onChange={() => toggleIn(setSelLogin, k)} />
-                            <span>{x.host}<span className="muted" style={{ fontSize: 11 }}> {x.path}</span></span>
+                            <span>{x.host}<span className="muted" style={{ fontSize: 11 }}> {x.path}</span>{reachBadge(x.host, _portFromUrl(x.url))}</span>
                           </label>); })}
                       </div>
                     )}
@@ -394,7 +432,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                         <b style={{ fontSize: 12 }}>🔐 SSH</b>
                         {credSurf.ssh.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
-                            <input type="checkbox" checked={selSsh.has(x.label)} onChange={() => toggleIn(setSelSsh, x.label)} /> {x.label}
+                            <input type="checkbox" checked={selSsh.has(x.label)} onChange={() => toggleIn(setSelSsh, x.label)} /> {x.label}{reachBadge(x.host, x.port)}
                           </label>))}
                       </div>
                     )}
@@ -403,7 +441,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                         <b style={{ fontSize: 12 }}>📁 FTP</b>
                         {credSurf.ftp.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
-                            <input type="checkbox" checked={selFtp.has(x.label)} onChange={() => toggleIn(setSelFtp, x.label)} /> {x.label}
+                            <input type="checkbox" checked={selFtp.has(x.label)} onChange={() => toggleIn(setSelFtp, x.label)} /> {x.label}{reachBadge(x.host, x.port)}
                           </label>))}
                       </div>
                     )}
@@ -413,7 +451,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                         <div className="muted" style={{ fontSize: 11 }}>O motor ainda procura o formulário de login nesses hosts.</div>
                         {credSurf.web_hosts.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
-                            <input type="checkbox" checked={selWeb.has(x.label)} onChange={() => toggleIn(setSelWeb, x.label)} /> {x.host}
+                            <input type="checkbox" checked={selWeb.has(x.label)} onChange={() => toggleIn(setSelWeb, x.label)} /> {x.host}{reachBadge(x.host, 443) || reachBadge(x.host, 80)}
                           </label>))}
                       </div>
                     )}
