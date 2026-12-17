@@ -61,7 +61,9 @@ function Audit() {
             <tr key={r.id}>
               <td className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{fmtDateTime(r.created_at)}</td>
               <td>{r.user}</td>
-              <td><span className="pill" style={{ background: METHOD_COLOR[r.method] || "#334155", fontSize: 10 }}>{r.method}</span></td>
+              <td>{r.action
+                ? <span className="pill" style={{ background: (r.detail && r.detail.gated) ? "#7f1d1d" : "#0f766e", fontSize: 10 }}>{r.action}</span>
+                : <span className="pill" style={{ background: METHOD_COLOR[r.method] || "#334155", fontSize: 10 }}>{r.method}</span>}</td>
               <td className="muted" style={{ fontSize: 12, wordBreak: "break-all" }}>{r.path}</td>
               <td>{r.status}</td>
             </tr>
@@ -346,8 +348,50 @@ const SECTIONS = [
   { k: "identity", label: "Identidade visual" },
   { k: "clock", label: "Data / hora" },
   { k: "audit", label: "Auditoria" },
+  { k: "governance", label: "Governança / APTS" },
   { k: "diag", label: "Diagnóstico do motor" },
 ];
+
+function Governance() {
+  const [g, setG] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => { api.governance().then(setG).catch((e) => setErr(e.message)); }, []);
+  if (err) return <div className="err">{err}</div>;
+  if (!g) return <div className="muted">Carregando…</div>;
+  return (
+    <div>
+      <div className="card" style={{ borderLeft: "3px solid #0fdb2b" }}>
+        <h3 style={{ margin: 0 }}>Nível de autonomia</h3>
+        <div className="row" style={{ gap: 10, marginTop: 8, alignItems: "center" }}>
+          <span className="pill" style={{ background: "#14532d" }}>{g.nivel_autonomia.atual}</span>
+          <span className="muted">→</span>
+          <span className="pill" style={{ background: "#334155" }}>{g.nivel_autonomia.caminho}</span>
+        </div>
+        <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>{g.nivel_autonomia.resumo}</p>
+      </div>
+      <p className="muted" style={{ fontSize: 12, margin: "12px 0 6px" }}>
+        Alinhamento ao OWASP Autonomous Penetration Testing Standard. Cada controle
+        aponta para um mecanismo real da plataforma.
+      </p>
+      {g.dominios.map((d) => (
+        <div key={d.dominio} className="card">
+          <h3 style={{ margin: "0 0 8px" }}>{d.dominio}</h3>
+          <table className="t">
+            <tbody>
+              {d.controles.map((c, i) => (
+                <tr key={i}>
+                  <td style={{ width: 28 }}><span className="pill" style={{ background: "#14532d", fontSize: 10 }}>✓</span></td>
+                  <td style={{ fontSize: 14 }}>{c.controle}</td>
+                  <td className="muted" style={{ fontSize: 12 }}>{c.mecanismo}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function Diagnostics() {
   const [data, setData] = useState(null);
@@ -509,6 +553,7 @@ export default function Admin({ me }) {
       {sec === "identity" && <Identity />}
       {sec === "clock" && <Clock />}
       {sec === "audit" && <Audit />}
+      {sec === "governance" && <Governance />}
       {sec === "diag" && <Diagnostics />}
     </div>
   );

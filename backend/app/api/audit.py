@@ -25,6 +25,18 @@ async def _cfg(session: AsyncSession) -> PlatformConfig:
     return cfg
 
 
+async def record_event(session: AsyncSession, user_id: str | None,
+                       action: str, detail: dict | None = None) -> None:
+    """Registra um EVENTO semântico na trilha (ex.: aprovação de uma ação do
+    agente). Adiciona a linha; quem chama faz o commit. Respeita o on/off."""
+    cfg = await session.get(PlatformConfig, "main")
+    if cfg is not None and cfg.audit_enabled is False:
+        return
+    session.add(AuditLog(user_id=user_id, action=action, method="EVENT",
+                         path=(detail or {}).get("summary", "")[:200],
+                         status=0, detail=detail or {}))
+
+
 @router.get("/audit/config")
 async def audit_config(
     _: User = Depends(require_admin),
@@ -87,5 +99,6 @@ async def list_audit(
     return [{
         "id": r.id, "user": emails.get(r.user_id, r.user_id or "—"),
         "method": r.method, "path": r.path, "status": r.status,
+        "action": r.action, "detail": r.detail,
         "created_at": r.created_at.isoformat() if r.created_at else None,
     } for r in rows]

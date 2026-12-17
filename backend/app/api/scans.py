@@ -31,6 +31,7 @@ async def create_scan(
     body: ScanCreate,
     request: Request,
     eng: Engagement = Depends(require_engagement_access),
+    user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ) -> ScanJob:
     # GATE 1: autorizacao assinada.
@@ -61,6 +62,19 @@ async def create_scan(
         status=ScanStatus.queued,
     )
     session.add(scan)
+
+    # Trilha de governança: registra QUEM aprovou QUAL ação e em que alvos.
+    from app.collectors import EXPLOIT_COLLECTORS
+    from app.api.audit import record_event
+    gated = any(c in EXPLOIT_COLLECTORS for c in (body.collectors or []))
+    await record_event(session, user.id, "scan.aprovado", {
+        "engagement_id": eng.id, "cliente": eng.client_name,
+        "collectors": body.collectors or [], "gated": gated,
+        "profile": scan.profile, "n_alvos": len(body.targets or []),
+        "alvos": (body.targets or [])[:10],
+        "summary": f"{'EXPLORAÇÃO ' if gated else ''}aprovada em {eng.client_name}: "
+                   f"{', '.join(body.collectors or []) or 'scan'} · {len(body.targets or [])} alvo(s)"})
+
     await session.commit()
     await session.refresh(scan)
 

@@ -59,6 +59,7 @@ export const api = {
   updateMe: (body) => req("/auth/me", { method: "PATCH", body: JSON.stringify(body) }),
   getConfig: () => req("/config"),
   getAudit: () => req("/audit"),
+  governance: () => req("/governance"),
   auditConfig: () => req("/audit/config"),
   auditSetEnabled: (enabled) => req("/audit/config", { method: "PUT", body: JSON.stringify({ enabled }) }),
   auditPurge: (olderThanDays) => req(

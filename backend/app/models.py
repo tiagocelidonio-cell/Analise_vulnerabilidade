@@ -344,6 +344,10 @@ class AuditLog(Base):
     method: Mapped[str] = mapped_column(String, default="")
     path: Mapped[str] = mapped_column(String, default="")
     status: Mapped[int] = mapped_column(Integer, default=0)
+    # Evento semântico (ex.: "scan.aprovado") + detalhe estruturado, para a
+    # trilha de decisões do agente e aprovações humanas (governança/APTS).
+    action: Mapped[str | None] = mapped_column(String, nullable=True)
+    detail: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=_now)
 
 
