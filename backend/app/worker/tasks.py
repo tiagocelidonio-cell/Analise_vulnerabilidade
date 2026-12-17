@@ -658,6 +658,13 @@ async def run_scan(ctx: dict, scan_id: str) -> dict:
             scan.finished_at = datetime.now(timezone.utc)
             await session.commit()
 
+            # CTEM: grava a foto da exposição do engagement para a tendência.
+            try:
+                from app.ctem import record_snapshot
+                await record_snapshot(scan.engagement_id)
+            except Exception:  # noqa: BLE001  nunca derruba o scan
+                pass
+
             # Recon recursivo (nivel 1): so em scan SEMENTE (auto_level 0) com
             # auto_recon ligado. Enfileira UMA varredura dos subdominios vivos
             # descobertos (no escopo, ainda nao escaneados). Sem recursao alem.
@@ -879,6 +886,57 @@ async def worker_heartbeat(ctx: dict) -> None:
     await _write_heartbeat(redis)
 
 
+async def scheduled_monitoring(ctx: dict) -> None:
+    """CTEM contínuo: a cada vez que roda, reexecuta a base NÃO-ofensiva do último
+    scan dos engagements com monitoramento ligado cujo intervalo venceu. Nunca
+    dispara exploração sozinho — isso continua exigindo aprovação do operador."""
+    from datetime import timedelta
+
+    from sqlalchemy import select
+
+    from app.models import Engagement
+    now = datetime.now(timezone.utc)
+    async with SessionLocal() as session:
+        engs = list(await session.scalars(
+            select(Engagement).where(Engagement.monitor_enabled.is_(True),
+                                     Engagement.authorized.is_(True))))
+        redis = ctx.get("redis")
+        if redis is None:
+            from arq import create_pool
+            redis = await create_pool(RedisSettings.from_dsn(settings.redis_url))
+        for eng in engs:
+            iv = eng.monitor_interval_hours or 168
+            last = eng.monitor_last_run
+            if last is not None and (now - last) < timedelta(hours=iv):
+                continue
+            prev = (await session.scalars(
+                select(ScanJob).where(ScanJob.engagement_id == eng.id)
+                .order_by(ScanJob.created_at.desc()).limit(1))).first()
+            if prev is None:
+                continue
+            # Remove coletores de exploração: monitoramento é só da base segura.
+            cols = [c for c in (prev.collectors or []) if c not in EXPLOIT_COLLECTORS]
+            if not cols:
+                cols = ["port_scan", "http_probe", "web_content", "web_vuln"]
+            new = ScanJob(
+                engagement_id=eng.id, targets=prev.targets, ports=prev.ports,
+                collectors=cols, profile=prev.profile or "full",
+                substeps=[], params={}, status=ScanStatus.queued)
+            session.add(new)
+            await session.flush()
+            eng.monitor_last_run = now
+            try:
+                from app.api.audit import record_event
+                await record_event(session, None, "scan.monitoramento", {
+                    "engagement_id": eng.id, "cliente": eng.client_name,
+                    "collectors": cols, "gated": False,
+                    "summary": f"re-scan automático (CTEM) em {eng.client_name}"})
+            except Exception:  # noqa: BLE001
+                pass
+            await session.commit()
+            await redis.enqueue_job("run_scan", new.id)
+
+
 def _cron_jobs():
     from arq import cron
     return [
@@ -888,6 +946,8 @@ def _cron_jobs():
         cron(cve_watchdog, minute=set(range(60)), run_at_startup=True),
         # Pulso de vida do motor: a cada minuto (e no startup).
         cron(worker_heartbeat, minute=set(range(60)), run_at_startup=True),
+        # CTEM contínuo: a cada 15 min verifica quem está devendo re-scan.
+        cron(scheduled_monitoring, minute={5, 20, 35, 50}, run_at_startup=False),
     ]
 
 

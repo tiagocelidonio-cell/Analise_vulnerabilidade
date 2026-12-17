@@ -130,6 +130,7 @@ export default function Dashboard({ engagement }) {
   const [data, setData] = useState(null);
   const [surf, setSurf] = useState(null);
   const [rel, setRel] = useState(null);
+  const [trend, setTrend] = useState(null);
   const [msg, setMsg] = useState("");
   const [cfgOpen, setCfgOpen] = useState(false);
 
@@ -138,7 +139,15 @@ export default function Dashboard({ engagement }) {
     catch (e) { setMsg(e.message); }
     try { setSurf(await api.surface(engagement.id)); } catch { /* ignore */ }
     try { setRel(await api.engagementRelevantCves(engagement.id)); } catch { /* ignore */ }
+    try { setTrend(await api.trend(engagement.id)); } catch { /* ignore */ }
   }, [engagement.id]);
+
+  async function setMon(patch) {
+    const m = trend?.monitor || { enabled: false, interval_hours: 168 };
+    const body = { enabled: m.enabled, interval_hours: m.interval_hours, ...patch };
+    try { await api.setMonitor(engagement.id, body); setTrend(await api.trend(engagement.id)); }
+    catch (e) { setMsg(e.message); }
+  }
 
   useEffect(() => { load(); }, [load]);
 
@@ -147,7 +156,61 @@ export default function Dashboard({ engagement }) {
   const critAlto = (data.by_level.critico || 0) + (data.by_level.alto || 0);
   const sc = surf?.counts || {};
 
+  const snaps = trend?.snapshots || [];
+  const ch = trend?.changed;
+  const mon = trend?.monitor || { enabled: false, interval_hours: 168 };
+  const expVal = (s) => ((s.counts.exposure || {}).confirmado || 0) + ((s.counts.exposure || {}).exposto || 0);
+  const maxExp = Math.max(1, ...snaps.map(expVal));
+  const delta = (n, bad = true) => {
+    if (!n) return <span className="muted">0</span>;
+    const up = n > 0;
+    const color = (up === bad) ? "#dc2626" : "#16a34a";
+    return <span style={{ color, fontWeight: 700 }}>{up ? "+" : ""}{n}</span>;
+  };
+
   const widgets = [
+    {
+      id: "ctem", title: "Tendência de exposição", wide: true, node: (
+        <div>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <label className="check" style={{ fontSize: 13 }}>
+              <input type="checkbox" checked={!!mon.enabled} onChange={(e) => setMon({ enabled: e.target.checked })} />
+              Monitoramento contínuo
+            </label>
+            <div className="row" style={{ gap: 8, alignItems: "center" }}>
+              <span className="muted" style={{ fontSize: 12 }}>Reavaliar a cada</span>
+              <select value={mon.interval_hours} onChange={(e) => setMon({ interval_hours: parseInt(e.target.value, 10) })}
+                style={{ width: "auto", padding: "4px 8px", fontSize: 13 }}>
+                <option value={24}>24 h</option><option value={72}>3 dias</option>
+                <option value={168}>7 dias</option><option value={720}>30 dias</option>
+              </select>
+            </div>
+          </div>
+          {ch && !ch.first && (
+            <div className="row" style={{ gap: 20, marginTop: 12, flexWrap: "wrap", fontSize: 14 }}>
+              <span>Confirmado+Exposto: {delta(ch.expostos_criticos)}</span>
+              <span>Críticos: {delta(ch.criticos)}</span>
+              <span>Confirmados: {delta(ch.confirmado)}</span>
+              <span>Total: {delta(ch.total)}</span>
+              <span className="muted" style={{ fontSize: 12 }}>desde o ciclo anterior</span>
+            </div>
+          )}
+          {snaps.length >= 2 ? (
+            <div className="row" style={{ alignItems: "flex-end", gap: 6, height: 90, marginTop: 14 }}>
+              {snaps.slice(-16).map((s, i) => (
+                <div key={i} title={`${new Date(s.at).toLocaleDateString()} · exposto/confirmado: ${expVal(s)}`}
+                  style={{ flex: 1, background: "var(--accent)", opacity: 0.85, borderRadius: "3px 3px 0 0",
+                    height: `${Math.max(4, (expVal(s) / maxExp) * 86)}px` }} />
+              ))}
+            </div>
+          ) : (
+            <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>
+              A tendência aparece após o segundo ciclo. Ligue o monitoramento para acompanhar a exposição no tempo.
+            </p>
+          )}
+        </div>
+      ),
+    },
     {
       id: "surface", title: "Superfície de ataque", wide: true, node: (
         <div className="kpis" style={{ margin: 0, flexWrap: "wrap" }}>

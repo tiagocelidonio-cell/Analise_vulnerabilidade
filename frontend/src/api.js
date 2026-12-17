@@ -136,6 +136,8 @@ export const api = {
       }),
     }),
   retest: (id) => req(`/engagements/${id}/retest`, { method: "POST" }),
+  trend: (id) => req(`/engagements/${id}/trend`),
+  setMonitor: (id, body) => req(`/engagements/${id}/monitor`, { method: "PUT", body: JSON.stringify(body) }),
   recheckExploits: (id) => req(`/engagements/${id}/recheck-exploits`, { method: "POST" }),
   // documentos do engagement
   listDocuments: (id) => req(`/engagements/${id}/documents`),

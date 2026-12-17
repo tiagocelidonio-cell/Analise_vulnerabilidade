@@ -91,6 +91,12 @@ class Engagement(Base):
     egress_proxy: Mapped[str | None] = mapped_column(String, nullable=True)
     # IP(s) de origem do teste, para pedir allowlist ao cliente.
     source_ips: Mapped[str | None] = mapped_column(String, nullable=True)
+    # CTEM contínuo: re-scan agendado. Quando ligado, o worker reexecuta o último
+    # scan do engagement a cada intervalo, para acompanhar a exposição no tempo.
+    monitor_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    monitor_interval_hours: Mapped[int] = mapped_column(Integer, default=168)
+    monitor_last_run: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True)
     # Imagem (data URI PNG) da topologia capturada no painel, para o relatório.
     # deferred: não carrega nas consultas comuns (pode ser grande).
     topology_png: Mapped[str | None] = mapped_column(
@@ -348,6 +354,21 @@ class AuditLog(Base):
     # trilha de decisões do agente e aprovações humanas (governança/APTS).
     action: Mapped[str | None] = mapped_column(String, nullable=True)
     detail: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=_now)
+
+
+class ExposureSnapshot(Base):
+    """Foto da exposição do engagement em um instante, para a TENDÊNCIA no tempo.
+
+    Gravada ao fim de cada scan. counts guarda a contagem por nível de exposição
+    (confirmado/exposto/mitigado/inferido/informativo), por severidade, o total e
+    quantos estão confirmados. Alimenta o CTEM contínuo e o 'o que mudou'."""
+
+    __tablename__ = "exposure_snapshots"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    engagement_id: Mapped[str] = mapped_column(String, index=True)
+    counts: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=_now)
 
 

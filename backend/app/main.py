@@ -21,6 +21,7 @@ from app.api import (
     diagnostics,
     governance,
     config as config_api,
+    ctem,
     cve,
     documents,
     engagements,
@@ -127,6 +128,7 @@ app.include_router(wordlists.router, dependencies=_auth)
 app.include_router(agent.router, dependencies=_auth)
 app.include_router(diagnostics.router, dependencies=_auth)
 app.include_router(governance.router, dependencies=_auth)
+app.include_router(ctem.router, dependencies=_auth)
 
 
 @app.exception_handler(Exception)

@@ -213,6 +213,29 @@ def test_orchestrator():
         check("orchestrator importa", False, repr(e))
 
 
+def test_ctem():
+    section("4d. CTEM — tendência e o que mudou")
+    try:
+        from types import SimpleNamespace as NS
+        from app.ctem import compute_counts, diff_counts
+
+        def F(sev, lvl, validated=False):
+            return NS(severity=NS(value=sev),
+                      data={"exposure": {"level": lvl}, "validated": validated})
+        fs = [F("critical", "confirmado", True), F("high", "exposto"),
+              F("medium", "mitigado"), F("low", "inferido")]
+        c = compute_counts(fs)
+        check("conta por nível e severidade",
+              c["exposure"]["confirmado"] == 1 and c["severity"]["critical"] == 1
+              and c["total"] == 4 and c["confirmado"] == 1, str(c["exposure"]))
+        prev = compute_counts([F("low", "inferido")])
+        d = diff_counts(prev, c)
+        check("diff aponta aumento de expostos/confirmados", d["expostos_criticos"] == 2, str(d))
+        check("primeira foto marca first", diff_counts(None, c).get("first") is True)
+    except Exception as e:  # noqa: BLE001
+        check("ctem importa", False, repr(e))
+
+
 def test_netinfo():
     section("4. Fingerprints de rede (netinfo)")
     try:
@@ -408,6 +431,7 @@ def main():
     test_cve_rule()
     test_exposure()
     test_orchestrator()
+    test_ctem()
     test_credscan_logic()
     test_netinfo()
     test_report()
