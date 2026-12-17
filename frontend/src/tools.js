@@ -139,6 +139,17 @@ export const CATEGORIES = [
         },
       },
       {
+        name: "Pentest de Servidor MCP", icon: "🧩", kind: "url",
+        desc: "Fala o Model Context Protocol com o servidor do cliente, lista as ferramentas expostas e aponta as sensíveis e o acesso sem autenticação. Somente leitura. Requer autorização de exploração.",
+        collectors: ["mcp_probe"], needsExploit: true,
+        doc: {
+          como: "Conecta ao servidor MCP, executa initialize e tools/list e inspeciona a superfície: ferramentas que executam comandos, escrevem ou acessam dados, e se o servidor responde sem autenticação. Não invoca nenhuma ferramenta do servidor.",
+          fluxo: ["Servidor MCP", "Handshake do protocolo", "Lista de ferramentas", "Risco e exposição", "Evidência OWASP"],
+          motor: "Cliente MCP próprio sobre httpx, transporte HTTP/streamable.",
+          limites: "Somente leitura. Exige a URL do servidor MCP e autorização de exploração.",
+        },
+      },
+      {
         name: "Ataque de Credenciais", icon: "🔑", kind: "host",
         desc: "Testa credenciais fracas e padrão em serviços de autenticação web, FTP e SSH. Interrompe no primeiro acerto, com limite de tentativas. Requer autorização de exploração.",
         collectors: ["cred_attack"], needsExploit: true,

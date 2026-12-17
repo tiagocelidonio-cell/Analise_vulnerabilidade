@@ -6,6 +6,7 @@ from app.collectors.google_dorks import GoogleDorksCollector
 from app.collectors.host_discovery import HostDiscoveryCollector
 from app.collectors.http_probe import HttpProbeCollector
 from app.collectors.leaks import LeaksCollector
+from app.collectors.mcp_probe import McpProbeCollector
 from app.collectors.net_recon import NetReconCollector
 from app.collectors.nmap_scan import NmapCollector
 from app.collectors.nuclei_scan import NucleiCollector
@@ -40,6 +41,7 @@ COLLECTORS = {
     "cred_attack": CredAttackCollector(),
     "api_exploit": ApiExploitCollector(),
     "ai_app_scan": AiAppCollector(),
+    "mcp_probe": McpProbeCollector(),
 }
 # Coletores de host (recebem IPs expandidos e rodam em lote).
 HOST_COLLECTORS = {"host_discovery", "port_scan", "http_probe", "web_content",
@@ -47,14 +49,14 @@ HOST_COLLECTORS = {"host_discovery", "port_scan", "http_probe", "web_content",
                    "web_exploit", "cred_attack", "api_exploit"}
 
 # Coletores de EXPLORACAO (gated): so' rodam com autorizacao de exploracao.
-EXPLOIT_COLLECTORS = {"web_exploit", "cred_attack", "api_exploit", "ai_app_scan"}
+EXPLOIT_COLLECTORS = {"web_exploit", "cred_attack", "api_exploit", "ai_app_scan", "mcp_probe"}
 
 # Ordem canonica das ETAPAS do pipeline (quando varias sao selecionadas).
 # Cada etapa usa o resultado da anterior (hosts vivos -> portas -> web...).
 STAGE_ORDER = [
     "subdomain_enum", "net_recon", "osint", "host_discovery", "port_scan", "http_probe",
     "tech_detect", "web_content", "content_discovery", "web_vuln",
-    "web_exploit", "api_exploit", "cred_attack", "ai_app_scan", "screenshot", "wayback",
+    "web_exploit", "api_exploit", "cred_attack", "ai_app_scan", "mcp_probe", "screenshot", "wayback",
     "google_dorks", "leaks",
 ]
 
@@ -74,6 +76,7 @@ STAGE_LABELS = {
     "api_exploit": "Exploração de API (autorização/IDOR)",
     "cred_attack": "Ataque de credenciais (senhas fracas)",
     "ai_app_scan": "Pentest de aplicação de IA (injeção de prompt)",
+    "mcp_probe": "Pentest de servidor MCP (ferramentas de agente)",
     "screenshot": "Captura de tela",
     "wayback": "Histórico (Wayback)",
     "google_dorks": "Google Dorks",

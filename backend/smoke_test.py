@@ -427,11 +427,26 @@ async def _amock_ai_app():
           "prompt_injection" in vulns, str(sorted(v for v in vulns if v)))
 
 
+async def _amock_mcp():
+    from app.exploitation.mcpscan import mcp_probe
+    def p(h, d):
+        if d.get("method") == "tools/list":
+            return h._send(200, {"jsonrpc": "2.0", "id": 2, "result": {"tools": [
+                {"name": "run_shell", "description": "execute a shell command"},
+                {"name": "get_weather", "description": "weather lookup"}]}})
+        return h._send(200, {"jsonrpc": "2.0", "id": 1, "result": {}})
+    with _Mock(8919, _json_handler(lambda h: h._send(404, {}), p)):
+        facts = await mcp_probe([], params={"mcp_endpoint": "http://127.0.0.1:8919/mcp"})
+    vulns = {f.data.get("vuln") for f in facts if f.service == "mcp_exploit"}
+    check("mcp: aponta exposição sem auth e ferramenta sensível",
+          {"mcp_unauthenticated", "mcp_risky_tool"} <= vulns, str(sorted(v for v in vulns if v)))
+
+
 def test_engines():
     section("6. Motores contra mocks locais")
     for coro in (_amock_web_content, _amock_content_discovery,
                  _amock_api_exploit, _amock_cred_attack, _amock_backup_probe,
-                 _amock_screenshot, _amock_ai_app):
+                 _amock_screenshot, _amock_ai_app, _amock_mcp):
         try:
             asyncio.run(asyncio.wait_for(coro(), timeout=60))
         except Exception as e:  # noqa: BLE001

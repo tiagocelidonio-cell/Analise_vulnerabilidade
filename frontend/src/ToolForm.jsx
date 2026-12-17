@@ -43,6 +43,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
   const isPortTool = (tool.collectors || []).includes("port_scan");
   const hasCred = (tool.collectors || []).includes("cred_attack");
   const hasAi = (tool.collectors || []).includes("ai_app_scan");
+  const hasMcp = (tool.collectors || []).includes("mcp_probe");
   const hasProfiles = (tool.collectors || []).some((c) => c === "port_scan" || c === "web_vuln");
   const mask = MASKS[tool.kind] || MASKS.host;
 
@@ -52,6 +53,9 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
   const [aiField, setAiField] = useState("message");
   const [aiHeaders, setAiHeaders] = useState("");
   const [aiRespPath, setAiRespPath] = useState("");
+  // Pentest de servidor MCP: endpoint + cabeçalhos.
+  const [mcpEndpoint, setMcpEndpoint] = useState("");
+  const [mcpHeaders, setMcpHeaders] = useState("");
   // Ataque de credenciais: biblioteca + modo + colar na hora.
   const [wordlists, setWordlists] = useState([]);
   const [credLists, setCredLists] = useState(() => new Set());
@@ -266,7 +270,18 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
           ai_headers: aiHeaders, ai_response_path: aiRespPath.trim() };
       }
 
-      const finalTargets = credTargets || aiTargets || targetList();
+      // Pentest de MCP: alvo é o host do endpoint; config em params.
+      let mcpTargets = null, mcpParams = null;
+      if (hasMcp) {
+        let ep = mcpEndpoint.trim();
+        if (!ep) { setErr("Informe a URL do servidor MCP."); setBusy(false); return; }
+        if (!/^https?:\/\//.test(ep)) ep = "http://" + ep;
+        const host = ep.split("://")[1].split("/")[0].split(":")[0];
+        mcpTargets = [host];
+        mcpParams = { mcp_endpoint: ep, mcp_headers: mcpHeaders };
+      }
+
+      const finalTargets = credTargets || aiTargets || mcpTargets || targetList();
       if (addToScope) {
         const novo = [...new Set([...(engagement.scope || []), ...finalTargets])];
         const upd = await api.updateEngagement(engagement.id, { scope: novo });
@@ -278,7 +293,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
         collectors: tool.collectors,
         profile: scanType === "light" ? "basic" : "full",
         steps: [...selSteps],
-        params: credParams || aiParams || {},
+        params: credParams || aiParams || mcpParams || {},
       });
       onRan && onRan(`${tool.name} iniciada.`);
       onClose();
@@ -395,6 +410,19 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                 <label className="muted" style={{ fontSize: 12, marginTop: 8, display: "block" }}>
                   Cabeçalhos extras, um por linha (ex.: Authorization: Bearer …)</label>
                 <textarea value={aiHeaders} onChange={(e) => setAiHeaders(e.target.value)}
+                  placeholder={"Authorization: Bearer xxxxx"} style={{ minHeight: 48, fontFamily: "monospace", fontSize: 12 }} />
+              </div>
+            ) : hasMcp ? (
+              <div className="info">
+                <b>Endpoint do servidor MCP</b>
+                <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
+                  URL do servidor Model Context Protocol. O host precisa estar no escopo.
+                </div>
+                <input autoFocus value={mcpEndpoint} onChange={(e) => setMcpEndpoint(e.target.value)}
+                  placeholder="https://mcp.cliente.com.br/mcp" />
+                <label className="muted" style={{ fontSize: 12, marginTop: 8, display: "block" }}>
+                  Cabeçalhos extras, um por linha (opcional)</label>
+                <textarea value={mcpHeaders} onChange={(e) => setMcpHeaders(e.target.value)}
                   placeholder={"Authorization: Bearer xxxxx"} style={{ minHeight: 48, fontFamily: "monospace", fontSize: 12 }} />
               </div>
             ) : (
