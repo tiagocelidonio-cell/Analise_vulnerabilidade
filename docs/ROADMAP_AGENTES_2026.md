@@ -9,6 +9,27 @@ O mercado de 2026 convergiu para o modelo que a nossa plataforma já encarna:
 **orquestração de agentes com o operador no comando e prova de exploração como
 padrão**. Não estamos defasados. O roadmap abaixo estende essa vantagem.
 
+## Status de execução — entregue em dez/2026
+
+As cinco fases do roadmap foram implementadas e testadas, cada uma com commit,
+smoke e build verdes:
+
+- **Fase 1 — Orquestração multi-agente.** O orquestrador divide o trabalho entre
+  agentes especialistas com objetivo e critério de parada; o operador aprova cada
+  passo.
+- **Fase 2 — Auditoria e governança APTS.** Trilha de quem aprovou cada ação e
+  declaração de conformidade alinhada ao OWASP APTS, com nível de autonomia.
+- **Fase 3 — CTEM contínuo.** Tendência de exposição no tempo, o que mudou desde
+  o último ciclo e re-scan agendado da base não-ofensiva.
+- **Fase 4 — Pentest de aplicações de IA.** Injeção de prompt, jailbreak e
+  vazamento das instruções do sistema, detectados por canário.
+- **Fase 5 — Pentest de servidor MCP.** Fala o protocolo, lista as ferramentas do
+  agente e aponta as sensíveis e a exposição sem autenticação.
+
+Transversais B, prova de exploração, e F, experiência, avançaram junto com as
+fases. Pendências de outra frente, Fase 2 de integrações e Fase 6 de OT/IoT da
+revisão de plataforma, seguem em `docs/REVISAO_PLATAFORMA.md`.
+
 ---
 
 ## O que o mercado está dizendo
