@@ -36,6 +36,37 @@ def _path(u: str) -> str:
     return rest[i:] if i >= 0 else "/"
 
 
+# AGENTES ESPECIALISTAS: cada um tem um objetivo e um critério de parada. O
+# orquestrador divide o trabalho entre eles e o operador aprova cada passo.
+_AGENTS = [
+    {"id": "recon", "nome": "Reconhecimento", "kind": "recon",
+     "objetivo": "Mapear a superfície exposta: ativos, portas, rede e proteções.",
+     "parada": "A superfície está mapeada e os serviços web identificados."},
+    {"id": "web", "nome": "Varredura Web", "kind": "web",
+     "objetivo": "Mapear conteúdo, tecnologias e vulnerabilidades dos serviços web.",
+     "parada": "O conteúdo web e as vulnerabilidades foram varridos."},
+    {"id": "credenciais", "nome": "Credenciais", "kind": "exploit",
+     "objetivo": "Testar credenciais fracas e padrão nas superfícies de login.",
+     "parada": "Cada superfície de login foi testada."},
+    {"id": "api", "nome": "API", "kind": "exploit",
+     "objetivo": "Avaliar os controles de autorização das APIs expostas.",
+     "parada": "As APIs expostas foram avaliadas."},
+    {"id": "exploracao", "nome": "Exploração Web", "kind": "exploit",
+     "objetivo": "Confirmar XSS e SQL injection nos pontos de injeção.",
+     "parada": "Os pontos de injeção foram testados."},
+    {"id": "validacao", "nome": "Validação", "kind": "validate",
+     "objetivo": "Confirmar ou descartar os achados expostos ainda sem prova.",
+     "parada": "Os achados inferidos foram validados."},
+]
+# Qual agente é dono de cada ação do plano.
+_ACTION_AGENT = {
+    "subenum": "recon", "netrecon": "recon", "ports": "recon",
+    "web": "web", "shot": "web",
+    "creds": "credenciais", "api": "api", "webexp": "exploracao",
+    "validate": "validacao",
+}
+
+
 def build_plan(eng, findings: list) -> dict:
     """Retorna {summary, actions:[...], authorized_exploitation}. Cada ação:
     {id, capability, collectors, profile, kind, targets, reason, priority, gated}.
@@ -144,6 +175,20 @@ def build_plan(eng, findings: list) -> dict:
     # Ordena por prioridade; não-gated primeiro dentro da mesma prioridade.
     actions.sort(key=lambda a: (a["priority"], a["gated"]))
 
+    # Agrupa as ações por AGENTE ESPECIALISTA e calcula o estado de cada um.
+    for a in actions:
+        a["agent"] = _ACTION_AGENT.get(a["id"], "recon")
+    agents = []
+    for spec in _AGENTS:
+        acts = [a for a in actions if a.get("agent") == spec["id"]]
+        if acts:
+            status = ("pronto" if any(not a["gated"] for a in acts)
+                      else ("pronto" if allow_expl else "requer_autorizacao"))
+        else:
+            status = "em_dia"
+        agents.append({**spec, "status": status, "pendentes": len(acts),
+                       "action_ids": [a["id"] for a in acts]})
+
     # Resumo determinístico (a IA pode reescrever por cima).
     if not actions:
         summary = ("Nada a recomendar no momento. Rode uma varredura inicial de "
@@ -158,7 +203,7 @@ def build_plan(eng, findings: list) -> dict:
                       "Exploração não autorizada — passos ofensivos ficam bloqueados "
                       "até o opt-in no engagement."))
 
-    return {"summary": summary, "actions": actions,
+    return {"summary": summary, "actions": actions, "agents": agents,
             "authorized_exploitation": allow_expl,
             "confirmed_count": len(confirmed)}
 
@@ -174,14 +219,19 @@ async def narrate_plan(eng, plan: dict) -> str | None:
 
     from app.config import settings
     sys = (
-        "Você é um pentester líder orientando um operador autorizado. Recebe o "
-        "ESTADO e o PLANO (ações já decididas por regras). Escreva 2-4 frases de "
-        "estratégia: por que esta ordem, o que esperar, e o lembrete de que cada "
-        "passo exige aprovação do operador e respeita o escopo (sem DoS, sem "
-        "exploração destrutiva). NÃO invente ações novas; baseie-se só no plano.")
+        "Você é um pentester líder coordenando AGENTES ESPECIALISTAS (recon, web, "
+        "credenciais, API, exploração, validação) para um operador autorizado. "
+        "Recebe o ESTADO, os AGENTES e o PLANO de ações já decididas por regras. "
+        "Escreva 2-4 frases de estratégia: qual agente atua primeiro e por quê, o "
+        "que esperar, e o lembrete de que cada passo exige aprovação do operador e "
+        "respeita o escopo, sem DoS nem exploração destrutiva. NÃO invente ações "
+        "novas; baseie-se só no plano.")
     ctx = {"cliente": eng.client_name, "escopo": eng.scope,
            "exploracao_autorizada": plan["authorized_exploitation"],
-           "acoes": [{"capacidade": a["capability"], "tipo": a["kind"],
+           "agentes": [{"nome": a["nome"], "objetivo": a["objetivo"],
+                        "estado": a["status"], "pendentes": a["pendentes"]}
+                       for a in plan.get("agents", [])],
+           "acoes": [{"capacidade": a["capability"], "agente": a.get("agent"),
                       "motivo": a["reason"], "gated": a["gated"]} for a in plan["actions"]]}
     try:
         msg = await client.messages.create(

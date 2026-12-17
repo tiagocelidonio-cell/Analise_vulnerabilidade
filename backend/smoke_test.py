@@ -204,6 +204,11 @@ def test_orchestrator():
                     allow_intrusive=False, client_name="C")
         p_on = build_plan(eng_on, fs)
         check("exploração autorizada libera plano ofensivo", p_on["authorized_exploitation"] is True)
+        # Agentes especialistas: o plano agrupa as ações por agente.
+        ag_ids = {a["id"] for a in p_on.get("agents", [])}
+        check("plano traz os agentes especialistas",
+              {"recon", "web", "credenciais", "api", "exploracao", "validacao"} <= ag_ids, str(ag_ids))
+        check("toda ação tem um agente dono", all(a.get("agent") for a in p_on["actions"]))
     except Exception as e:  # noqa: BLE001
         check("orchestrator importa", False, repr(e))
 

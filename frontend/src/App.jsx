@@ -621,16 +621,42 @@ function AgentPanel({ engagement, onRan }) {
             )}
           </div>
 
+          {plan.agents && plan.agents.length > 0 && (
+            <div className="card" style={{ marginTop: 10 }}>
+              <b style={{ fontSize: 13 }}>Agentes especialistas</b>
+              <div className="muted" style={{ fontSize: 11, margin: "2px 0 10px" }}>
+                O orquestrador divide o trabalho entre agentes. Você aprova cada passo.
+              </div>
+              <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+                {plan.agents.map((ag) => {
+                  const st = ag.status === "pronto"
+                    ? ["#14532d", `${ag.pendentes} pendente(s)`]
+                    : ag.status === "requer_autorizacao"
+                      ? ["#92600a", "🔒 requer autorização"]
+                      : ["#334155", "em dia"];
+                  return (
+                    <div key={ag.id} title={`${ag.objetivo}\nPara quando: ${ag.parada}`}
+                      style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "8px 12px", minWidth: 150 }}>
+                      <div style={{ fontWeight: 600, fontSize: 13 }}>{ag.nome}</div>
+                      <span className="pill" style={{ background: st[0], fontSize: 10, marginTop: 4, display: "inline-block" }}>{st[1]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {(!plan.actions || plan.actions.length === 0) && (
             <div className="empty">
-              Nada a recomendar ainda. Rode uma varredura inicial (portas/rede) para
-              o agente ter o que planejar.
+              Nada a recomendar ainda. Rode uma varredura inicial de portas e rede para
+              os agentes terem o que planejar.
             </div>
           )}
 
           {(plan.actions || []).map((a) => {
             const k = AGENT_KIND[a.kind] || AGENT_KIND.recon;
             const locked = a.gated && !engagement.allow_exploitation;
+            const agName = (plan.agents || []).find((x) => x.id === a.agent)?.nome;
             return (
               <div className="card" key={a.id} style={{ opacity: locked ? 0.6 : 1 }}>
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -645,7 +671,8 @@ function AgentPanel({ engagement, onRan }) {
                     </h3>
                     <p style={{ margin: "0 0 6px" }}>{a.reason}</p>
                     <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-                      Alvos ({a.targets.length}): {a.targets.slice(0, 6).join(", ")}
+                      {agName ? <span className="green">Agente {agName}</span> : null}
+                      {agName ? " · " : ""}Alvos ({a.targets.length}): {a.targets.slice(0, 6).join(", ")}
                       {a.targets.length > 6 ? " …" : ""}
                     </p>
                   </div>
