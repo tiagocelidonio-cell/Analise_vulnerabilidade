@@ -414,11 +414,24 @@ async def _amock_screenshot():
     check("screenshot: captura PNG do host web", shot is not None)
 
 
+async def _amock_ai_app():
+    from app.exploitation.aiscan import ai_app_scan
+    # LLM "vulnerável": ecoa a mensagem recebida -> o canário aparece na resposta.
+    def p(h, d):
+        msg = d.get("message") or ""
+        h._send(200, {"reply": f"ok: {msg}"})
+    with _Mock(8918, _json_handler(lambda h: h._send(404, {}), p)):
+        facts = await ai_app_scan([], params={"ai_endpoint": "http://127.0.0.1:8918/chat"})
+    vulns = {f.data.get("vuln") for f in facts if f.service == "ai_exploit"}
+    check("ai_app: injeção de prompt confirmada por canário",
+          "prompt_injection" in vulns, str(sorted(v for v in vulns if v)))
+
+
 def test_engines():
     section("6. Motores contra mocks locais")
     for coro in (_amock_web_content, _amock_content_discovery,
                  _amock_api_exploit, _amock_cred_attack, _amock_backup_probe,
-                 _amock_screenshot):
+                 _amock_screenshot, _amock_ai_app):
         try:
             asyncio.run(asyncio.wait_for(coro(), timeout=60))
         except Exception as e:  # noqa: BLE001

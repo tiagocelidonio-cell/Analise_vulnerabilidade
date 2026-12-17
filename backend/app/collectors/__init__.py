@@ -1,3 +1,4 @@
+from app.collectors.ai_app import AiAppCollector
 from app.collectors.api_exploit import ApiExploitCollector
 from app.collectors.content_discovery import ContentDiscoveryCollector
 from app.collectors.cred_attack import CredAttackCollector
@@ -38,6 +39,7 @@ COLLECTORS = {
     "web_exploit": WebExploitCollector(),
     "cred_attack": CredAttackCollector(),
     "api_exploit": ApiExploitCollector(),
+    "ai_app_scan": AiAppCollector(),
 }
 # Coletores de host (recebem IPs expandidos e rodam em lote).
 HOST_COLLECTORS = {"host_discovery", "port_scan", "http_probe", "web_content",
@@ -45,14 +47,14 @@ HOST_COLLECTORS = {"host_discovery", "port_scan", "http_probe", "web_content",
                    "web_exploit", "cred_attack", "api_exploit"}
 
 # Coletores de EXPLORACAO (gated): so' rodam com autorizacao de exploracao.
-EXPLOIT_COLLECTORS = {"web_exploit", "cred_attack", "api_exploit"}
+EXPLOIT_COLLECTORS = {"web_exploit", "cred_attack", "api_exploit", "ai_app_scan"}
 
 # Ordem canonica das ETAPAS do pipeline (quando varias sao selecionadas).
 # Cada etapa usa o resultado da anterior (hosts vivos -> portas -> web...).
 STAGE_ORDER = [
     "subdomain_enum", "net_recon", "osint", "host_discovery", "port_scan", "http_probe",
     "tech_detect", "web_content", "content_discovery", "web_vuln",
-    "web_exploit", "api_exploit", "cred_attack", "screenshot", "wayback",
+    "web_exploit", "api_exploit", "cred_attack", "ai_app_scan", "screenshot", "wayback",
     "google_dorks", "leaks",
 ]
 
@@ -71,6 +73,7 @@ STAGE_LABELS = {
     "web_exploit": "Exploração web (XSS/SQLi)",
     "api_exploit": "Exploração de API (autorização/IDOR)",
     "cred_attack": "Ataque de credenciais (senhas fracas)",
+    "ai_app_scan": "Pentest de aplicação de IA (injeção de prompt)",
     "screenshot": "Captura de tela",
     "wayback": "Histórico (Wayback)",
     "google_dorks": "Google Dorks",

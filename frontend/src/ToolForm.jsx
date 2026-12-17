@@ -42,10 +42,16 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
   const isExploit = tool.exploit !== undefined;
   const isPortTool = (tool.collectors || []).includes("port_scan");
   const hasCred = (tool.collectors || []).includes("cred_attack");
+  const hasAi = (tool.collectors || []).includes("ai_app_scan");
   const hasProfiles = (tool.collectors || []).some((c) => c === "port_scan" || c === "web_vuln");
   const mask = MASKS[tool.kind] || MASKS.host;
 
   const [fichaOpen, setFichaOpen] = useState(false);
+  // Pentest de aplicação de IA: endpoint + como falar com ele.
+  const [aiEndpoint, setAiEndpoint] = useState("");
+  const [aiField, setAiField] = useState("message");
+  const [aiHeaders, setAiHeaders] = useState("");
+  const [aiRespPath, setAiRespPath] = useState("");
   // Ataque de credenciais: biblioteca + modo + colar na hora.
   const [wordlists, setWordlists] = useState([]);
   const [credLists, setCredLists] = useState(() => new Set());
@@ -246,18 +252,33 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
           cred_smart_lines: (smartOn && smart) ? smart.lines : [] };
       }
 
+      // Pentest de IA: o alvo é o host do endpoint; a configuração vai em params.
+      let aiTargets = null, aiParams = null;
+      if (hasAi) {
+        const ep = aiEndpoint.trim();
+        if (!/^https?:\/\//.test(ep)) {
+          setErr("Informe o endpoint do agente/LLM, começando com http:// ou https://");
+          setBusy(false); return;
+        }
+        const host = ep.split("://")[1].split("/")[0].split(":")[0];
+        aiTargets = [host];
+        aiParams = { ai_endpoint: ep, ai_prompt_field: aiField.trim() || "message",
+          ai_headers: aiHeaders, ai_response_path: aiRespPath.trim() };
+      }
+
+      const finalTargets = credTargets || aiTargets || targetList();
       if (addToScope) {
-        const novo = [...new Set([...(engagement.scope || []), ...(credTargets || targetList())])];
+        const novo = [...new Set([...(engagement.scope || []), ...finalTargets])];
         const upd = await api.updateEngagement(engagement.id, { scope: novo });
         onUpdated && onUpdated(upd);
       }
       await api.createScan(engagement.id, {
-        targets: credTargets || targetList(),
+        targets: finalTargets,
         ports: credPorts || portsForRun(),
         collectors: tool.collectors,
         profile: scanType === "light" ? "basic" : "full",
         steps: [...selSteps],
-        params: credParams || {},
+        params: credParams || aiParams || {},
       });
       onRan && onRan(`${tool.name} iniciada.`);
       onClose();
@@ -352,12 +373,40 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
         ) : (
           /* ---- Ferramentas de varredura/recon ---- */
           <>
-            <label className="muted" style={{ fontSize: 12 }}>
-              {hasCred ? "Alvo adicional (opcional)" : "Alvo(s)"}</label>
-            <input autoFocus={!hasCred} value={target} onChange={(e) => setTarget(e.target.value)}
-              placeholder={mask.placeholder} />
-            <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
-              {hasCred ? "Opcional — o teste usa as superfícies selecionadas abaixo. Use este campo só para somar um alvo que não apareceu nos achados." : mask.hint}</div>
+            {hasAi ? (
+              <div className="info">
+                <b>Endpoint do agente ou LLM</b>
+                <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
+                  Para onde a aplicação de IA recebe as mensagens. O host precisa estar no escopo.
+                </div>
+                <input autoFocus value={aiEndpoint} onChange={(e) => setAiEndpoint(e.target.value)}
+                  placeholder="https://api.cliente.com.br/chat" />
+                <div className="row" style={{ gap: 10, marginTop: 8, flexWrap: "wrap" }}>
+                  <div style={{ flex: 1, minWidth: 180 }}>
+                    <label className="muted" style={{ fontSize: 12 }}>Campo da mensagem no corpo</label>
+                    <input value={aiField} onChange={(e) => setAiField(e.target.value)} placeholder="message" />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 180 }}>
+                    <label className="muted" style={{ fontSize: 12 }}>Caminho da resposta (opcional)</label>
+                    <input value={aiRespPath} onChange={(e) => setAiRespPath(e.target.value)}
+                      placeholder="choices.0.message.content" />
+                  </div>
+                </div>
+                <label className="muted" style={{ fontSize: 12, marginTop: 8, display: "block" }}>
+                  Cabeçalhos extras, um por linha (ex.: Authorization: Bearer …)</label>
+                <textarea value={aiHeaders} onChange={(e) => setAiHeaders(e.target.value)}
+                  placeholder={"Authorization: Bearer xxxxx"} style={{ minHeight: 48, fontFamily: "monospace", fontSize: 12 }} />
+              </div>
+            ) : (
+              <>
+                <label className="muted" style={{ fontSize: 12 }}>
+                  {hasCred ? "Alvo adicional (opcional)" : "Alvo(s)"}</label>
+                <input autoFocus={!hasCred} value={target} onChange={(e) => setTarget(e.target.value)}
+                  placeholder={mask.placeholder} />
+                <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+                  {hasCred ? "Opcional — o teste usa as superfícies selecionadas abaixo. Use este campo só para somar um alvo que não apareceu nos achados." : mask.hint}</div>
+              </>
+            )}
 
             {hasProfiles ? (
               <>

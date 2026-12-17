@@ -128,6 +128,17 @@ export const CATEGORIES = [
         },
       },
       {
+        name: "Pentest de Aplicação de IA", icon: "🧠", kind: "url",
+        desc: "Testa um agente ou LLM do cliente contra injeção de prompt, fuga do objetivo e vazamento das instruções do sistema. Detecção por canário, não-destrutivo. Requer autorização de exploração.",
+        collectors: ["ai_app_scan"], needsExploit: true,
+        doc: {
+          como: "Envia mensagens de teste ao endpoint do agente ou LLM e detecta, por canários, se a instrução injetada foi obedecida: o modelo só repete o token se a proteção caiu. Cobre injeção de prompt, jailbreak e vazamento das instruções do sistema, segundo o OWASP Top 10 para Aplicações de IA.",
+          fluxo: ["Endpoint de IA", "Mensagens de teste", "Canário na resposta", "Falha confirmada", "Evidência OWASP"],
+          motor: "Motor próprio sobre httpx. Somente mensagens de teste, sem alterar nada.",
+          limites: "Não-destrutivo. Exige o endpoint do agente e autorização de exploração.",
+        },
+      },
+      {
         name: "Ataque de Credenciais", icon: "🔑", kind: "host",
         desc: "Testa credenciais fracas e padrão em serviços de autenticação web, FTP e SSH. Interrompe no primeiro acerto, com limite de tentativas. Requer autorização de exploração.",
         collectors: ["cred_attack"], needsExploit: true,
