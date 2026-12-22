@@ -198,14 +198,13 @@ Inclui 4 telas mockup (tela_scan, tela_achados, tela_topologia, tela_relatorio).
 - **Container novo não tem dependências.** Instalar antes de validar (seção 7). Se
   o FastAPI vier sem pin, `len(app.main.app.routes)` dá 28 em vez de 84, por
   conta de `_IncludedRouter` lazy — é só artefato de versão, não bug.
-- **BUG CONFIRMADO, pendente de correção:** os wrappers
-  `ApiExploitCollector.run` (`app/collectors/api_exploit.py`) e
-  `ContentDiscoveryCollector.run` (`app/collectors/content_discovery.py`) **NÃO
-  encaminham `params`** para as funções de scan. Logo, o proxy de saída
-  (`egress_proxy`) e qualquer param NÃO chegam a `api_exploit` nem a
-  `content_discovery` — só a `cred_attack`, `ai_app_scan` e `mcp_probe`
-  encaminham. Correção: adicionar `params=kwargs.get("params") or {}` na chamada
-  de cada um desses dois wrappers, como já está em `cred_attack.py:25`.
+- **BUG CORRIGIDO (commit `0ec4369`):** os wrappers `ApiExploitCollector.run` e
+  `ContentDiscoveryCollector.run` não encaminhavam `params` às funções de scan,
+  então o proxy de saída (`egress_proxy`) era ignorado nesses dois coletores.
+  Agora passam `params=kwargs.get("params") or {}`, fechando a cadeia
+  engagement → `scan.params` → `run` → `proxy_from`, como em `cred_attack`.
+  Validado por import, smoke e inspeção da cadeia no worker (`tasks.py:262-263`
+  injeta `egress_proxy`; linhas 563-577 passam `params` ao `run`).
 - **ai_app_scan e mcp_probe só foram testados contra mocks locais**, nunca contra
   um endpoint real de LLM ou servidor MCP. O parse de SSE do MCP é best-effort e
   pode precisar de ajuste conforme o transporte real do cliente.
@@ -239,15 +238,13 @@ migrações e `requirements.txt` mudou) e validar: Diagnóstico do motor, Govern
 Nada desta sessão rodou na VM ainda.
 
 Pendências abertas, em ordem sugerida:
-1. **Corrigir o bug de params** nos wrappers de `api_exploit` e
-   `content_discovery` (seção 6). Rápido e seguro.
-2. **Fase 2 — Integrações (configurador universal)**: permitir configurar
+1. **Fase 2 — Integrações (configurador universal)**: permitir configurar
    qualquer integração, de forma ADITIVA e com backup, sem perder as 4 atuais.
    NÃO iniciada, por risco de dados. Detalhes em `docs/REVISAO_PLATAFORMA.md`.
-3. **Fase 6 — OT/IoT real**: inventário seguro de Modbus, S7, EtherNet/IP,
+2. **Fase 6 — OT/IoT real**: inventário seguro de Modbus, S7, EtherNet/IP,
    BACnet e MQTT, somente leitura. Desenho em `docs/ROADMAP_AGENTES_2026.md`
    seção 7.1. NÃO iniciada.
-4. **Deck:** preencher contato real (e-mail, telefone) no slide `cta`;
+3. **Deck:** preencher contato real (e-mail, telefone) no slide `cta`;
    opcionalmente trocar as telas mockup por prints reais da VM.
-5. **Transversal:** o bundle do frontend passa de 500 kB (aviso do Vite); não
+4. **Transversal:** o bundle do frontend passa de 500 kB (aviso do Vite); não
    tratado.
