@@ -93,8 +93,27 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+def analyst_sees_all() -> bool:
+    """No modo empresa, analistas enxergam todos os engagements (tenant unico).
+
+    Fase 7. Lido do deploy via settings.app_mode. Admin ve tudo nos dois modos;
+    esta funcao so afeta o papel analista."""
+    return settings.app_mode == "empresa"
+
+
+def scope_to_user(stmt, user: User):
+    """Aplica a particao por dono APENAS quando o modo e o papel exigem.
+
+    Ponto unico de escopo de visibilidade entre tenants (Fase 7). Admin: sem
+    filtro. Analista em modo empresa: sem filtro (ve tudo). Analista em modo
+    consultoria: so os engagements de que e dono."""
+    if user.role != "admin" and not analyst_sees_all():
+        stmt = stmt.where(Engagement.owner_id == user.id)
+    return stmt
+
+
 def can_access(user: User, eng: Engagement) -> bool:
-    return user.role == "admin" or eng.owner_id == user.id
+    return user.role == "admin" or analyst_sees_all() or eng.owner_id == user.id
 
 
 async def require_engagement_access(

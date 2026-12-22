@@ -53,6 +53,7 @@ export const api = {
     return r;
   },
   me: () => req("/auth/me"),
+  appConfig: () => req("/auth/config"),  // { app_mode } — publico, p/ a UI adaptar
   workerHealth: () => req("/health/worker"),
   diagnosticsTools: () => req("/diagnostics/tools"),
   diagnosticsFunctional: () => req("/diagnostics/functional"),

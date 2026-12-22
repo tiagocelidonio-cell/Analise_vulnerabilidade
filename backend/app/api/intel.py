@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import get_current_user, require_engagement_access
+from app.auth import get_current_user, require_engagement_access, scope_to_user
 from app.db import get_session
 from app.enrichment.relevance import detected_tech_index, match_recent
 from app.models import Engagement, Finding, User
@@ -41,9 +41,7 @@ async def portfolio_relevant(
 ) -> dict:
     """CVEs recentes que casam com a carteira do usuario (todos os clientes
     que ele ve). O grande diferencial: alerta por cliente."""
-    q = select(Engagement)
-    if user.role != "admin":
-        q = q.where(Engagement.owner_id == user.id)
+    q = scope_to_user(select(Engagement), user)
     engs = list(await session.scalars(q))
     if not engs:
         return {"matches": [], "counts": {"technologies": 0, "matches": 0,

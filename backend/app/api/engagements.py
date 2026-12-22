@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import get_current_user, require_engagement_access
+from app.auth import get_current_user, require_engagement_access, scope_to_user
 from app.db import get_session
 from app.models import (
     Engagement,
@@ -43,9 +43,9 @@ async def list_engagements(
     session: AsyncSession = Depends(get_session),
 ) -> list[Engagement]:
     stmt = select(Engagement).order_by(Engagement.created_at.desc())
-    # Admin ve todos; consultor ve apenas os seus.
-    if user.role != "admin":
-        stmt = stmt.where(Engagement.owner_id == user.id)
+    # Escopo de visibilidade centralizado (Fase 7): consultoria filtra por dono;
+    # empresa deixa o analista ver tudo; admin sempre ve tudo.
+    stmt = scope_to_user(stmt, user)
     engs = list(await session.scalars(stmt))
 
     # Resolve o nome do consultor dono (para o admin agrupar na barra lateral).

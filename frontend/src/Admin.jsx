@@ -101,7 +101,8 @@ const HEADING_SUGGESTIONS = [
 ];
 
 /* ---------------- Usuários ---------------- */
-function Users({ me }) {
+function Users({ me, appMode }) {
+  const analystLabel = appMode === "empresa" ? "analyst (analista)" : "analyst (consultor)";
   const [users, setUsers] = useState([]);
   const [form, setForm] = useState({ email: "", name: "", password: "", role: "analyst" });
   const [err, setErr] = useState("");
@@ -156,7 +157,7 @@ function Users({ me }) {
           <input placeholder="Senha" type="password" value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })} required />
           <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-            <option value="analyst">analyst (consultor)</option>
+            <option value="analyst">{analystLabel}</option>
             <option value="admin">admin</option>
           </select>
           <button className="btn primary" type="submit">Criar</button>
@@ -530,7 +531,7 @@ function FunctionalTests() {
   );
 }
 
-export default function Admin({ me }) {
+export default function Admin({ me, appMode }) {
   const [sec, setSec] = useState("users");
   return (
     <div>
@@ -544,7 +545,7 @@ export default function Admin({ me }) {
             onClick={() => setSec(s.k)}>{s.label}</button>
         ))}
       </div>
-      {sec === "users" && <Users me={me} />}
+      {sec === "users" && <Users me={me} appMode={appMode} />}
       {sec === "integrations" && <Integrations />}
       {sec === "cve" && <CveBase />}
       {sec === "cvesearch" && <CveBrowser />}

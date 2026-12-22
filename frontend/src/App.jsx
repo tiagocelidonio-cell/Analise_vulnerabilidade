@@ -1270,6 +1270,7 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
 export default function App() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [appMode, setAppMode] = useState("consultoria"); // Fase 7: consultoria | empresa
   const [engagements, setEngagements] = useState([]);
   const [selected, setSelected] = useState(null);
   const [view, setView] = useState("overview"); // overview | client | admin
@@ -1284,9 +1285,11 @@ export default function App() {
   // Re-renderiza quando a marca (logo/nome/cores) muda.
   useEffect(() => onBrandingChange(() => setBrandV((v) => v + 1)), []);
 
-  // Verifica a sessao ao abrir.
+  // Verifica a sessao ao abrir. Tambem le o modo de implantacao (Fase 7), que e
+  // publico e define se a barra lateral agrupa por consultor ou mostra lista unica.
   useEffect(() => {
     (async () => {
+      api.appConfig().then((c) => { if (c && c.app_mode) setAppMode(c.app_mode); }).catch(() => {});
       if (getToken()) {
         try { setUser(await api.me()); } catch { /* token invalido */ }
       }
@@ -1312,6 +1315,9 @@ export default function App() {
   // Administração de um admin) persista para quem logar depois.
   if (!user) return <Login onLogin={(u) => { setView("overview"); setSelected(null); setUser(u); }} />;
   const isAdmin = user.role === "admin";
+  const isEmpresa = appMode === "empresa"; // Fase 7: tenant unico, sem consultores.
+  const roleLabel = isEmpresa ? (isAdmin ? "gestor" : "analista")
+                              : (isAdmin ? "admin" : "consultor");
   // Defesa: consultor nunca vê a tela de Administração (nem por estado residual).
   const curView = (view === "admin" && !isAdmin) ? "overview" : view;
 
@@ -1356,11 +1362,12 @@ export default function App() {
     </div>
   );
 
-  // Admin: agrupa os clientes por consultor (nome do dono). Consultor: lista plana.
+  // Consultoria: admin agrupa por consultor (dono); consultor vê lista plana.
+  // Empresa (Fase 7): tenant único — lista plana compartilhada para todos.
   function renderClients() {
     if (engagements.length === 0) return <p className="muted">Nenhum cliente.</p>;
     const list = orderedEngagements();
-    if (user.role !== "admin") return list.map(clientRow);
+    if (isEmpresa || user.role !== "admin") return list.map(clientRow);
     const groups = {};
     for (const e of list) {
       const k = e.owner_name || "Sem consultor";
@@ -1400,7 +1407,7 @@ export default function App() {
                 <div className="menuback" onClick={() => setMenuOpen(false)} />
                 <div className="usermenu">
                   <div className="uname">{user.name || user.email}</div>
-                  <div className="muted" style={{ fontSize: 11, marginBottom: 8 }}>{user.email} · {user.role}</div>
+                  <div className="muted" style={{ fontSize: 11, marginBottom: 8 }}>{user.email} · {roleLabel}</div>
                   <button className="btn block" style={{ marginBottom: 6 }}
                     onClick={() => { setProfileOpen(true); setMenuOpen(false); }}>Meu perfil</button>
                   <button className="btn block" onClick={logout}>Sair</button>
@@ -1420,7 +1427,7 @@ export default function App() {
           <button className={`navbtn ${view === "netlookup" ? "active" : ""}`}
             onClick={() => { setView("netlookup"); setSelected(null); }}>Rede / DNS</button>
         </nav>
-        <div className="clientshead">{user.role === "admin" ? "Clientes por consultor" : "Meus clientes"}</div>
+        <div className="clientshead">{isEmpresa ? "Clientes" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>
         <div className="list">
           {renderClients()}
         </div>
@@ -1432,7 +1439,7 @@ export default function App() {
         {curView === "overview" && <Overview />}
         {curView === "reports" && <Reports me={user} />}
         {curView === "netlookup" && <NetLookup />}
-        {curView === "admin" && isAdmin && <Admin me={user} />}
+        {curView === "admin" && isAdmin && <Admin me={user} appMode={appMode} />}
         {curView === "client" && selected && (
           <EngagementView key={selected.id} engagement={selected}
             onDeleted={() => { setSelected(null); setView("overview"); load(); }}

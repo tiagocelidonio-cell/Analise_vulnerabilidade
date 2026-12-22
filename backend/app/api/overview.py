@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import get_current_user
+from app.auth import get_current_user, scope_to_user
 from app.benchmark import build_benchmark, categorize
 from app.db import get_session
 from app.models import Engagement, Finding, User
@@ -22,9 +22,7 @@ _SEV = ["critical", "high", "medium", "low", "info"]
 
 
 async def compute_overview(session: AsyncSession, user: User) -> dict:
-    stmt = select(Engagement)
-    if user.role != "admin":
-        stmt = stmt.where(Engagement.owner_id == user.id)
+    stmt = scope_to_user(select(Engagement), user)
     engagements = list(await session.scalars(stmt))
     eng_by_id = {e.id: e for e in engagements}
 

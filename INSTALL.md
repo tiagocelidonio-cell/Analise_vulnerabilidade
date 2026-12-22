@@ -246,6 +246,29 @@ Quando terminar, aparece:
 
 ---
 
+## Modo de implantação: consultoria ou empresa
+
+A ferramenta atende dois modelos, escolhidos **no deploy** pela variável
+`APP_MODE` no arquivo `.env`. O padrão é `consultoria`.
+
+| `APP_MODE` | Para quem | Como funciona |
+|---|---|---|
+| `consultoria` (padrão) | Consultorias que atendem vários clientes | O admin vê **todos** os clientes; cada consultor vê **só os clientes que cadastrou**. A barra lateral agrupa por consultor. |
+| `empresa` | Uma empresa cuidando da própria segurança | Um **gestor** (admin) administra usuários e integrações; os **analistas** veem e editam **todos** os engagements da empresa. Lista única, sem consultores. |
+
+Para usar o modo empresa, edite o `.env` antes de subir, ou depois e reinicie:
+
+```bash
+echo "APP_MODE=empresa" >> .env
+docker compose up -d --build
+```
+
+> O modo é uma decisão de instalação: defina uma vez. Alternar em produção muda
+> quem enxerga quais dados. O padrão `consultoria` nunca expõe clientes entre
+> consultores por acidente.
+
+---
+
 ## Etapa 5 — Parar, atualizar e manutenção
 
 | Ação | Comando |

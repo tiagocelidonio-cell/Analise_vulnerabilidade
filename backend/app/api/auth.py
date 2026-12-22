@@ -55,6 +55,14 @@ async def update_me(
     return user
 
 
+@router.get("/config")
+async def app_config() -> dict:
+    """Configuracao publica da instalacao (Fase 7). So o modo de implantacao,
+    para o painel adaptar agrupamento e rotulos. Sem dados sensiveis."""
+    from app.config import settings
+    return {"app_mode": settings.app_mode}
+
+
 @router.post("/login", response_model=TokenOut)
 async def login(
     body: LoginIn, session: AsyncSession = Depends(get_session)

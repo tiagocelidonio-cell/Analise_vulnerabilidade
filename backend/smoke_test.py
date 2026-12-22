@@ -236,6 +236,52 @@ def test_ctem():
         check("ctem importa", False, repr(e))
 
 
+def test_access_mode():
+    section("4e. Fase 7 — visibilidade por modo (consultoria x empresa)")
+    try:
+        from types import SimpleNamespace as NS
+        from app import auth as A
+        from app.config import settings
+
+        class FakeStmt:
+            def __init__(self):
+                self.filtered = False
+
+            def where(self, *a, **k):
+                self.filtered = True
+                return self
+
+        admin = NS(id="u-admin", role="admin")
+        analyst = NS(id="u-ana", role="analyst")
+        own_eng = NS(owner_id="u-ana")
+        other_eng = NS(owner_id="u-outro")
+
+        orig = settings.app_mode
+        try:
+            settings.app_mode = "consultoria"
+            check("consultoria: analista filtra por dono",
+                  A.scope_to_user(FakeStmt(), analyst).filtered is True)
+            check("consultoria: admin nao filtra",
+                  A.scope_to_user(FakeStmt(), admin).filtered is False)
+            check("consultoria: analista NAO acessa cliente de outro",
+                  A.can_access(analyst, other_eng) is False)
+            check("consultoria: analista acessa o proprio",
+                  A.can_access(analyst, own_eng) is True)
+
+            settings.app_mode = "empresa"
+            check("empresa: analista ve tudo (sem filtro)",
+                  A.scope_to_user(FakeStmt(), analyst).filtered is False)
+            check("empresa: analista acessa cliente de outro",
+                  A.can_access(analyst, other_eng) is True)
+            check("empresa: admin ve tudo",
+                  A.scope_to_user(FakeStmt(), admin).filtered is False
+                  and A.can_access(admin, other_eng) is True)
+        finally:
+            settings.app_mode = orig
+    except Exception as e:  # noqa: BLE001
+        check("fase 7 importa", False, repr(e))
+
+
 def test_netinfo():
     section("4. Fingerprints de rede (netinfo)")
     try:
@@ -460,6 +506,7 @@ def main():
     test_exposure()
     test_orchestrator()
     test_ctem()
+    test_access_mode()
     test_credscan_logic()
     test_netinfo()
     test_report()

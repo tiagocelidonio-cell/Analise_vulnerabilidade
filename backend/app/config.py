@@ -66,6 +66,13 @@ class Settings(BaseSettings):
     admin_email: str = "admin@vulnscope.local"
     admin_password: str = "changeme"
 
+    # Modo de implantacao (Fase 7). Decidido no deploy, nao alternavel em runtime.
+    #  consultoria: multi-tenant por consultor. Admin ve todos; analista ve so os
+    #               clientes que cadastrou (owner_id). PADRAO SEGURO.
+    #  empresa:     tenant unico. Admin = gestor do sistema; analistas veem e
+    #               editam todos os engagements da empresa.
+    app_mode: str = "consultoria"
+
     @property
     def ai_enabled(self) -> bool:
         return bool(self.anthropic_api_key)

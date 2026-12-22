@@ -1,5 +1,10 @@
 # Fase 7 — Modo de implantação: consultoria × empresa
 
+> **Status: ENTREGUE.** Backend (config + helpers centrais + 4 pontos de escopo +
+> endpoint `/auth/config`), frontend (barra lateral e rótulos por modo) e docs.
+> Validado: ROUTES=85, smoke com seção 4e verde, build do frontend. Falta
+> apenas o teste de ponta a ponta na VM nos dois modos.
+
 Plano aprovado (desenho híbrido). Objetivo: a mesma ferramenta atende dois
 modelos de cliente, escolhidos **no deploy** e aplicados **na camada de papéis**.
 

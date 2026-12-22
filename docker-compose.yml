@@ -38,6 +38,8 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-vulnscope}:${POSTGRES_PASSWORD:-vulnscope}@db:5432/${POSTGRES_DB:-vulnscope}
       REDIS_URL: redis://redis:6379/0
+      # Modo de implantacao (Fase 7): consultoria (padrao) | empresa. Ver .env.
+      APP_MODE: ${APP_MODE:-consultoria}
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
