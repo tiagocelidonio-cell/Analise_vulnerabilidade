@@ -559,7 +559,7 @@ const AGENT_KIND = {
   validate: { l: "Validação", bg: "#92600a" },
 };
 
-function AgentPanel({ engagement, onRan }) {
+function AgentPanel({ engagement, onRan, onUpdated }) {
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
@@ -915,7 +915,7 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
       {tab === "dashboard" && <Dashboard engagement={engagement} />}
       {tab === "tools" && <ToolCatalog engagement={engagement}
         onUpdated={onUpdated} onRan={() => { setTab("ops"); refresh(); }} />}
-      {tab === "agent" && <AgentPanel engagement={engagement}
+      {tab === "agent" && <AgentPanel engagement={engagement} onUpdated={onUpdated}
         onRan={() => { setTab("ops"); refresh(); }} />}
       {tab === "assets" && <Assets engagement={engagement} onUpdated={onUpdated} />}
       {tab === "topo" && <Topology engagement={engagement}
