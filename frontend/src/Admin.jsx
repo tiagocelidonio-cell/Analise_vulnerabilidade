@@ -339,18 +339,26 @@ function Clock() {
   );
 }
 
+// Abas agrupadas por tema (g = grupo), para a Administração não virar uma fileira
+// longa e solta de botões.
+const GROUPS = [
+  { k: "acesso", label: "Acesso" },
+  { k: "dados", label: "Dados e integrações" },
+  { k: "sistema", label: "Sistema" },
+  { k: "saude", label: "Governança e saúde" },
+];
 const SECTIONS = [
-  { k: "users", label: "Usuários" },
-  { k: "integrations", label: "Integrações / API Keys" },
-  { k: "cve", label: "Base de CVEs" },
-  { k: "cvesearch", label: "Consultar CVEs" },
-  { k: "credentials", label: "Credenciais" },
-  { k: "platform", label: "Plataforma" },
-  { k: "identity", label: "Identidade visual" },
-  { k: "clock", label: "Data / hora" },
-  { k: "audit", label: "Auditoria" },
-  { k: "governance", label: "Governança / APTS" },
-  { k: "diag", label: "Diagnóstico do motor" },
+  { k: "users", label: "Usuários", g: "acesso" },
+  { k: "integrations", label: "Integrações / API Keys", g: "dados" },
+  { k: "cve", label: "Base de CVEs", g: "dados" },
+  { k: "cvesearch", label: "Consultar CVEs", g: "dados" },
+  { k: "credentials", label: "Credenciais", g: "dados" },
+  { k: "platform", label: "Plataforma", g: "sistema" },
+  { k: "identity", label: "Identidade visual", g: "sistema" },
+  { k: "clock", label: "Data / hora", g: "sistema" },
+  { k: "audit", label: "Auditoria", g: "saude" },
+  { k: "governance", label: "Governança / APTS", g: "saude" },
+  { k: "diag", label: "Diagnóstico do motor", g: "saude" },
 ];
 
 function Governance() {
@@ -437,7 +445,7 @@ function Diagnostics() {
             {s.motor_pronto ? "✓ Ferramentas essenciais OK" : `⚠ Falta essencial: ${s.essenciais_com_falha.join(", ")}`}
           </span>
         )}
-        {s && <span className="pill" style={{ background: "#334155" }}>{s.ok}/{s.total} ferramentas OK</span>}
+        {s && <span className="pill" style={{ background: "#334155" }}>{s.ok}/{s.total} presentes · opcionais ausentes não bloqueiam</span>}
       </div>
 
       {data && (
@@ -447,8 +455,8 @@ function Diagnostics() {
             {data.tools.map((t) => (
               <tr key={t.key}>
                 <td>{t.label}{t.essential && <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>essencial</span>}</td>
-                <td><span className="pill" style={{ background: t.ok ? "#14532d" : (t.essential ? "#7f1d1d" : "#92600a"), fontSize: 10 }}>
-                  {t.ok ? "✓ OK" : (t.essential ? "✗ FALHA" : "— ausente")}</span></td>
+                <td><span className="pill" style={{ background: t.ok ? "#14532d" : (t.essential ? "#7f1d1d" : "#475569"), fontSize: 10 }}>
+                  {t.ok ? "✓ OK" : (t.essential ? "✗ FALHA" : "opcional")}</span></td>
                 <td style={{ fontSize: 11 }}>{t.version}{t.path ? <div className="muted" style={{ fontSize: 10 }}>{t.path}</div> : null}</td>
                 <td className="muted" style={{ fontSize: 11 }}>{t.impact}</td>
               </tr>
@@ -537,13 +545,28 @@ export default function Admin({ me, appMode }) {
     <div>
       <div className="head"><div>
         <h2>Administração do sistema</h2>
-        <p className="muted">Fuso atual: {branding.timezone} · {fmtDateTime(new Date().toISOString())}</p>
+        <p className="muted">
+          Fuso atual: {branding.timezone} · {fmtDateTime(new Date().toISOString())}
+          {" · "}Modo: <b>{appMode === "empresa" ? "Empresa" : "Consultoria"}</b>
+          <span className="muted"> — definido no deploy em APP_MODE</span>
+        </p>
       </div></div>
-      <div className="tabs">
-        {SECTIONS.map((s) => (
-          <button key={s.k} className={`tab ${sec === s.k ? "active" : ""}`}
-            onClick={() => setSec(s.k)}>{s.label}</button>
-        ))}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 18, margin: "6px 0 16px" }}>
+        {GROUPS.map((g) => {
+          const items = SECTIONS.filter((s) => s.g === g.k);
+          if (!items.length) return null;
+          return (
+            <div key={g.k}>
+              <div className="muted" style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 5 }}>{g.label}</div>
+              <div className="tabs" style={{ gap: 6, margin: 0 }}>
+                {items.map((s) => (
+                  <button key={s.k} className={`tab ${sec === s.k ? "active" : ""}`}
+                    onClick={() => setSec(s.k)}>{s.label}</button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
       {sec === "users" && <Users me={me} appMode={appMode} />}
       {sec === "integrations" && <Integrations />}

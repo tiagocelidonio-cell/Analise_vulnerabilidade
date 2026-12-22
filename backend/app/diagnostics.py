@@ -9,7 +9,13 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import shutil
+
+# Remove cor ANSI (SGR) e um prefixo de nível de log (INF/WARN/…) da saída de
+# versão, para o painel mostrar a versão limpa.
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_LOGPFX = re.compile(r"^(?:INF|INFO|WRN|WARN|DBG|DEBUG|ERR|ERROR)\s+", re.IGNORECASE)
 
 # Cada ferramenta: (chave, rótulo funcional, comando de versão, impacto se faltar,
 # essencial?). O comando é só para provar que o binário executa.
@@ -52,8 +58,13 @@ async def _run_version(cmd: list[str], timeout: float = 8.0) -> tuple[bool, str]
         except Exception:  # noqa: BLE001
             pass
         return False, "tempo esgotado ao obter versão"
-    text = (out or b"").decode("utf-8", "replace").strip()
+    text = (out or b"").decode("utf-8", "replace")
+    # subfinder/nuclei colorem a saída com códigos ANSI (ex.: \x1b[34mINF\x1b[0m)
+    # e prefixam um nível de log. Remove a cor e o prefixo para não virar "erro
+    # de letras" no painel.
+    text = _ANSI.sub("", text)
     first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    first = _LOGPFX.sub("", first).strip()
     # Muitos binários retornam 0; alguns (nuclei) escrevem no stderr já unido acima.
     return True, (first[:160] or "ok")
 
