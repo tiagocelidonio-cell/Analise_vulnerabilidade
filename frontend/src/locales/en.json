@@ -1101,5 +1101,12 @@
 "Excluir o cliente \"": "Delete the client \"",
 "\" e TODOS os seus scans, achados e evidências?\n\nEsta ação não pode ser desfeita.": "\" and ALL its scans, findings and evidence?\n\nThis action cannot be undone.",
 "Análise": "Analysis",
-"Programa": "Program"
+"Programa": "Program",
+"Opções do escopo": "Scope options",
+"obrigatório": "required",
+"Confirmo que estou autorizado a escanear este escopo. Obrigatório para iniciar o scan.": "I confirm I am authorized to scan this scope. Required to start the scan.",
+"Sondas intrusivas": "Intrusive probes",
+"Sondas ativas, porém não-destrutivas. Opt-in — habilita checagens mais fundas sem alterar dados.": "Active but non-destructive probes. Opt-in — enables deeper checks without altering data.",
+"Habilita os passos ofensivos; o operador confirma cada ação antes de executar. Nada roda sozinho.": "Enables the offensive steps; the operator confirms each action before it runs. Nothing runs on its own.",
+"Varre sozinho os subdomínios descobertos durante o scan.": "Automatically scans the subdomains discovered during the scan."
 }

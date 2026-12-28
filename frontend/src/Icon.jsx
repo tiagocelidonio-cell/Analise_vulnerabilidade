@@ -37,6 +37,7 @@ const MAP = {
   k_vuln: ShieldAlert, k_ports: Plug, k_web: Globe, k_tech: Cpu, k_assets: Boxes,
   k_emails: Mail, k_exposure: TriangleAlert, k_ot: Factory, k_leaks: Droplets,
   k_other: Info,
+  info: Info,
 };
 
 export default function Icon({ name, size = 18, strokeWidth = 2, className, style }) {

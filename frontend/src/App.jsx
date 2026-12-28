@@ -144,26 +144,35 @@ function NewEngagement({ onCreated, mode }) {
       <input placeholder={tr("Autorizado por (email/nome)")} value={form.authorized_by} name="eng_auth_by"
         autoComplete="off"
         onChange={(e) => setForm({ ...form, authorized_by: e.target.value })} />
-      <label className="check">
-        <input type="checkbox" checked={form.authorized}
-          onChange={(e) => setForm({ ...form, authorized: e.target.checked })} />
-        {tr("Autorizo o scan deste escopo (obrigatorio)")}
-      </label>
-      <label className="check">
-        <input type="checkbox" checked={form.allow_intrusive}
-          onChange={(e) => setForm({ ...form, allow_intrusive: e.target.checked })} />
-        {tr("Permitir sondas intrusivas (ativas, não-destrutivas) — opt-in")}
-      </label>
-      <label className="check">
-        <input type="checkbox" checked={form.allow_exploitation}
-          onChange={(e) => setForm({ ...form, allow_exploitation: e.target.checked })} />
-        {tr("Permitir")} <b>{tr("exploração")}</b> {tr("— o operador confirma cada passo")}
-      </label>
-      <label className="check">
-        <input type="checkbox" checked={form.auto_recon}
-          onChange={(e) => setForm({ ...form, auto_recon: e.target.checked })} />
-        <b>{tr("Recon automático")}</b> {tr("— varre sozinho os subdomínios descobertos")}
-      </label>
+      <div className="perms">
+        <div className="permhd">{tr("Opções do escopo")}</div>
+        {[
+          { key: "authorized", label: tr("Autorização"), req: true,
+            desc: tr("Confirmo que estou autorizado a escanear este escopo. Obrigatório para iniciar o scan.") },
+          { key: "allow_intrusive", label: tr("Sondas intrusivas"),
+            desc: tr("Sondas ativas, porém não-destrutivas. Opt-in — habilita checagens mais fundas sem alterar dados.") },
+          { key: "allow_exploitation", label: tr("Exploração"),
+            desc: tr("Habilita os passos ofensivos; o operador confirma cada ação antes de executar. Nada roda sozinho.") },
+          { key: "auto_recon", label: tr("Recon automático"),
+            desc: tr("Varre sozinho os subdomínios descobertos durante o scan.") },
+        ].map((p) => (
+          <div className="prow" key={p.key}>
+            <div className="pl">
+              <span className="pname">{p.label}</span>
+              {p.req && <span className="reqpill">{tr("obrigatório")}</span>}
+              <span className="permi" tabIndex={0}>
+                <Icon name="info" size={14} />
+                <span className="permtip">{p.desc}</span>
+              </span>
+            </div>
+            <label className="sw">
+              <input type="checkbox" checked={form[p.key]}
+                onChange={(e) => setForm({ ...form, [p.key]: e.target.checked })} />
+              <span className="swt" />
+            </label>
+          </div>
+        ))}
+      </div>
       {err && <div className="err">{err}</div>}
       <div className="row">
         <button className="btn primary" type="submit">{tr("Criar")}</button>
