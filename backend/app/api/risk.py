@@ -7,8 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import require_engagement_access
 from app.db import get_session
-from app.models import Engagement, Finding
+from app.models import Engagement, Finding, PlatformConfig
 from app.risk import build_matrix
+from app.sla import acceptance_expired, due_at, sla_state
 
 router = APIRouter(tags=["risk"])
 
@@ -52,6 +53,26 @@ async def engagement_risk(
     data["unassigned"] = unassigned
     data["fixed_count"] = status_dist.get("fixed", 0)
     data["mttr_days"] = round(sum(durations) / len(durations), 1) if durations else None
+
+    # --- SLA + aceite de risco com expiração (Onda C / fluxo Gartner) ---
+    cfg = await session.get(PlatformConfig, "main")
+    policy = getattr(cfg, "sla_days", None) if cfg else None
+    sla_overdue = 0
+    sla_soon = 0
+    accept_expired = 0
+    for f in rows:
+        st = f.status or "open"
+        due = due_at(f.created_at, f.severity.value, policy)
+        state = sla_state(due, st)
+        if state == "overdue":
+            sla_overdue += 1
+        elif state == "soon":
+            sla_soon += 1
+        if acceptance_expired(f.accepted_until, st):
+            accept_expired += 1
+    data["sla_overdue"] = sla_overdue
+    data["sla_soon"] = sla_soon
+    data["accept_expired"] = accept_expired
 
     data["engagement"] = {"id": eng.id, "name": eng.name, "client_name": eng.client_name}
     return data

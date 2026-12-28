@@ -302,6 +302,16 @@ export default function Dashboard({ engagement }) {
           sub={unassigned ? "atribuir dono" : "tudo atribuído"} />
       </div>
 
+      {(data.sla_overdue > 0 || data.accept_expired > 0) && (
+        <div className="info" style={{ marginTop: 12, borderColor: "#fca5a5", background: "#fef2f2",
+          display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
+          {data.sla_overdue > 0 && <span style={{ color: "#b91c1c", fontWeight: 700 }}>⏰ {data.sla_overdue} achado(s) com SLA vencido</span>}
+          {data.sla_soon > 0 && <span className="muted">· {data.sla_soon} vencendo em breve</span>}
+          {data.accept_expired > 0 && <span style={{ color: "#b45309", fontWeight: 700 }}>🔁 {data.accept_expired} aceite(s) de risco a revisar</span>}
+          <span className="muted" style={{ fontSize: 12 }}>— veja a aba Remediação</span>
+        </div>
+      )}
+
       {/* Rosca + tendência */}
       <div className="dpanels">
         <div className="card2">

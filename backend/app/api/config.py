@@ -25,9 +25,11 @@ class ConfigBody(BaseModel):
     font: str | None = None
     heading_font: str | None = None
     timezone: str | None = None
+    sla_days: dict | None = None     # {severidade: dias}
 
 
 def _out(c: PlatformConfig, first_run: bool = False) -> dict:
+    from app.sla import normalize_policy
     return {
         "platform_name": c.platform_name,
         "logo": c.logo,
@@ -35,6 +37,7 @@ def _out(c: PlatformConfig, first_run: bool = False) -> dict:
         "font": c.font,
         "heading_font": c.heading_font,
         "timezone": c.timezone,
+        "sla_days": normalize_policy(getattr(c, "sla_days", None)),
         "first_run": first_run,
     }
 
@@ -98,6 +101,9 @@ async def put_config(
         c.heading_font = body.heading_font or None
     if body.timezone is not None:
         c.timezone = body.timezone.strip() or "UTC"
+    if body.sla_days is not None:
+        from app.sla import normalize_policy
+        c.sla_days = normalize_policy(body.sla_days)
     c.updated_at = datetime.now(timezone.utc)
     await session.commit()
     await session.refresh(c)

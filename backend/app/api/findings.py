@@ -338,6 +338,12 @@ async def update_finding(
             f.fixed_at = datetime.now(timezone.utc)
         elif body.status in ("open", "confirmed", "in_progress"):
             f.fixed_at = None
+        # Saiu do aceite de risco -> some a data de revisão.
+        if body.status != "accepted":
+            f.accepted_until = None
+    # Aceite de risco com data de revisão (enviado explicitamente).
+    if "accepted_until" in body.model_fields_set:
+        f.accepted_until = body.accepted_until
     if body.assignee is not None:
         f.assignee = body.assignee.strip() or None
     if body.notes is not None:
@@ -375,6 +381,7 @@ class BulkUpdateBody(BaseModel):
     ids: list[str]
     status: str | None = None
     assignee: str | None = None  # "" limpa o responsável; None = não mexe
+    accepted_until: datetime | None = None  # data de revisão do aceite de risco
 
 
 @router.post("/engagements/{engagement_id}/findings/bulk")
@@ -391,6 +398,7 @@ async def bulk_update_findings(
         select(Finding).where(
             Finding.engagement_id == eng.id, Finding.id.in_(body.ids))))
     now = datetime.now(timezone.utc)
+    sets_accept = "accepted_until" in body.model_fields_set
     for f in rows:
         if body.status is not None and body.status in FINDING_STATUSES:
             f.status = body.status
@@ -398,6 +406,10 @@ async def bulk_update_findings(
                 f.fixed_at = now
             elif body.status in ("open", "confirmed", "in_progress"):
                 f.fixed_at = None
+            if body.status != "accepted":
+                f.accepted_until = None
+        if sets_accept:
+            f.accepted_until = body.accepted_until
         if body.assignee is not None:
             f.assignee = body.assignee.strip() or None
     if rows:

@@ -486,6 +486,26 @@ def test_risk_program_metrics():
         paths = {getattr(r, "path", "") for r in _m.app.routes}
         check("rota bulk de remediação registrada",
               "/engagements/{engagement_id}/findings/bulk" in paths)
+
+        # Onda C: SLA por severidade + aceite de risco com expiração.
+        from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+        from app import sla as _sla
+        base = _dt.now(_tz.utc)
+        # prazo nasce de created_at + SLA(severidade); crítico=7d por padrão.
+        due_c = _sla.due_at(base - _td(days=10), "critical", None)
+        check("SLA crítico padrão = 7 dias", _sla.sla_days(None, "critical") == 7)
+        check("achado crítico de 10 dias está VENCIDO",
+              _sla.sla_state(due_c, "open") == "overdue", repr(due_c))
+        # info sem prazo; corrigido sai do SLA.
+        check("info sem SLA", _sla.due_at(base, "info", None) is None)
+        check("corrigido sai do SLA", _sla.sla_state(due_c, "fixed") == "none")
+        # política customizada sobrepõe o padrão.
+        check("política custom aplica", _sla.sla_days({"critical": 3}, "critical") == 3)
+        # aceite de risco expirado precisa reavaliar.
+        check("aceite de risco expirado",
+              _sla.acceptance_expired(base - _td(days=1), "accepted") is True
+              and _sla.acceptance_expired(base + _td(days=5), "accepted") is False)
+        check("Finding tem accepted_until", hasattr(Finding, "accepted_until"))
     except Exception as ex:  # noqa: BLE001
         check("métricas de risco importam", False, repr(ex))
 

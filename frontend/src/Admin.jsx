@@ -276,6 +276,41 @@ function useConfig() {
   return { cfg, setCfg, save, msg, err };
 }
 
+/* ---------------- Política de SLA por severidade ---------------- */
+const SLA_SEV = [
+  { k: "critical", l: "Crítico" }, { k: "high", l: "Alto" },
+  { k: "medium", l: "Médio" }, { k: "low", l: "Baixo" }, { k: "info", l: "Info" },
+];
+function Sla() {
+  const { cfg, setCfg, save, msg, err } = useConfig();
+  if (!cfg) return <div className="muted">Carregando…</div>;
+  const pol = cfg.sla_days || {};
+  const setDay = (k, v) => setCfg({ ...cfg, sla_days: { ...pol, [k]: Math.max(0, parseInt(v, 10) || 0) } });
+  return (
+    <div className="card" style={{ maxWidth: 560 }}>
+      <h3>Política de SLA</h3>
+      <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
+        Prazo de correção por severidade, em dias. O prazo de cada achado nasce da data em
+        que foi encontrado. Use <b>0</b> para a severidade sem prazo. A fila de Remediação
+        sinaliza o que está vencido ou vencendo.
+      </p>
+      {SLA_SEV.map((s) => (
+        <div key={s.k} className="row" style={{ alignItems: "center", gap: 10, marginBottom: 8 }}>
+          <span style={{ width: 90 }}>{s.l}</span>
+          <input type="number" min="0" value={pol[s.k] ?? ""} onChange={(e) => setDay(s.k, e.target.value)}
+            style={{ width: 90, padding: "5px 8px" }} />
+          <span className="muted" style={{ fontSize: 12 }}>dias</span>
+        </div>
+      ))}
+      <div className="row" style={{ marginTop: 12 }}>
+        <button className="btn primary" onClick={() => save({ sla_days: cfg.sla_days })}>Salvar</button>
+      </div>
+      {msg && <div className="info">{msg}</div>}
+      {err && <div className="err">{err}</div>}
+    </div>
+  );
+}
+
 /* ---------------- Plataforma (nome + logo) ---------------- */
 function Platform() {
   const { cfg, setCfg, save, msg, err } = useConfig();
@@ -419,6 +454,7 @@ const SECTIONS = [
   { k: "platform", label: "Plataforma", g: "sistema" },
   { k: "identity", label: "Identidade visual", g: "sistema" },
   { k: "clock", label: "Data / hora", g: "sistema" },
+  { k: "sla", label: "Política de SLA", g: "saude" },
   { k: "audit", label: "Auditoria", g: "saude" },
   { k: "governance", label: "Governança / APTS", g: "saude" },
   { k: "diag", label: "Diagnóstico do motor", g: "saude" },
@@ -663,6 +699,7 @@ export default function Admin({ me, appMode }) {
           {sec === "platform" && <Platform />}
           {sec === "identity" && <Identity />}
           {sec === "clock" && <Clock />}
+          {sec === "sla" && <Sla />}
           {sec === "audit" && <Audit />}
           {sec === "governance" && <Governance />}
           {sec === "diag" && <Diagnostics />}

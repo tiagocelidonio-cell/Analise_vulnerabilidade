@@ -197,6 +197,8 @@ class Finding(Base):
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Quando entrou em "fixed" -> permite calcular o MTTR (tempo de correcao).
     fixed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Aceite de risco com expiracao (fluxo Gartner: exceção com revisão na data).
+    accepted_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Deduplicacao/persistencia entre scans.
     signature: Mapped[str] = mapped_column(String, index=True, default="")
@@ -286,6 +288,8 @@ class PlatformConfig(Base):
     font: Mapped[str | None] = mapped_column(String, nullable=True)
     heading_font: Mapped[str | None] = mapped_column(String, nullable=True)
     timezone: Mapped[str] = mapped_column(String, default="America/Sao_Paulo")
+    # Política de SLA por severidade (dias para corrigir). {} usa o padrão.
+    sla_days: Mapped[dict] = mapped_column(JSON, default=dict)
     # Trilha de auditoria ligada? (admin pode desabilitar).
     audit_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

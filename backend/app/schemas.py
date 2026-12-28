@@ -145,6 +145,8 @@ class FindingOut(BaseModel):
     status: str = "open"
     assignee: str | None = None
     notes: str | None = None
+    fixed_at: datetime | None = None
+    accepted_until: datetime | None = None
     times_seen: int
     last_seen: datetime | None
     created_at: datetime
@@ -160,3 +162,4 @@ class FindingUpdate(BaseModel):
     status: str | None = None
     assignee: str | None = None
     notes: str | None = None
+    accepted_until: datetime | None = None  # data de revisão do aceite de risco
