@@ -573,15 +573,30 @@ const AGENT_KIND = {
   validate: { l: "Validação", bg: "#92600a" },
 };
 
+function agoLabel(iso) {
+  if (!iso) return "";
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return "agora há pouco";
+  if (mins < 60) return `há ${mins} min`;
+  const h = Math.round(mins / 60);
+  return h < 24 ? `há ${h} h` : `há ${Math.round(h / 24)} d`;
+}
+
 function AgentPanel({ engagement, onRan, onUpdated }) {
+  const LKEY = `agent:launched:${engagement.id}`;
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
-  const [review, setReview] = useState(null);  // {tool, target} para a revisão
+  const [review, setReview] = useState(null);  // {tool, target, actionId, label}
+  const [plannedAt, setPlannedAt] = useState(null);
+  const [flash, setFlash] = useState("");
+  const [launched, setLaunched] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(LKEY) || "{}"); } catch { return {}; }
+  });
 
   const load = useCallback(async () => {
     setLoading(true); setErr("");
-    try { setPlan(await api.agentPlan(engagement.id)); }
+    try { setPlan(await api.agentPlan(engagement.id)); setPlannedAt(new Date()); }
     catch (e) { setErr(e.message); }
     finally { setLoading(false); }
   }, [engagement.id]);
@@ -598,7 +613,21 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
       kind: a.kind === "web" ? "url" : "host",
       collectors: a.collectors, needsExploit: a.gated,
     };
-    setReview({ tool, target: (a.targets || []).join(" ") });
+    setReview({ tool, target: (a.targets || []).join(" "), actionId: a.id, label: a.capability });
+  }
+
+  // Registra que uma ação foi disparada (fica salvo por engagement no navegador),
+  // recarrega o plano e avisa o operador. Assim o cartão muda de estado em vez de
+  // parecer intocado — ações de recon/web somem quando viram achados; as de
+  // exploração ficam marcadas como "já disparada".
+  function onActionRan(actionId, label) {
+    const next = { ...launched, [actionId]: new Date().toISOString() };
+    setLaunched(next);
+    try { localStorage.setItem(LKEY, JSON.stringify(next)); } catch { /* ignore */ }
+    setReview(null);
+    setFlash(`"${label}" iniciada — acompanhe o progresso na aba Achados.`);
+    load();
+    onRan && onRan();
   }
 
   return (
@@ -612,13 +641,25 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
             nada fora do escopo, sem DoS nem exploração destrutiva.
           </p>
         </div>
-        <div className="row">
+        <div style={{ textAlign: "right" }}>
           <button className="btn" onClick={load} disabled={loading}>
-            {loading ? "…" : "↻ Replanejar"}</button>
+            {loading ? "replanejando…" : "↻ Replanejar"}</button>
+          {plannedAt && !loading && (
+            <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+              plano de {plannedAt.toLocaleTimeString("pt-BR")}
+            </div>
+          )}
         </div>
       </div>
 
       {err && <div className="err">{err}</div>}
+      {flash && (
+        <div className="info" style={{ borderColor: "#86efac", background: "#f0fdf4",
+          display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 13 }}>✓ {flash}</span>
+          <button className="btn" style={{ padding: "2px 8px" }} onClick={() => setFlash("")}>OK</button>
+        </div>
+      )}
 
       {plan && (
         <>
@@ -671,8 +712,10 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
             const k = AGENT_KIND[a.kind] || AGENT_KIND.recon;
             const locked = a.gated && !engagement.allow_exploitation;
             const agName = (plan.agents || []).find((x) => x.id === a.agent)?.nome;
+            const ranAt = launched[a.id];
             return (
-              <div className="card" key={a.id} style={{ opacity: locked ? 0.6 : 1 }}>
+              <div className="card" key={a.id} style={{ opacity: locked ? 0.6 : 1,
+                borderLeft: ranAt ? "3px solid #0d9488" : undefined }}>
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div style={{ flex: 1 }}>
                     <h3 style={{ margin: "0 0 4px" }}>
@@ -682,6 +725,10 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
                         <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11 }}>
                           {locked ? "🔒 requer autorização" : "exploração"}</span>
                       )}
+                      {ranAt && (
+                        <span className="pill" style={{ background: "#0d9488", marginLeft: 6, fontSize: 11 }}>
+                          ✓ disparada {agoLabel(ranAt)}</span>
+                      )}
                     </h3>
                     <p style={{ margin: "0 0 6px" }}>{a.reason}</p>
                     <p className="muted" style={{ fontSize: 12, margin: 0 }}>
@@ -690,21 +737,27 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
                       {a.targets.length > 6 ? " …" : ""}
                     </p>
                   </div>
-                  <button className="btn primary" disabled={locked}
+                  <button className={`btn ${ranAt ? "" : "primary"}`} disabled={locked}
                     onClick={() => openReview(a)}>
-                    {locked ? "bloqueado" : "Aprovar e revisar"}
+                    {locked ? "bloqueado" : ranAt ? "Rodar de novo" : "Aprovar e revisar"}
                   </button>
                 </div>
               </div>
             );
           })}
+          {Object.keys(launched).length > 0 && (
+            <button className="btn" style={{ marginTop: 4, padding: "3px 10px", fontSize: 12 }}
+              onClick={() => { setLaunched({}); try { localStorage.removeItem(LKEY); } catch { /* ignore */ } }}>
+              Limpar marcas de "disparada"
+            </button>
+          )}
         </>
       )}
 
       {review && (
         <ToolForm engagement={engagement} tool={review.tool} initialTarget={review.target}
           onClose={() => setReview(null)} onUpdated={onUpdated}
-          onRan={() => { setReview(null); onRan && onRan(); }} />
+          onRan={() => onActionRan(review.actionId, review.label)} />
       )}
     </div>
   );
@@ -938,7 +991,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       {tab === "tools" && <ToolCatalog engagement={engagement}
         onUpdated={onUpdated} onRan={() => { setTab("ops"); refresh(); }} />}
       {tab === "agent" && <AgentPanel engagement={engagement} onUpdated={onUpdated}
-        onRan={() => { setTab("ops"); refresh(); }} />}
+        onRan={() => refresh()} />}
       {tab === "assets" && <Assets engagement={engagement} onUpdated={onUpdated} />}
       {tab === "remed" && <Remediation engagement={engagement} />}
       {tab === "rootcause" && <RootCause engagement={engagement} onOpen={(t) => setTab(t)} />}
