@@ -1,6 +1,30 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { api } from "./api.js";
 
+// Campo de segredo que NÃO aceita preenchimento automático do navegador.
+// Sem isto, o gerenciador de senhas injeta uma senha no campo type=password
+// (aparecem "pontinhos" mesmo sem chave configurada) e, pior, um Salvar
+// gravaria esse lixo como chave. Truque: readOnly até receber foco + atributos
+// que os gerenciadores respeitam. Mantém o mascaramento, com botão mostrar/ocultar.
+function SecretInput({ value, onChange, placeholder, name, style }) {
+  const [ro, setRo] = useState(true);
+  const [show, setShow] = useState(false);
+  return (
+    <div className="row" style={{ gap: 6, flex: 1, minWidth: 0, ...style }}>
+      <input type={show ? "text" : "password"} name={name}
+        readOnly={ro} onFocus={() => setRo(false)}
+        autoComplete="off" data-lpignore="true" data-1p-ignore=""
+        data-form-type="other" spellCheck={false}
+        placeholder={placeholder} value={value} onChange={onChange}
+        style={{ flex: 1, minWidth: 0 }} />
+      <button type="button" className="btn" tabIndex={-1}
+        title={show ? "Ocultar" : "Mostrar"} onClick={() => setShow((s) => !s)}>
+        {show ? "🙈" : "👁"}
+      </button>
+    </div>
+  );
+}
+
 // Chaves de API / integrações: status, edição e ajuda de como obter cada uma.
 export default function Integrations() {
   const [items, setItems] = useState(null);
@@ -80,7 +104,7 @@ export default function Integrations() {
                 {f.label} {f.configured && <span style={{ color: "#15803d" }}>• configurada</span>}
               </label>
               <div className="row" style={{ gap: 8 }}>
-                <input type="password" autoComplete="new-password"
+                <SecretInput name={`sec-${f.name}`}
                   placeholder={f.configured ? "•••••••• (deixe em branco para manter)" : "colar a chave"}
                   value={vals[f.name] ?? ""}
                   onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))} />
@@ -242,7 +266,7 @@ function CustomSection({ custom, onReload }) {
             <label className="muted" style={{ fontSize: 12 }}>
               {secretLabel}{editId && <span> — deixe em branco para manter a atual</span>}
             </label>
-            <input type="password" autoComplete="new-password"
+            <SecretInput name="sec-custom"
               placeholder={form.auth_type === "basic" ? "usuario:senha" : "colar a chave"}
               value={form.secret} onChange={(e) => setForm({ ...form, secret: e.target.value })} />
           </div>
