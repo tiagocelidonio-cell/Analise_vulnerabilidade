@@ -5,7 +5,7 @@ import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
 import Assets from "./Assets.jsx";
 import Remediation from "./Remediation.jsx";
-import Cycle from "./Cycle.jsx";
+import Cycle, { CycleCockpit } from "./Cycle.jsx";
 import Documents from "./Documents.jsx";
 import { terms } from "./terms.js";
 // Valor de negócio do ativo (Prioritize "Assign value" da Gartner).
@@ -911,6 +911,8 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab }) {
       <div className="tabs">
         <button className={`tab ${tab === "dashboard" ? "active" : ""}`}
           onClick={() => setTab("dashboard")}>Dashboard</button>
+        <button className={`tab ${tab === "cycle" ? "active" : ""}`}
+          onClick={() => setTab("cycle")}>Ciclo</button>
         <button className={`tab ${tab === "tools" ? "active" : ""}`}
           onClick={() => setTab("tools")}>Nova varredura</button>
         <button className={`tab ${tab === "agent" ? "active" : ""}`}
@@ -928,6 +930,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab }) {
       </div>
 
       {tab === "dashboard" && <Dashboard engagement={engagement} />}
+      {tab === "cycle" && <CycleCockpit engagement={engagement} onOpen={(t) => setTab(t)} />}
       {tab === "tools" && <ToolCatalog engagement={engagement}
         onUpdated={onUpdated} onRan={() => { setTab("ops"); refresh(); }} />}
       {tab === "agent" && <AgentPanel engagement={engagement} onUpdated={onUpdated}
@@ -1478,9 +1481,11 @@ export default function App() {
           <button className={`navbtn ${view === "netlookup" ? "active" : ""}`} title="Rede / DNS"
             onClick={() => { setView("netlookup"); setSelected(null); }}>
             <span className="ni">🌐</span><span className="nl">Rede / DNS</span></button>
-          <button className={`navbtn ${view === "cycle" ? "active" : ""}`} title="Ciclo de gestão de vulnerabilidades"
-            onClick={() => { setView("cycle"); setSelected(null); }}>
-            <span className="ni">🔄</span><span className="nl">Ciclo</span></button>
+          {isEmpresa && (
+            <button className={`navbtn ${view === "cycle" ? "active" : ""}`} title="Ciclo de gestão — carteira consolidada"
+              onClick={() => { setView("cycle"); setSelected(null); }}>
+              <span className="ni">🔄</span><span className="nl">Ciclo</span></button>
+          )}
         </nav>
         <div className="clientshead">{isEmpresa ? "Unidades de negócio" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>
         <div className="list">
@@ -1502,10 +1507,8 @@ export default function App() {
         {curView === "overview" && <Overview mode={appMode} />}
         {curView === "reports" && <Reports me={user} />}
         {curView === "netlookup" && <NetLookup />}
-        {curView === "cycle" && (
-          <Cycle mode={appMode} engagements={engagements}
-            onOpen={(eng, tab) => { setSelected(eng); setOpenTab(tab || "dashboard"); setView("client"); }} />
-        )}
+        {curView === "cycle" && isEmpresa && <Cycle mode={appMode} />}
+        {curView === "cycle" && !isEmpresa && <Overview mode={appMode} />}
         {curView === "admin" && isAdmin && <Admin me={user} appMode={appMode} />}
         {curView === "client" && selected && (
           <EngagementView key={selected.id} engagement={selected} initialTab={openTab}

@@ -2,9 +2,9 @@ import React, { useEffect, useState, useCallback } from "react";
 import { api } from "./api.js";
 import { terms } from "./terms.js";
 
-// Cockpit do ciclo de gestão (Gartner VM) — dados REAIS por engajamento.
-// Cada etapa mostra os números do cliente/unidade selecionado e leva à tela
-// que opera aquela etapa.
+// Cockpit do ciclo de gestão (Gartner VM) com dados REAIS.
+//  - CycleCockpit: um engajamento (aba dentro do cliente/unidade).
+//  - Cycle (default): carteira agregada (modo empresa, no menu global).
 const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
 
 function Kpi({ label, value, color, strong }) {
@@ -22,162 +22,201 @@ function Stage({ title, kpis, actionLabel, onAction }) {
       <div className="sh">{title}</div>
       <div className="sb" style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ flex: 1 }}>{kpis.map((k, i) => <Kpi key={i} {...k} />)}</div>
-        <button className="btn" style={{ marginTop: 6, fontSize: 12, padding: "5px 9px", width: "100%" }}
-          onClick={onAction}>{actionLabel} →</button>
+        {onAction && (
+          <button className="btn" style={{ marginTop: 6, fontSize: 12, padding: "5px 9px", width: "100%" }}
+            onClick={onAction}>{actionLabel} →</button>
+        )}
       </div>
     </div>
   );
 }
 
-export default function Cycle({ mode, engagements = [], onOpen }) {
-  const T = terms(mode);
-  const [engId, setEngId] = useState(engagements[0]?.id || "");
+// Saúde do programa a partir dos dados (não é "cobertura de feature").
+function programHealth({ total, open, slaOverdue, unassigned, fixed }) {
+  if (!total) return { health: null, color: "var(--muted)" };
+  const remediado = fixed / total;
+  const prazo = open > 0 ? (open - slaOverdue) / open : 1;
+  const dono = open > 0 ? (open - unassigned) / open : 1;
+  const h = Math.round(100 * (0.34 * prazo + 0.33 * dono + 0.33 * remediado));
+  return { health: h, color: h >= 75 ? "#15803d" : h >= 50 ? "#d97706" : "#b91c1c" };
+}
+
+function Hub() {
+  return <div className="cyhub"><span>→</span><span className="cyhubv">VM</span><span>ciclo contínuo</span><span>↩</span></div>;
+}
+
+// ---------- Cockpit de UM engajamento (aba dentro do cliente/unidade) ----------
+export function CycleCockpit({ engagement, onOpen }) {
   const [risk, setRisk] = useState(null);
   const [assets, setAssets] = useState(null);
   const [cfg, setCfg] = useState(null);
   const [err, setErr] = useState("");
 
-  useEffect(() => {
-    if (!engId && engagements[0]) setEngId(engagements[0].id);
-  }, [engagements, engId]);
-
   const load = useCallback(async () => {
-    if (!engId) return;
     setErr(""); setRisk(null); setAssets(null);
     try {
-      const [r, a] = await Promise.all([api.risk(engId), api.assets(engId)]);
+      const [r, a] = await Promise.all([api.risk(engagement.id), api.assets(engagement.id)]);
       setRisk(r); setAssets(a);
     } catch (e) { setErr(e.message); }
     try { setCfg(await api.getConfig()); } catch { /* opcional */ }
-  }, [engId]);
+  }, [engagement.id]);
   useEffect(() => { load(); }, [load]);
 
-  const eng = engagements.find((e) => e.id === engId);
+  const go = (tab) => onOpen && onOpen(tab);
 
-  if (engagements.length === 0)
-    return <div className="dashwrap"><h1 style={{ fontSize: 22 }}>Ciclo de gestão</h1>
-      <p className="muted">Cadastre {T.empresa ? "uma unidade de negócio" : "um cliente"} para ver o cockpit do ciclo.</p></div>;
+  if (err) return <div className="err" style={{ margin: "12px 0" }}>{err}</div>;
+  if (!risk) return <p className="muted" style={{ marginTop: 16 }}>Carregando dados do programa…</p>;
 
-  const open = (tab) => eng && onOpen && onOpen(eng, tab);
-
-  // --- Derivações dos dados reais ---
-  const byL = (risk && risk.by_level) || {};
-  const sd = (risk && risk.status_dist) || {};
-  const total = risk ? risk.total : 0;
+  const byL = risk.by_level || {};
+  const sd = risk.status_dist || {};
+  const total = risk.total;
   const critAlto = (byL.critico || 0) + (byL.alto || 0);
-  const openCount = risk ? risk.open_count : 0;
-  const slaOverdue = risk ? risk.sla_overdue : 0;
-  const slaSoon = risk ? risk.sla_soon : 0;
-  const acceptExpired = risk ? risk.accept_expired : 0;
-  const fixed = risk ? risk.fixed_count : 0;
-  const unassigned = risk ? risk.unassigned : 0;
-  const mttr = risk ? risk.mttr_days : null;
-  const assetsTotal = assets ? assets.total : 0;
+  const openCount = risk.open_count;
+  const noPrazo = openCount > 0 ? Math.round((100 * (openCount - risk.sla_overdue)) / openCount) : 100;
   const semAchado = assets ? assets.assets.filter((a) => (a.findings || 0) === 0).length : 0;
-  const bv = BV[eng?.business_value] || BV.medium;
+  const bv = BV[engagement.business_value] || BV.medium;
   const slaConfigured = cfg && cfg.sla_days && Object.keys(cfg.sla_days).length > 0;
-  const noPrazo = openCount > 0 ? Math.round((100 * (openCount - slaOverdue)) / openCount) : 100;
-
-  // Saúde do programa a partir dos dados (não é cobertura de feature).
-  let health = null;
-  if (total > 0) {
-    const remediado = fixed / total;
-    const prazo = openCount > 0 ? (openCount - slaOverdue) / openCount : 1;
-    const dono = openCount > 0 ? (openCount - unassigned) / openCount : 1;
-    health = Math.round(100 * (0.34 * prazo + 0.33 * dono + 0.33 * remediado));
-  }
-  const healthColor = health == null ? "var(--muted)" : health >= 75 ? "#15803d" : health >= 50 ? "#d97706" : "#b91c1c";
-
+  const { health, color } = programHealth({ total, open: openCount, slaOverdue: risk.sla_overdue, unassigned: risk.unassigned, fixed: risk.fixed_count });
   const chk = (ok) => ({ color: "#fff", background: ok ? "#15803d" : "#9ca3af" });
+
+  return (
+    <div style={{ marginTop: 6 }}>
+      <div className="cyclanes">
+        <div className="prework">
+          <h3>Preparação</h3>
+          <div className="pwi"><span className="cyic" style={chk((engagement.scope || []).length > 0)}>{(engagement.scope || []).length > 0 ? "✓" : "○"}</span>
+            <span>Escopo definido <span className="muted" style={{ fontSize: 11 }}>{(engagement.scope || []).length} alvo(s)</span></span></div>
+          <div className="pwi"><span className="cyic" style={chk(!!engagement.authorized)}>{engagement.authorized ? "✓" : "○"}</span>
+            <span>Autorização <span className="muted" style={{ fontSize: 11 }}>{engagement.authorized ? "autorizado" : "pendente"}</span></span></div>
+          <div className="pwi"><span className="cyic" style={chk(true)}>✓</span>
+            <span>Valor de negócio <span className="vbadge" style={{ background: bv[1], fontSize: 10 }}>{bv[0]}</span></span></div>
+          <div className="pwi"><span className="cyic" style={chk(!!slaConfigured)}>{slaConfigured ? "✓" : "○"}</span>
+            <span>Política de SLA <span className="muted" style={{ fontSize: 11 }}>{slaConfigured ? "ativa" : "padrão"}</span></span></div>
+          <div style={{ borderTop: "1px solid var(--line)", marginTop: 10, paddingTop: 10 }}>
+            <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>Saúde do programa</div>
+            <div className="mono" style={{ fontSize: 30, fontWeight: 800, color, lineHeight: 1.1 }}>{health == null ? "—" : `${health}%`}</div>
+            <div className="muted" style={{ fontSize: 12 }}>{total} achados · {openCount} abertos{risk.mttr_days != null ? ` · MTTR ${risk.mttr_days}d` : ""}</div>
+          </div>
+        </div>
+        <div>
+          <div className="cystages">
+            <Stage title="Assess" actionLabel="Ativos" onAction={() => go("assets")}
+              kpis={[
+                { label: "Ativos descobertos", value: assets ? assets.total : 0, strong: true },
+                { label: "Achados", value: total },
+                { label: "Ativos sem achado", value: semAchado, color: "var(--muted)" },
+              ]} />
+            <Stage title="Prioritize" actionLabel="Dashboard" onAction={() => go("dashboard")}
+              kpis={[
+                { label: "Crít/Alto", value: critAlto, color: critAlto ? "#b91c1c" : "var(--text)", strong: true },
+                { label: "Em catálogo KEV", value: risk.kev_count || 0, color: risk.kev_count ? "#7f1d1d" : "var(--text)" },
+                { label: "Valor do ativo", value: bv[0], color: bv[1] },
+              ]} />
+            <Stage title="Act" actionLabel="Remediação" onAction={() => go("remed")}
+              kpis={[
+                { label: "Em correção", value: sd.in_progress || 0, strong: true },
+                { label: "Corrigidos", value: risk.fixed_count, color: risk.fixed_count ? "#15803d" : "var(--text)" },
+                { label: "SLA vencido", value: risk.sla_overdue, color: risk.sla_overdue ? "#b91c1c" : "var(--text)" },
+                { label: "Sem responsável", value: risk.unassigned, color: risk.unassigned ? "#b45309" : "var(--text)" },
+              ]} />
+            <Stage title="Re-assess" actionLabel="Remediação" onAction={() => go("remed")}
+              kpis={[
+                { label: "Abertos a revalidar", value: openCount, strong: true },
+                { label: "Vencendo em breve", value: risk.sla_soon, color: risk.sla_soon ? "#b45309" : "var(--text)" },
+              ]} />
+            <Stage title="Improve" actionLabel="Dashboard" onAction={() => go("dashboard")}
+              kpis={[
+                { label: "MTTR", value: risk.mttr_days == null ? "—" : `${risk.mttr_days}d`, strong: true },
+                { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
+                { label: "Aceites a revisar", value: risk.accept_expired, color: risk.accept_expired ? "#b45309" : "var(--text)" },
+              ]} />
+          </div>
+          <Hub />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Cockpit AGREGADO da carteira (modo empresa, menu global) ----------
+export default function Cycle({ mode }) {
+  const T = terms(mode);
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState("");
+
+  const load = useCallback(async () => {
+    setErr(""); setD(null);
+    try { setD(await api.overview()); } catch (e) { setErr(e.message); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  if (err) return <div className="dashwrap"><div className="err">{err}</div></div>;
+  if (!d) return <div className="dashwrap"><p className="muted">Carregando a carteira…</p></div>;
+
+  const p = d.program || {};
+  const sd = p.status_dist || {};
+  const total = d.total_findings || 0;
+  const noPrazo = p.open_count > 0 ? Math.round((100 * (p.open_count - p.sla_overdue)) / p.open_count) : 100;
+  const { health, color } = programHealth({ total, open: p.open_count, slaOverdue: p.sla_overdue, unassigned: p.unassigned, fixed: p.fixed_count });
 
   return (
     <div className="dashwrap">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22 }}>Ciclo de gestão — {eng?.client_name}</h1>
+          <h1 style={{ margin: 0, fontSize: 22 }}>Ciclo da {T.empresa ? "empresa" : "carteira"}</h1>
           <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-            {eng?.name} · onde a operação está em cada etapa (Assess · Prioritize · Act · Re-assess · Improve)
+            Programa consolidado de {d.total_clients} {d.total_clients === 1 ? T.unit : T.units} · onde a operação está em cada etapa
           </div>
         </div>
-        <div className="row" style={{ gap: 8, alignItems: "center" }}>
-          <select value={engId} onChange={(e) => setEngId(e.target.value)} style={{ padding: "6px 10px", fontSize: 13 }}>
-            {engagements.map((e) => <option key={e.id} value={e.id}>{e.client_name} — {e.name}</option>)}
-          </select>
-          <button className="btn" onClick={load}>Atualizar</button>
+        <button className="btn" onClick={load}>Atualizar</button>
+      </div>
+
+      <div className="cyclanes" style={{ marginTop: 14 }}>
+        <div className="prework">
+          <h3>{T.empresa ? "Empresa" : "Carteira"}</h3>
+          <Kpi label={T.empresa ? "Unidades" : "Clientes"} value={d.total_clients} strong />
+          <Kpi label="Autorizados" value={`${p.authorized_units || 0}/${d.total_clients}`} />
+          <Kpi label="Ativos" value={p.assets_total || 0} />
+          <Kpi label="Achados" value={total} />
+          <div style={{ borderTop: "1px solid var(--line)", marginTop: 10, paddingTop: 10 }}>
+            <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>Saúde consolidada</div>
+            <div className="mono" style={{ fontSize: 30, fontWeight: 800, color, lineHeight: 1.1 }}>{health == null ? "—" : `${health}%`}</div>
+            <div className="muted" style={{ fontSize: 12 }}>{p.open_count || 0} abertos{p.mttr_days != null ? ` · MTTR ${p.mttr_days}d` : ""}</div>
+          </div>
+        </div>
+        <div>
+          <div className="cystages">
+            <Stage title="Assess" kpis={[
+              { label: "Ativos", value: p.assets_total || 0, strong: true },
+              { label: "Achados", value: total },
+            ]} />
+            <Stage title="Prioritize" kpis={[
+              { label: "Crít/Alto", value: p.crit_high || 0, color: p.crit_high ? "#b91c1c" : "var(--text)", strong: true },
+              { label: "Em catálogo KEV", value: d.kev_count || 0, color: d.kev_count ? "#7f1d1d" : "var(--text)" },
+            ]} />
+            <Stage title="Act" kpis={[
+              { label: "Em correção", value: sd.in_progress || 0, strong: true },
+              { label: "Corrigidos", value: p.fixed_count || 0, color: p.fixed_count ? "#15803d" : "var(--text)" },
+              { label: "SLA vencido", value: p.sla_overdue || 0, color: p.sla_overdue ? "#b91c1c" : "var(--text)" },
+              { label: "Sem responsável", value: p.unassigned || 0, color: p.unassigned ? "#b45309" : "var(--text)" },
+            ]} />
+            <Stage title="Re-assess" kpis={[
+              { label: "Abertos a revalidar", value: p.open_count || 0, strong: true },
+              { label: "Vencendo em breve", value: p.sla_soon || 0, color: p.sla_soon ? "#b45309" : "var(--text)" },
+            ]} />
+            <Stage title="Improve" kpis={[
+              { label: "MTTR", value: p.mttr_days == null ? "—" : `${p.mttr_days}d`, strong: true },
+              { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
+              { label: "Aceites a revisar", value: p.accept_expired || 0, color: p.accept_expired ? "#b45309" : "var(--text)" },
+            ]} />
+          </div>
+          <Hub />
         </div>
       </div>
 
-      {err && <div className="err" style={{ marginTop: 12 }}>{err}</div>}
-      {!risk && !err && <p className="muted" style={{ marginTop: 16 }}>Carregando dados do programa…</p>}
-
-      {risk && (
-        <>
-          <div className="cyclanes" style={{ marginTop: 14 }}>
-            <div className="prework">
-              <h3>Preparação</h3>
-              <div className="pwi"><span className="cyic" style={chk((eng?.scope || []).length > 0)}>{(eng?.scope || []).length > 0 ? "✓" : "○"}</span>
-                <span>Escopo definido <span className="muted" style={{ fontSize: 11 }}>{(eng?.scope || []).length} alvo(s)</span></span></div>
-              <div className="pwi"><span className="cyic" style={chk(!!eng?.authorized)}>{eng?.authorized ? "✓" : "○"}</span>
-                <span>Autorização <span className="muted" style={{ fontSize: 11 }}>{eng?.authorized ? "autorizado" : "pendente"}</span></span></div>
-              <div className="pwi"><span className="cyic" style={chk(true)}>✓</span>
-                <span>Valor de negócio <span className="vbadge" style={{ background: bv[1], fontSize: 10 }}>{bv[0]}</span></span></div>
-              <div className="pwi"><span className="cyic" style={chk(!!slaConfigured)}>{slaConfigured ? "✓" : "○"}</span>
-                <span>Política de SLA <span className="muted" style={{ fontSize: 11 }}>{slaConfigured ? "ativa" : "padrão"}</span></span></div>
-              <div style={{ borderTop: "1px solid var(--line)", marginTop: 10, paddingTop: 10 }}>
-                <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>Saúde do programa</div>
-                <div className="mono" style={{ fontSize: 30, fontWeight: 800, color: healthColor, lineHeight: 1.1 }}>
-                  {health == null ? "—" : `${health}%`}</div>
-                <div className="muted" style={{ fontSize: 12 }}>{total} achados · {openCount} abertos{mttr != null ? ` · MTTR ${mttr}d` : ""}</div>
-              </div>
-            </div>
-
-            <div>
-              <div className="cystages">
-                <Stage title="Assess"
-                  kpis={[
-                    { label: "Ativos descobertos", value: assetsTotal, strong: true },
-                    { label: "Achados", value: total },
-                    { label: "Ativos sem achado", value: semAchado, color: "var(--muted)" },
-                  ]}
-                  actionLabel="Ativos" onAction={() => open("assets")} />
-                <Stage title="Prioritize"
-                  kpis={[
-                    { label: "Crít/Alto", value: critAlto, color: critAlto ? "#b91c1c" : "var(--text)", strong: true },
-                    { label: "Em catálogo KEV", value: risk.kev_count || 0, color: risk.kev_count ? "#7f1d1d" : "var(--text)" },
-                    { label: "Valor do ativo", value: bv[0], color: bv[1] },
-                  ]}
-                  actionLabel="Dashboard" onAction={() => open("dashboard")} />
-                <Stage title="Act"
-                  kpis={[
-                    { label: "Em correção", value: sd.in_progress || 0, strong: true },
-                    { label: "Corrigidos", value: fixed, color: fixed ? "#15803d" : "var(--text)" },
-                    { label: "SLA vencido", value: slaOverdue, color: slaOverdue ? "#b91c1c" : "var(--text)" },
-                    { label: "Sem responsável", value: unassigned, color: unassigned ? "#b45309" : "var(--text)" },
-                  ]}
-                  actionLabel="Remediação" onAction={() => open("remed")} />
-                <Stage title="Re-assess"
-                  kpis={[
-                    { label: "Abertos a revalidar", value: openCount, strong: true },
-                    { label: "Vencendo em breve", value: slaSoon, color: slaSoon ? "#b45309" : "var(--text)" },
-                  ]}
-                  actionLabel="Remediação" onAction={() => open("remed")} />
-                <Stage title="Improve"
-                  kpis={[
-                    { label: "MTTR", value: mttr == null ? "—" : `${mttr}d`, strong: true },
-                    { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
-                    { label: "Aceites a revisar", value: acceptExpired, color: acceptExpired ? "#b45309" : "var(--text)" },
-                  ]}
-                  actionLabel="Dashboard" onAction={() => open("dashboard")} />
-              </div>
-              <div className="cyhub"><span>→</span><span className="cyhubv">VM</span><span>ciclo contínuo</span><span>↩</span></div>
-            </div>
-          </div>
-
-          <div className="muted" style={{ fontSize: 12, marginTop: 12 }}>
-            Números do programa de <b>{eng?.client_name}</b> em tempo real. Clique em cada etapa para operá-la.
-          </div>
-        </>
-      )}
+      <div className="muted" style={{ fontSize: 12, marginTop: 12 }}>
+        Consolidado de todas as {T.units}. Para operar, abra {T.empresa ? "uma unidade" : "um cliente"} e veja a aba Ciclo.
+      </div>
     </div>
   );
 }

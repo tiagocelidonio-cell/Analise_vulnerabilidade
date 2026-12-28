@@ -13,8 +13,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_current_user, scope_to_user
 from app.benchmark import build_benchmark, categorize
 from app.db import get_session
-from app.models import Engagement, Finding, User
+from app.models import Engagement, Finding, PlatformConfig, User
 from app.risk import build_matrix, score_finding
+from app.sla import acceptance_expired, due_at, sla_state
 
 router = APIRouter(tags=["overview"])
 
@@ -30,7 +31,11 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
              "level_dist": {}, "top_clients": [], "benchmark": [], "insights": [],
              "matrix": [[0] * 5 for _ in range(5)], "avg_score": 0.0, "kev_count": 0,
              "cve_stats": {"distinct": 0, "kev": 0, "high_epss": 0, "top": [],
-                           "sources": "NVD + EPSS (FIRST) + CISA KEV"}}
+                           "sources": "NVD + EPSS (FIRST) + CISA KEV"},
+             "program": {"status_dist": {}, "open_count": 0, "unassigned": 0,
+                         "fixed_count": 0, "mttr_days": None, "sla_overdue": 0,
+                         "sla_soon": 0, "accept_expired": 0, "assets_total": 0,
+                         "crit_high": 0, "authorized_units": 0}}
     if not engagements:
         return empty
 
@@ -117,6 +122,50 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
         "sources": "NVD + EPSS (FIRST) + CISA KEV",
     }
 
+    # --- Métricas de PROGRAMA agregadas (cockpit da carteira — modo empresa) ---
+    _OPEN = ("open", "confirmed", "in_progress")
+    cfg = await session.get(PlatformConfig, "main")
+    policy = getattr(cfg, "sla_days", None) if cfg else None
+    prog_status: dict[str, int] = {}
+    prog_open = prog_unassigned = prog_sla_overdue = prog_sla_soon = prog_accept_expired = 0
+    prog_durations: list[float] = []
+    targets: set[str] = set()
+    for eng in engagements:
+        for t in (eng.scope or []):
+            if (t or "").strip():
+                targets.add(t.strip())
+    for f in findings:
+        st = f.status or "open"
+        prog_status[st] = prog_status.get(st, 0) + 1
+        if (f.target or "").strip():
+            targets.add(f.target.strip())
+        if st in _OPEN:
+            prog_open += 1
+            if not (f.assignee or "").strip():
+                prog_unassigned += 1
+        if st == "fixed" and f.fixed_at and f.created_at:
+            prog_durations.append((f.fixed_at - f.created_at).total_seconds() / 86400.0)
+        state = sla_state(due_at(f.created_at, f.severity.value, policy), st)
+        if state == "overdue":
+            prog_sla_overdue += 1
+        elif state == "soon":
+            prog_sla_soon += 1
+        if acceptance_expired(f.accepted_until, st):
+            prog_accept_expired += 1
+    program = {
+        "status_dist": prog_status,
+        "open_count": prog_open,
+        "unassigned": prog_unassigned,
+        "fixed_count": prog_status.get("fixed", 0),
+        "mttr_days": round(sum(prog_durations) / len(prog_durations), 1) if prog_durations else None,
+        "sla_overdue": prog_sla_overdue,
+        "sla_soon": prog_sla_soon,
+        "accept_expired": prog_accept_expired,
+        "assets_total": len(targets),
+        "crit_high": severity_dist.get("critical", 0) + severity_dist.get("high", 0),
+        "authorized_units": sum(1 for e in engagements if e.authorized),
+    }
+
     insights = []
     if benchmark:
         top = benchmark[0]
@@ -142,6 +191,7 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
         "avg_score": agg["avg_score"],
         "kev_count": agg["kev_count"],
         "cve_stats": cve_stats,
+        "program": program,
     }
 
 
