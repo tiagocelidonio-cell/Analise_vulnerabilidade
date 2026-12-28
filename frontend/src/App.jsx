@@ -612,6 +612,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
   const [launched, setLaunched] = useState(() => {
     try { return JSON.parse(localStorage.getItem(LKEY) || "{}"); } catch { return {}; }
   });
+  const [showDone, setShowDone] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true); setErr("");
@@ -649,15 +650,61 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
     onRan && onRan();
   }
 
+  // Separa o que ainda está PENDENTE (não disparado) do que JÁ foi disparado.
+  // A contagem "pendente(s)" do agente passa a respeitar isso também.
+  const allActions = plan?.actions || [];
+  const pendActions = allActions.filter((a) => !launched[a.id]);
+  const doneActions = allActions.filter((a) => launched[a.id]);
+  const agentPend = (ag) => (ag.action_ids || []).filter((id) => !launched[id]).length;
+
+  function renderAction(a) {
+    const k = AGENT_KIND[a.kind] || AGENT_KIND.recon;
+    const locked = a.gated && !engagement.allow_exploitation;
+    const agName = (plan.agents || []).find((x) => x.id === a.agent)?.nome;
+    const ranAt = launched[a.id];
+    return (
+      <div className="card" key={a.id} style={{ opacity: locked ? 0.6 : ranAt ? 0.75 : 1,
+        borderLeft: ranAt ? "3px solid #0d9488" : undefined }}>
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div style={{ flex: 1 }}>
+            <h3 style={{ margin: "0 0 4px" }}>
+              {a.capability}
+              <span className="pill" style={{ background: k.bg, marginLeft: 8, fontSize: 11 }}>{k.l}</span>
+              {a.gated && (
+                <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11 }}>
+                  {locked ? "🔒 requer autorização" : "exploração"}</span>
+              )}
+              {ranAt && (
+                <span className="pill" style={{ background: "#0d9488", marginLeft: 6, fontSize: 11 }}>
+                  ✓ disparada {agoLabel(ranAt)}</span>
+              )}
+            </h3>
+            <p style={{ margin: "0 0 6px" }}>{a.reason}</p>
+            <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+              {agName ? <span className="green">Agente {agName}</span> : null}
+              {agName ? " · " : ""}Alvos ({a.targets.length}): {a.targets.slice(0, 6).join(", ")}
+              {a.targets.length > 6 ? " …" : ""}
+            </p>
+          </div>
+          <button className={`btn ${ranAt ? "" : "primary"}`} disabled={locked}
+            onClick={() => openReview(a)}>
+            {locked ? "bloqueado" : ranAt ? "Rodar de novo" : "Aprovar e revisar"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="head">
         <div>
           <h2>Agente orquestrador</h2>
           <p className="muted">
-            A IA planeja os próximos passos a partir dos achados. Ao aprovar, você
-            revisa alvos, portas e etapas antes de executar. Nada roda sozinho,
-            nada fora do escopo, sem DoS nem exploração destrutiva.
+            O agente prioriza os próximos passos a partir dos achados — por regras
+            de pentest; a IA resume a estratégia quando há chave configurada. Ao
+            aprovar, você revisa alvos, portas e etapas antes de executar. Nada roda
+            sozinho, nada fora do escopo, sem DoS nem exploração destrutiva.
           </p>
         </div>
         <div style={{ textAlign: "right" }}>
@@ -703,11 +750,15 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
               </div>
               <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
                 {plan.agents.map((ag) => {
-                  const st = ag.status === "pronto"
-                    ? ["#14532d", `${ag.pendentes} pendente(s)`]
-                    : ag.status === "requer_autorizacao"
-                      ? ["#92600a", "🔒 requer autorização"]
-                      : ["#334155", "em dia"];
+                  const pend = agentPend(ag);
+                  const hasDone = (ag.action_ids || []).some((id) => launched[id]);
+                  const st = ag.status === "requer_autorizacao" && pend > 0
+                    ? ["#92600a", "🔒 requer autorização"]
+                    : pend > 0
+                      ? ["#14532d", `${pend} pendente(s)`]
+                      : hasDone
+                        ? ["#0d9488", "✓ disparado"]
+                        : ["#334155", "em dia"];
                   return (
                     <div key={ag.id} title={`${ag.objetivo}\nPara quando: ${ag.parada}`}
                       style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "8px 12px", minWidth: 150 }}>
@@ -720,55 +771,44 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
             </div>
           )}
 
-          {(!plan.actions || plan.actions.length === 0) && (
+          {allActions.length === 0 && (
             <div className="empty">
               Nada a recomendar ainda. Rode uma varredura inicial de portas e rede para
               os agentes terem o que planejar.
             </div>
           )}
 
-          {(plan.actions || []).map((a) => {
-            const k = AGENT_KIND[a.kind] || AGENT_KIND.recon;
-            const locked = a.gated && !engagement.allow_exploitation;
-            const agName = (plan.agents || []).find((x) => x.id === a.agent)?.nome;
-            const ranAt = launched[a.id];
-            return (
-              <div className="card" key={a.id} style={{ opacity: locked ? 0.6 : 1,
-                borderLeft: ranAt ? "3px solid #0d9488" : undefined }}>
-                <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <div style={{ flex: 1 }}>
-                    <h3 style={{ margin: "0 0 4px" }}>
-                      {a.capability}
-                      <span className="pill" style={{ background: k.bg, marginLeft: 8, fontSize: 11 }}>{k.l}</span>
-                      {a.gated && (
-                        <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11 }}>
-                          {locked ? "🔒 requer autorização" : "exploração"}</span>
-                      )}
-                      {ranAt && (
-                        <span className="pill" style={{ background: "#0d9488", marginLeft: 6, fontSize: 11 }}>
-                          ✓ disparada {agoLabel(ranAt)}</span>
-                      )}
-                    </h3>
-                    <p style={{ margin: "0 0 6px" }}>{a.reason}</p>
-                    <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-                      {agName ? <span className="green">Agente {agName}</span> : null}
-                      {agName ? " · " : ""}Alvos ({a.targets.length}): {a.targets.slice(0, 6).join(", ")}
-                      {a.targets.length > 6 ? " …" : ""}
-                    </p>
-                  </div>
-                  <button className={`btn ${ranAt ? "" : "primary"}`} disabled={locked}
-                    onClick={() => openReview(a)}>
-                    {locked ? "bloqueado" : ranAt ? "Rodar de novo" : "Aprovar e revisar"}
+          {pendActions.map(renderAction)}
+
+          {allActions.length > 0 && pendActions.length === 0 && (
+            <div className="empty">
+              Tudo que estava pendente já foi disparado. Acompanhe os resultados na aba
+              Achados e use <b>Replanejar</b> após a conclusão para ver os próximos passos.
+            </div>
+          )}
+
+          {doneActions.length > 0 && (
+            <div style={{ marginTop: 10 }}>
+              <button className="btn" style={{ padding: "4px 10px", fontSize: 12 }}
+                onClick={() => setShowDone((v) => !v)}>
+                {showDone ? "▲ Ocultar" : "▼ Mostrar"} já disparadas ({doneActions.length})
+              </button>
+              {showDone && (
+                <div style={{ marginTop: 8 }}>
+                  <p className="muted" style={{ fontSize: 12, margin: "0 0 8px" }}>
+                    Ações que você já aprovou e disparou (registro deste navegador). Elas
+                    seguem na lista do agente enquanto o alvo existir nos achados — por
+                    exemplo, uma página de login continua existindo mesmo depois do teste.
+                    Rode de novo se quiser repetir.
+                  </p>
+                  {doneActions.map(renderAction)}
+                  <button className="btn" style={{ marginTop: 4, padding: "3px 10px", fontSize: 12 }}
+                    onClick={() => { setLaunched({}); try { localStorage.removeItem(LKEY); } catch { /* ignore */ } }}>
+                    Limpar marcas de "disparada"
                   </button>
                 </div>
-              </div>
-            );
-          })}
-          {Object.keys(launched).length > 0 && (
-            <button className="btn" style={{ marginTop: 4, padding: "3px 10px", fontSize: 12 }}
-              onClick={() => { setLaunched({}); try { localStorage.removeItem(LKEY); } catch { /* ignore */ } }}>
-              Limpar marcas de "disparada"
-            </button>
+              )}
+            </div>
           )}
         </>
       )}
