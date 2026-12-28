@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { branding } from "./branding.js";
+import { t, useLang } from "./i18n.js";
+import LangSwitcher from "./LangSwitcher.jsx";
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState("");
@@ -28,28 +30,30 @@ export default function Login({ onLogin }) {
     finally { setBusy(false); }
   }
 
+  useLang();   // re-renderiza ao trocar o idioma
   const name = (branding.appName || "").trim();
   const showName = name.length > 1;
 
   return (
     <div className="loginWrap">
+      <div className="loginLang"><LangSwitcher /></div>
       <form className="loginCard" onSubmit={submit}>
         <img src={branding.logo} alt={name || "logo"} className="loginLogo" />
         {showName && <div className="loginName">{name}</div>}
         <p className="muted" style={{ textAlign: "center", margin: "2px 0 14px" }}>
-          Acesso restrito — faça login
+          {t("login.restricted")}
         </p>
-        <input type="email" placeholder="E-mail" value={email} autoFocus
+        <input type="email" placeholder={t("login.email")} value={email} autoFocus
           onChange={(e) => setEmail(e.target.value)} required />
-        <input type="password" placeholder="Senha" value={password}
+        <input type="password" placeholder={t("login.password")} value={password}
           onChange={(e) => setPassword(e.target.value)} required />
         {err && <div className="err">{err}</div>}
         <button className="btn primary block" type="submit" disabled={busy}>
-          {busy ? "Entrando…" : "Entrar"}
+          {busy ? t("login.entering") : t("login.enter")}
         </button>
         {firstRun && (
           <p className="muted" style={{ fontSize: 11, textAlign: "center", marginBottom: 0 }}>
-            Padrão inicial: admin@vulnscope.local / changeme — altere após o 1º acesso.
+            {t("login.firstrun")}
           </p>
         )}
       </form>

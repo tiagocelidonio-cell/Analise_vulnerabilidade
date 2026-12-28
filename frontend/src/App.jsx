@@ -2,6 +2,8 @@ import React, { useEffect, useState, useCallback } from "react";
 import { api, getToken } from "./api.js";
 import { branding, onBrandingChange, fmtDate, fmtDateTime } from "./branding.js";
 import Icon from "./Icon.jsx";
+import LangSwitcher from "./LangSwitcher.jsx";
+import { t, useLang } from "./i18n.js";
 import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
 import Assets from "./Assets.jsx";
@@ -1423,6 +1425,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
 }
 
 export default function App() {
+  useLang();   // re-renderiza todo o app ao trocar o idioma
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [appMode, setAppMode] = useState("consultoria"); // Fase 7: consultoria | empresa
@@ -1566,11 +1569,12 @@ export default function App() {
             onClick={() => { setView("overview"); setSelected(null); setMenuOpen(false); }}>
             <img src={branding.logo} alt={branding.appName} className="brandLogo" />
           </button>
+          <LangSwitcher compact />
           {user.role === "admin" && (
-            <button className={`topbtn ${view === "admin" ? "active" : ""}`} title="Administração"
+            <button className={`topbtn ${view === "admin" ? "active" : ""}`} title={t("nav.admin")}
               onClick={() => { setView("admin"); setSelected(null); setMenuOpen(false); }}><Icon name="settings" size={17} /></button>
           )}
-          <button className="topbtn" title="Ajuda" onClick={() => setHelpOpen(true)}>?</button>
+          <button className="topbtn" title={t("nav.help")} onClick={() => setHelpOpen(true)}>?</button>
           <div className="avatarwrap">
             <button className="avatar" title={user.email} onClick={() => setMenuOpen((o) => !o)}>{initials}</button>
             {menuOpen && (
@@ -1596,15 +1600,15 @@ export default function App() {
             {navCollapsed ? "»" : "«"}
           </button>
         </div>
-        <div className="navgrouphead">Navegação</div>
+        <div className="navgrouphead">{t("nav.navigation")}</div>
         <nav className="nav">
-          <button className={`navbtn ${view === "overview" ? "active" : ""}`} title="Visão geral"
+          <button className={`navbtn ${view === "overview" ? "active" : ""}`} title={t("nav.overview")}
             onClick={() => { setView("overview"); setSelected(null); }}>
-            <span className="ni"><Icon name="overview" size={16} /></span><span className="nl">Visão geral</span></button>
+            <span className="ni"><Icon name="overview" size={16} /></span><span className="nl">{t("nav.overview")}</span></button>
           {isEmpresa && (
-            <button className={`navbtn ${view === "cycle" ? "active" : ""}`} title="Ciclo de gestão — carteira consolidada"
+            <button className={`navbtn ${view === "cycle" ? "active" : ""}`} title={t("nav.cycle")}
               onClick={() => { setView("cycle"); setSelected(null); }}>
-              <span className="ni"><Icon name="cycle" size={16} /></span><span className="nl">Ciclo</span></button>
+              <span className="ni"><Icon name="cycle" size={16} /></span><span className="nl">{t("nav.cycle")}</span></button>
           )}
         </nav>
         <div className="clientshead">{isEmpresa ? "Unidades de negócio" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>

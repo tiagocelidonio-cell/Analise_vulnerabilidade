@@ -516,3 +516,24 @@ textarea { resize: vertical; }
   padding: 8px 10px; border-radius: 7px; cursor: pointer; text-align: left; }
 .kmenu button:hover { background: var(--bg); }
 .kmenu button.danger { color: #dc2626; }
+
+/* Seletor de idioma (bandeira/globo) */
+.langsw { position: relative; display: inline-block; }
+.langbtn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text); border-radius: 9px; padding: 6px 10px;
+  font-size: 13px; font-weight: 600; cursor: pointer; }
+.langbtn:hover { border-color: var(--accent); }
+.langbtn .langlbl { white-space: nowrap; }
+.langbtn .langchev { color: var(--muted); font-size: 10px; }
+.langmenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 11px;
+  box-shadow: 0 10px 30px #0003; padding: 6px; min-width: 190px; display: flex; flex-direction: column; }
+.langmenu button { display: flex; align-items: center; gap: 10px; width: 100%; background: none;
+  border: none; color: var(--text); font-size: 14px; font-weight: 600; padding: 9px 11px;
+  border-radius: 8px; cursor: pointer; text-align: left; }
+.langmenu button:hover { background: var(--bg); }
+.langmenu button.active { background: var(--bg); }
+.langmenu button.active::after { content: "✓"; margin-left: auto; color: var(--accent); font-weight: 700; }
+/* Seletor na tela de login: canto superior direito */
+.loginLang { position: absolute; top: 18px; right: 20px; }
+.loginWrap { position: relative; }
