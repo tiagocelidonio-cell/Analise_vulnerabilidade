@@ -332,6 +332,41 @@ def test_sqli_boolean_guard():
         check("guard sqli importa", False, repr(e))
 
 
+def test_custom_integrations():
+    section("4g. Integrações personalizadas (Fase 2) — aditivo e seguro")
+    try:
+        from app.api import integrations as I
+        from app.models import CustomIntegration
+
+        # SEGURANÇA: a whitelist das 4 integrações fixas não pode ter mudado.
+        expect = {"nvd_api_key", "anthropic_api_key", "google_cse_key",
+                  "google_cse_cx", "hibp_api_key"}
+        check("4 integrações fixas intactas", I._ALL_FIELDS == expect,
+              repr(I._ALL_FIELDS))
+        check("tabela custom é separada",
+              CustomIntegration.__tablename__ == "custom_integrations"
+              and CustomIntegration.__tablename__ != "api_credentials")
+
+        check("tipos de auth", I._AUTH_TYPES == {"header", "bearer", "basic", "query"})
+        h, p, a = I._apply_auth("header", "X-Api-Key", "k")
+        check("header → header", h == {"X-Api-Key": "k"} and p == {} and a is None)
+        h, p, a = I._apply_auth("bearer", "", "tok")
+        check("bearer → Authorization: Bearer", h == {"Authorization": "Bearer tok"})
+        h, p, a = I._apply_auth("query", "key", "v")
+        check("query → param", p == {"key": "v"} and h == {})
+        h, p, a = I._apply_auth("basic", "", "user:pass")
+        check("basic → BasicAuth", a is not None and h == {} and p == {})
+
+        ci = CustomIntegration(id="x", name="Shodan", base_url="https://api.shodan.io",
+                               auth_type="query", auth_name="key", secret="SEGREDO")
+        d = I._custom_dict(ci)
+        check("segredo NUNCA vai ao front", "secret" not in d and d["configured"] is True)
+        check("campos expostos corretos",
+              d["name"] == "Shodan" and d["auth_type"] == "query" and d["auth_name"] == "key")
+    except Exception as e:  # noqa: BLE001
+        check("integrações custom importam", False, repr(e))
+
+
 def test_netinfo():
     section("4. Fingerprints de rede (netinfo)")
     try:
@@ -558,6 +593,7 @@ def main():
     test_ctem()
     test_access_mode()
     test_sqli_boolean_guard()
+    test_custom_integrations()
     test_credscan_logic()
     test_netinfo()
     test_report()

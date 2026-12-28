@@ -323,6 +323,27 @@ class ApiCredential(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class CustomIntegration(Base):
+    """Integracao personalizada do admin (Fase 2 — configurador universal).
+
+    ADITIVA: tabela separada, NAO interfere nas 4 integracoes fixas
+    (api_credentials). O segredo nunca e devolvido ao front (so 'configured')."""
+
+    __tablename__ = "custom_integrations"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    name: Mapped[str] = mapped_column(String, default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    base_url: Mapped[str] = mapped_column(String, default="")
+    # header | bearer | basic | query
+    auth_type: Mapped[str] = mapped_column(String, default="header")
+    auth_name: Mapped[str] = mapped_column(String, default="")   # nome do header/param
+    secret: Mapped[str] = mapped_column(Text, default="")        # chave (ou "user:senha" p/ basic)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class EngagementDocument(Base):
     """Documento anexado a um engagement (NDA, autorizacao, carta, relatorio
     anterior). Opcional, mas importante para auditoria e relatorio."""

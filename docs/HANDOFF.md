@@ -238,9 +238,13 @@ migrações e `requirements.txt` mudou) e validar: Diagnóstico do motor, Govern
 Nada desta sessão rodou na VM ainda.
 
 Pendências abertas, em ordem sugerida:
-1. **Fase 2 — Integrações (configurador universal)**: permitir configurar
-   qualquer integração, de forma ADITIVA e com backup, sem perder as 4 atuais.
-   NÃO iniciada, por risco de dados. Detalhes em `docs/REVISAO_PLATAFORMA.md`.
+1. ~~**Fase 2 — Integrações (configurador universal)**~~ **ENTREGUE.** Tabela
+   NOVA e separada `custom_integrations` (não toca `api_credentials` nem as 4
+   chaves fixas); CRUD + "Testar conexão" (header/bearer/basic/query) em
+   `app/api/integrations.py`; UI aditiva em `frontend/src/Integrations.jsx`
+   (seção "Integrações personalizadas" abaixo das 4 fixas, intactas). Smoke
+   4g garante que a whitelist das 4 fixas não mudou e que o segredo nunca vai
+   ao front. Migração = `create_all` (aditiva).
 2. **Fase 6 — OT/IoT real**: inventário seguro de Modbus, S7, EtherNet/IP,
    BACnet e MQTT, somente leitura. Desenho em `docs/ROADMAP_AGENTES_2026.md`
    seção 7.1. NÃO iniciada.
