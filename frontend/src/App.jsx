@@ -1209,7 +1209,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                         : st.status);
                       return (
                         <span key={i} title={tip} style={{ fontSize: 10, padding: "1px 6px",
-                          borderRadius: 10, border: `1px solid ${col}`, color: col, whiteSpace: "nowrap" }}>
+                          borderRadius: 4, border: `1px solid ${col}`, color: col, whiteSpace: "nowrap" }}>
                           {ic} {st.label}{st.status === "ok" && st.created ? ` (${st.created})` : ""}
                         </span>
                       );
