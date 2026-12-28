@@ -90,6 +90,23 @@ COLLECTOR_STEPS: dict[str, list[dict]] = {
         {"key": "leaks:hibp", "togglable": False, "default": True,
          "label": "Checagem de vazamentos de credenciais conhecidos"},
     ],
+    "ot_scan": [
+        {"key": "ot_scan:modbus", "togglable": True, "default": True,
+         "label": "Modbus — identificação do controlador",
+         "desc": "Lê a identidade do dispositivo (fabricante/modelo). Somente leitura."},
+        {"key": "ot_scan:s7", "togglable": True, "default": True,
+         "label": "Siemens S7 — presença do PLC",
+         "desc": "Confirma o PLC Siemens pela conexão ISO-TSAP. Somente leitura."},
+        {"key": "ot_scan:enip", "togglable": True, "default": True,
+         "label": "EtherNet/IP — identidade do dispositivo",
+         "desc": "Lê fabricante, modelo e revisão (List Identity). Somente leitura."},
+        {"key": "ot_scan:bacnet", "togglable": True, "default": True,
+         "label": "BACnet — automação predial",
+         "desc": "Who-Is/I-Am para detectar dispositivos prediais. Somente leitura."},
+        {"key": "ot_scan:mqtt", "togglable": True, "default": True,
+         "label": "MQTT — broker aberto / acesso anônimo",
+         "desc": "Testa conexão anônima no broker (1883/8883). Sem ler tópicos."},
+    ],
 }
 
 

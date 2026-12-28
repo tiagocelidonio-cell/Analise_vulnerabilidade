@@ -245,9 +245,17 @@ Pendências abertas, em ordem sugerida:
    (seção "Integrações personalizadas" abaixo das 4 fixas, intactas). Smoke
    4g garante que a whitelist das 4 fixas não mudou e que o segredo nunca vai
    ao front. Migração = `create_all` (aditiva).
-2. **Fase 6 — OT/IoT real**: inventário seguro de Modbus, S7, EtherNet/IP,
-   BACnet e MQTT, somente leitura. Desenho em `docs/ROADMAP_AGENTES_2026.md`
-   seção 7.1. NÃO iniciada.
+2. ~~**Fase 6 — OT/IoT real** (onda 1)~~ **ENTREGUE.** Collector `ot_scan`
+   (`app/collectors/ot_scan.py`): sondas de leitura feitas à mão para Modbus/502
+   (Read Device ID), Siemens S7/102 (COTP connect), EtherNet-IP/44818 (List
+   Identity), BACnet/47808 UDP (Who-Is/I-Am) e MQTT/1883+8883 (CONNECT anônimo,
+   sem ler tópicos). SOMENTE LEITURA, gentil (1 conexão/vez, timeout curto,
+   aborta em anomalia), nunca escreve/controla. É host collector, não é exploit
+   nem web-stage; fatos `service="ot"` entram no relatório com severidade por
+   categoria (exposto = alta). UI: card "Inventário OT/IoT" em `tools.js`, ação
+   na topologia, sub-passos por protocolo em `steps.py`. Smoke 4h valida as
+   sondas contra respostas canônicas. Onda 2 (pendente): firmware S7 via SZL,
+   DNP3/IEC-104/OPC UA/CoAP/Fox e CVEs ICS-CERT por firmware.
 3. **Deck:** preencher contato real (e-mail, telefone) no slide `cta`;
    opcionalmente trocar as telas mockup por prints reais da VM.
 4. **Transversal:** o bundle do frontend passa de 500 kB (aviso do Vite); não

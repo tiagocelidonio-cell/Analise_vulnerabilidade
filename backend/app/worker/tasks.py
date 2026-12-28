@@ -62,11 +62,11 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
         _kind = fact.data.get("kind")
         is_exposure = (
             fact.data.get("path") is not None
-            or fact.service in ("content", "dns", "protection", "diag")
+            or fact.service in ("content", "dns", "protection", "diag", "ot")
             or _kind in ("coverage", "api_surface", "protection",
                          "protection_absent", "dns_info", "content")
             or _src in ("content_discovery", "net_recon", "web_content",
-                        "api_exploit_surface")
+                        "api_exploit_surface", "ot_scan")
         )
         if fact.data.get("cve_ids"):
             cve_ids = fact.data["cve_ids"]

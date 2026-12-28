@@ -367,6 +367,75 @@ def test_custom_integrations():
         check("integrações custom importam", False, repr(e))
 
 
+def test_ot_scan():
+    section("4h. Inventário OT/IoT (Fase 6) — sondas de leitura")
+    try:
+        import asyncio
+        from app.collectors import ot_scan as O
+
+        # Respostas CANÔNICAS dos protocolos (leitura de identidade).
+        modbus = (bytes([0x00, 0x01, 0x00, 0x00, 0x00, 0x14, 0x01])           # MBAP
+                  + bytes([0x2B, 0x0E, 0x01, 0x01, 0x00, 0x00, 0x03])         # FC+MEI+count=3
+                  + bytes([0, 4]) + b"Acme" + bytes([1, 5]) + b"PLC-9" + bytes([2, 4]) + b"v2.1")
+        enip = (bytes([0x63, 0x00]) + b"\x00" * 22                             # header (cmd=0x63)
+                + bytes([0x01, 0x00, 0x0C, 0x00, 0x00, 0x00])                  # itemcount,type,len
+                + bytes([0x01, 0x00]) + b"\x00" * 16                           # encap ver + sockaddr
+                + bytes([0x01, 0x00, 0x00, 0x00, 0x00, 0x00])                  # vendor,devtype,prodcode
+                + bytes([0x02, 0x01]) + bytes([0x00, 0x00]) + b"\x00" * 4      # rev2.1,status,serial
+                + bytes([8]) + b"1756-L61" + bytes([0x03]))                    # name + state
+        connack0 = bytes([0x20, 0x02, 0x00, 0x00])   # CONNACK aceito (anônimo)
+        connack5 = bytes([0x20, 0x02, 0x00, 0x05])   # CONNACK não autorizado
+
+        async def fake_sr(host, port, payload, timeout, use_tls=False, want=512):
+            return {502: modbus, 44818: enip, 1883: connack0}.get(port)
+        O._tcp_send_recv = fake_sr
+
+        async def run():
+            m = await O._probe_modbus("h", 1)
+            e = await O._probe_enip("h", 1)
+            q = await O._probe_mqtt("h", 1, tls=False)
+            return m, e, q
+        m, e, q = asyncio.run(run())
+
+        check("Modbus: identidade lida",
+              m and m["vendor"] == "Acme" and m["product"] == "PLC-9" and m["firmware"] == "v2.1",
+              repr(m))
+        check("EtherNet/IP: produto + revisão",
+              e and e["product"] == "1756-L61" and e["firmware"] == "rev 2.1", repr(e))
+        check("MQTT: broker anônimo aberto", q and q.get("anon_open") is True, repr(q))
+
+        # CONNACK recusado -> presente, mas NÃO anônimo.
+        async def fake_sr5(host, port, payload, timeout, use_tls=False, want=512):
+            return connack5
+        O._tcp_send_recv = fake_sr5
+        q5 = asyncio.run(O._probe_mqtt("h", 1, tls=False))
+        check("MQTT: exige senha (não anônimo)",
+              q5 and q5.get("confirmed") and not q5.get("anon_open"), repr(q5))
+
+        # Fato: serviço "ot", fonte "ot_scan", severidade por categoria, público = alta.
+        f = O._fact_from("8.8.8.8", {"protocol": "modbus", "port": 502,
+                                     "vendor": "Acme", "product": "PLC-9", "firmware": "v2.1"})
+        check("fato OT bem formado",
+              f.service == "ot" and f.data["source"] == "ot_scan"
+              and f.data["severity_hint"] == "high" and f.data["exposure"] == "público")
+
+        # Travas: não é exploit, é somente leitura (nenhuma escrita nos payloads).
+        from app.collectors import EXPLOIT_COLLECTORS, WEB_STAGES
+        check("OT não é exploração nem web-stage",
+              "ot_scan" not in EXPLOIT_COLLECTORS and "ot_scan" not in WEB_STAGES)
+
+        # Steps: desligar um protocolo realmente o remove da execução.
+        O._tcp_send_recv = fake_sr
+        coll = O.OtScanCollector()
+        facts = asyncio.run(coll.run(["127.0.0.1"],
+                            steps={"ot_scan:modbus", "ot_scan:enip"}))
+        protos = {f.data["protocol"] for f in facts}
+        check("steps filtram protocolos (sem mqtt)",
+              "modbus" in protos and "enip" in protos and "mqtt" not in protos, repr(protos))
+    except Exception as ex:  # noqa: BLE001
+        check("OT importa", False, repr(ex))
+
+
 def test_netinfo():
     section("4. Fingerprints de rede (netinfo)")
     try:
@@ -594,6 +663,7 @@ def main():
     test_access_mode()
     test_sqli_boolean_guard()
     test_custom_integrations()
+    test_ot_scan()
     test_credscan_logic()
     test_netinfo()
     test_report()

@@ -48,6 +48,7 @@ const COLLECTOR_LABEL = {
   google_dorks: "Busca por Exposições", validate: "Validação (SAFE)",
   validate_intrusive: "Validação avançada", tech_detect: "Tecnologias",
   osint: "OSINT", screenshot: "Captura de Tela", leaks: "Vazamentos",
+  ot_scan: "Inventário OT/IoT",
 };
 function agoText(ts) {
   if (!ts) return null;

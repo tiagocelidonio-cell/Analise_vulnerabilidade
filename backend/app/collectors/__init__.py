@@ -11,6 +11,7 @@ from app.collectors.net_recon import NetReconCollector
 from app.collectors.nmap_scan import NmapCollector
 from app.collectors.nuclei_scan import NucleiCollector
 from app.collectors.osint import OsintCollector
+from app.collectors.ot_scan import OtScanCollector
 from app.collectors.screenshot import ScreenshotCollector
 from app.collectors.subfinder_scan import SubfinderCollector
 from app.collectors.tech_detect import TechDetectCollector
@@ -42,11 +43,12 @@ COLLECTORS = {
     "api_exploit": ApiExploitCollector(),
     "ai_app_scan": AiAppCollector(),
     "mcp_probe": McpProbeCollector(),
+    "ot_scan": OtScanCollector(),
 }
 # Coletores de host (recebem IPs expandidos e rodam em lote).
 HOST_COLLECTORS = {"host_discovery", "port_scan", "http_probe", "web_content",
                    "content_discovery", "web_vuln", "tech_detect", "screenshot",
-                   "web_exploit", "cred_attack", "api_exploit"}
+                   "web_exploit", "cred_attack", "api_exploit", "ot_scan"}
 
 # Coletores de EXPLORACAO (gated): so' rodam com autorizacao de exploracao.
 EXPLOIT_COLLECTORS = {"web_exploit", "cred_attack", "api_exploit", "ai_app_scan", "mcp_probe"}
@@ -56,8 +58,8 @@ EXPLOIT_COLLECTORS = {"web_exploit", "cred_attack", "api_exploit", "ai_app_scan"
 STAGE_ORDER = [
     "subdomain_enum", "net_recon", "osint", "host_discovery", "port_scan", "http_probe",
     "tech_detect", "web_content", "content_discovery", "web_vuln",
-    "web_exploit", "api_exploit", "cred_attack", "ai_app_scan", "mcp_probe", "screenshot", "wayback",
-    "google_dorks", "leaks",
+    "web_exploit", "api_exploit", "cred_attack", "ai_app_scan", "mcp_probe", "ot_scan",
+    "screenshot", "wayback", "google_dorks", "leaks",
 ]
 
 # Rotulo funcional (UI nunca ve o nome do binario).
@@ -77,6 +79,7 @@ STAGE_LABELS = {
     "cred_attack": "Ataque de credenciais (senhas fracas)",
     "ai_app_scan": "Pentest de aplicação de IA (injeção de prompt)",
     "mcp_probe": "Pentest de servidor MCP (ferramentas de agente)",
+    "ot_scan": "Inventário OT/IoT (automação industrial)",
     "screenshot": "Captura de tela",
     "wayback": "Histórico (Wayback)",
     "google_dorks": "Google Dorks",

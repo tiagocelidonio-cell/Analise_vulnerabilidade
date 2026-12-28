@@ -101,6 +101,17 @@ export const CATEGORIES = [
           limites: "Requer a base de modelos. Não-destrutivo.",
         },
       },
+      {
+        name: "Inventário OT/IoT", icon: "🏭", kind: "host",
+        desc: "Automação industrial: identifica controladores e dispositivos (Modbus, Siemens S7, EtherNet/IP, BACnet e brokers MQTT) e destaca OT exposto à rede. Somente leitura — nunca perturba o processo.",
+        collectors: ["ot_scan"],
+        doc: {
+          como: "Fala cada protocolo industrial e lê apenas a IDENTIDADE do dispositivo — fabricante, modelo, firmware — com uma requisição de leitura por vez. Marca como crítico o dispositivo OT alcançável na rede corporativa ou na internet, o achado mais sério nesse mundo.",
+          fluxo: ["Alvo na planta", "Sonda do protocolo", "Identidade de leitura", "OT exposto", "Relatório"],
+          motor: "Sondas de leitura próprias para Modbus, S7, EtherNet/IP, BACnet e MQTT. Sem bibliotecas pesadas.",
+          limites: "SOMENTE LEITURA. Nunca escreve em PLC, nunca muda estado, nunca envia controle. Gentil: uma conexão por vez, taxa baixa, aborta em anomalia. Enumeração profunda fica para a onda 2, com autorização.",
+        },
+      },
     ],
   },
   {

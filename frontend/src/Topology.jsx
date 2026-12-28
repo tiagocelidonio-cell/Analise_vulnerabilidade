@@ -53,6 +53,7 @@ function buildActions(node, eng) {
   const expl = !!eng.allow_exploitation;
   const A = [];
   A.push({ key: "ports", label: "Descoberta de portas", icon: "🔌", host, collectors: ["port_scan"], profile: "full" });
+  A.push({ key: "ot", label: "Inventário OT/IoT", icon: "🏭", host, collectors: ["ot_scan"], profile: "full" });
   if (isWeb)
     A.push({ key: "web", label: "Varredura web completa", icon: "🌐", host, port,
       collectors: ["http_probe", "web_content", "content_discovery", "tech_detect", "web_vuln"], profile: "full" });
