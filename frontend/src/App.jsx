@@ -1008,34 +1008,59 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
   }, []);
 
   const [tab, setTab] = useState(initialTab || "dashboard");
+  const [navMenu, setNavMenu] = useState(null);
+  const tabsRef = React.useRef(null);
 
   // Sempre que entrar na aba Achados, recarrega (garante que o scan recem
   // iniciado apareca).
   useEffect(() => { if (tab === "ops") refresh(); }, [tab, refresh]);
 
+  // Fecha o dropdown de navegacao ao clicar fora dele.
+  useEffect(() => {
+    if (!navMenu) return;
+    const onDown = (e) => { if (tabsRef.current && !tabsRef.current.contains(e.target)) setNavMenu(null); };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [navMenu]);
+
+  // Navegacao agrupada: Dashboard solto + 3 grupos com submenu.
+  const TAB_LABEL = {
+    dashboard: tr("Dashboard"), cycle: tr("Ciclo"), tools: tr("Nova varredura"),
+    agent: tr("Agente"), assets: tr("Ativos"), ops: tr("Achados"),
+    remed: tr("Remediação"), rootcause: tr("Causa-raiz"), topo: tr("Topologia"), docs: tr("Documentos"),
+  };
+  const NAV_GROUPS = [
+    { key: "varredura", label: tr("Varredura"), tabs: ["tools", "agent"] },
+    { key: "analise", label: tr("Análise"), tabs: ["assets", "ops", "rootcause", "remed", "topo"] },
+    { key: "programa", label: tr("Programa"), tabs: ["cycle", "docs"] },
+  ];
+  const goTab = (tk) => { setTab(tk); setNavMenu(null); };
+
   return (
     <div>
-      <div className="tabs">
+      <div className="tabs" ref={tabsRef}>
         <button className={`tab ${tab === "dashboard" ? "active" : ""}`}
-          onClick={() => setTab("dashboard")}>{tr("Dashboard")}</button>
-        <button className={`tab ${tab === "cycle" ? "active" : ""}`}
-          onClick={() => setTab("cycle")}>{tr("Ciclo")}</button>
-        <button className={`tab ${tab === "tools" ? "active" : ""}`}
-          onClick={() => setTab("tools")}>{tr("Nova varredura")}</button>
-        <button className={`tab ${tab === "agent" ? "active" : ""}`}
-          onClick={() => setTab("agent")}>{tr("Agente")}</button>
-        <button className={`tab ${tab === "assets" ? "active" : ""}`}
-          onClick={() => setTab("assets")}>{tr("Ativos")}</button>
-        <button className={`tab ${tab === "ops" ? "active" : ""}`}
-          onClick={() => setTab("ops")}>{tr("Achados")}</button>
-        <button className={`tab ${tab === "remed" ? "active" : ""}`}
-          onClick={() => setTab("remed")}>{tr("Remediação")}</button>
-        <button className={`tab ${tab === "rootcause" ? "active" : ""}`}
-          onClick={() => setTab("rootcause")}>{tr("Causa-raiz")}</button>
-        <button className={`tab ${tab === "topo" ? "active" : ""}`}
-          onClick={() => setTab("topo")}>{tr("Topologia")}</button>
-        <button className={`tab ${tab === "docs" ? "active" : ""}`}
-          onClick={() => setTab("docs")}>{tr("Documentos")}</button>
+          onClick={() => goTab("dashboard")}>{tr("Dashboard")}</button>
+        {NAV_GROUPS.map((g) => {
+          const activeHere = g.tabs.includes(tab);
+          const open = navMenu === g.key;
+          return (
+            <div className="tabgrp" key={g.key}>
+              <button className={`tab tabgbtn ${activeHere ? "active" : ""} ${open ? "open" : ""}`}
+                onClick={() => setNavMenu(open ? null : g.key)}>
+                {g.label} <span className="tabcar">▾</span>
+              </button>
+              {open && (
+                <div className="tabmenu">
+                  {g.tabs.map((tk) => (
+                    <button key={tk} className={`tabmi ${tab === tk ? "on" : ""}`}
+                      onClick={() => goTab(tk)}>{TAB_LABEL[tk]}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {tab === "dashboard" && <Dashboard engagement={engagement} />}

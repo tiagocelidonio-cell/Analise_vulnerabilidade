@@ -1099,5 +1099,7 @@
 "Valor de negócio do ativo (Prioritize — Assign value). Pondera a priorização ": "Asset business value (Prioritize — Assign value). Weights the prioritization ",
 "Motor ativo (último pulso há ": "Engine active (last heartbeat ",
 "Excluir o cliente \"": "Delete the client \"",
-"\" e TODOS os seus scans, achados e evidências?\n\nEsta ação não pode ser desfeita.": "\" and ALL its scans, findings and evidence?\n\nThis action cannot be undone."
+"\" e TODOS os seus scans, achados e evidências?\n\nEsta ação não pode ser desfeita.": "\" and ALL its scans, findings and evidence?\n\nThis action cannot be undone.",
+"Análise": "Analysis",
+"Programa": "Program"
 }

@@ -282,6 +282,20 @@ textarea { resize: vertical; }
 .tab:hover { color: var(--text); }
 .tab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
 
+/* Navegacao agrupada (grupo + submenu) */
+.tabs { position: relative; }
+.tabgrp { position: relative; display: inline-flex; }
+.tabgbtn { display: inline-flex; align-items: center; gap: 5px; }
+.tabgbtn.open { color: var(--text); }
+.tabcar { font-size: 10px; opacity: .6; }
+.tabmenu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18); padding: 6px; min-width: 180px; }
+.tabmi { display: block; width: 100%; text-align: left; background: transparent; border: none;
+  font: inherit; color: var(--muted); padding: 9px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.tabmi:hover { background: var(--panel); color: var(--text); }
+.tabmi.on { color: var(--text); font-weight: 700; background: var(--panel); }
+
 /* Dashboard */
 .dashGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 900px) { .dashGrid { grid-template-columns: 1fr; } }
