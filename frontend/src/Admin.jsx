@@ -534,6 +534,10 @@ function Diagnostics() {
       {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
 
       <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        <span className="pill" style={{ background: "#334155" }}
+          title="Endereço que o painel usa para falar com a API. Se não for /api, o navegador está tentando a porta 8000 direto — causa clássica de 'Failed to fetch'.">
+          Painel → API: {api.base}
+        </span>
         {worker && (
           <span className="pill" style={{ background: worker.alive ? "#14532d" : "#7f1d1d" }}>
             {worker.alive ? `● Worker ativo (${worker.age_seconds ?? "?"}s)` : "● Worker inativo"}

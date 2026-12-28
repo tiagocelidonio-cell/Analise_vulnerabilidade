@@ -1570,7 +1570,6 @@ export default function App() {
           <>
             <NewEngagement mode={appMode} onCreated={(e) => { load(); setSelected(e); setView("client"); }} />
             {error && <div className="err">{error}</div>}
-            <div className="api muted">API: {api.base}</div>
           </>
         )}
       </aside>
