@@ -41,10 +41,6 @@ function programHealth({ total, open, slaOverdue, unassigned, fixed }) {
   return { health: h, color: h >= 75 ? "#15803d" : h >= 50 ? "#d97706" : "#b91c1c" };
 }
 
-function Hub() {
-  return <div className="cyhub"><span>→</span><span className="cyhubv">VM</span><span>ciclo contínuo</span><span>↩</span></div>;
-}
-
 // ---------- Cockpit de UM engajamento (aba dentro do cliente/unidade) ----------
 export function CycleCockpit({ engagement, onOpen }) {
   const [risk, setRisk] = useState(null);
@@ -100,19 +96,19 @@ export function CycleCockpit({ engagement, onOpen }) {
         </div>
         <div>
           <div className="cystages">
-            <Stage title="Assess" actionLabel="Ativos" onAction={() => go("assets")}
+            <Stage title="Avaliar" actionLabel="Ativos" onAction={() => go("assets")}
               kpis={[
                 { label: "Ativos descobertos", value: assets ? assets.total : 0, strong: true },
                 { label: "Achados", value: total },
                 { label: "Ativos sem achado", value: semAchado, color: "var(--muted)" },
               ]} />
-            <Stage title="Prioritize" actionLabel="Dashboard" onAction={() => go("dashboard")}
+            <Stage title="Priorizar" actionLabel="Dashboard" onAction={() => go("dashboard")}
               kpis={[
                 { label: "Crít/Alto", value: critAlto, color: critAlto ? "#b91c1c" : "var(--text)", strong: true },
                 { label: "Em catálogo KEV", value: risk.kev_count || 0, color: risk.kev_count ? "#7f1d1d" : "var(--text)" },
                 { label: "Valor do ativo", value: bv[0], color: bv[1] },
               ]} />
-            <Stage title="Act" actionLabel="Remediação" onAction={() => go("remed")}
+            <Stage title="Agir" actionLabel="Remediação" onAction={() => go("remed")}
               kpis={[
                 { label: "Em correção", value: sd.in_progress || 0, strong: true },
                 { label: "Mitigados", value: sd.mitigated || 0, color: sd.mitigated ? "#0d9488" : "var(--text)" },
@@ -120,19 +116,18 @@ export function CycleCockpit({ engagement, onOpen }) {
                 { label: "SLA vencido", value: risk.sla_overdue, color: risk.sla_overdue ? "#b91c1c" : "var(--text)" },
                 { label: "Sem responsável", value: risk.unassigned, color: risk.unassigned ? "#b45309" : "var(--text)" },
               ]} />
-            <Stage title="Re-assess" actionLabel="Remediação" onAction={() => go("remed")}
+            <Stage title="Reavaliar" actionLabel="Remediação" onAction={() => go("remed")}
               kpis={[
                 { label: "Abertos a revalidar", value: openCount, strong: true },
                 { label: "Vencendo em breve", value: risk.sla_soon, color: risk.sla_soon ? "#b45309" : "var(--text)" },
               ]} />
-            <Stage title="Improve" actionLabel="Causa-raiz" onAction={() => go("rootcause")}
+            <Stage title="Melhorar" actionLabel="Causa-raiz" onAction={() => go("rootcause")}
               kpis={[
                 { label: "MTTR", value: risk.mttr_days == null ? "—" : `${risk.mttr_days}d`, strong: true },
                 { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
                 { label: "Aceites a revisar", value: risk.accept_expired, color: risk.accept_expired ? "#b45309" : "var(--text)" },
               ]} />
           </div>
-          <Hub />
         </div>
       </div>
     </div>
@@ -187,32 +182,31 @@ export default function Cycle({ mode }) {
         </div>
         <div>
           <div className="cystages">
-            <Stage title="Assess" kpis={[
+            <Stage title="Avaliar" kpis={[
               { label: "Ativos", value: p.assets_total || 0, strong: true },
               { label: "Achados", value: total },
             ]} />
-            <Stage title="Prioritize" kpis={[
+            <Stage title="Priorizar" kpis={[
               { label: "Crít/Alto", value: p.crit_high || 0, color: p.crit_high ? "#b91c1c" : "var(--text)", strong: true },
               { label: "Em catálogo KEV", value: d.kev_count || 0, color: d.kev_count ? "#7f1d1d" : "var(--text)" },
             ]} />
-            <Stage title="Act" kpis={[
+            <Stage title="Agir" kpis={[
               { label: "Em correção", value: sd.in_progress || 0, strong: true },
               { label: "Mitigados", value: sd.mitigated || 0, color: sd.mitigated ? "#0d9488" : "var(--text)" },
               { label: "Corrigidos", value: p.fixed_count || 0, color: p.fixed_count ? "#15803d" : "var(--text)" },
               { label: "SLA vencido", value: p.sla_overdue || 0, color: p.sla_overdue ? "#b91c1c" : "var(--text)" },
               { label: "Sem responsável", value: p.unassigned || 0, color: p.unassigned ? "#b45309" : "var(--text)" },
             ]} />
-            <Stage title="Re-assess" kpis={[
+            <Stage title="Reavaliar" kpis={[
               { label: "Abertos a revalidar", value: p.open_count || 0, strong: true },
               { label: "Vencendo em breve", value: p.sla_soon || 0, color: p.sla_soon ? "#b45309" : "var(--text)" },
             ]} />
-            <Stage title="Improve" kpis={[
+            <Stage title="Melhorar" kpis={[
               { label: "MTTR", value: p.mttr_days == null ? "—" : `${p.mttr_days}d`, strong: true },
               { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
               { label: "Aceites a revisar", value: p.accept_expired || 0, color: p.accept_expired ? "#b45309" : "var(--text)" },
             ]} />
           </div>
-          <Hub />
         </div>
       </div>
 
