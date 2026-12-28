@@ -57,7 +57,7 @@ export default function CustomDashboard({ storageKey, widgets, actions, title, s
         <div className="row">
           {actions}
           <button className={`btn ${edit ? "primary" : ""}`} onClick={() => setEdit(!edit)}>
-            {edit ? "✓ Concluir" : "✎ Personalizar"}
+            {edit ? tr("✓ Concluir") : tr("✎ Personalizar")}
           </button>
         </div>
       </div>

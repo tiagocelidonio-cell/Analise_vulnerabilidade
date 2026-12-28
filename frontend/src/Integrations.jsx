@@ -20,14 +20,14 @@ function SecretInput({ value, onChange, placeholder, name, style }) {
         placeholder={placeholder} value={value} onChange={onChange}
         style={{ flex: 1, minWidth: 0 }} />
       <button type="button" className="btn" tabIndex={-1}
-        title={show ? "Ocultar" : "Mostrar"} onClick={() => setShow((s) => !s)}>
+        title={show ? tr("Ocultar") : tr("Mostrar")} onClick={() => setShow((s) => !s)}>
         {show ? <Icon name="eyeoff" size={15} /> : <Icon name="eye" size={15} />}
       </button>
     </div>
   );
 }
 
-function StatusCell({ ok, labelOn = "Configurada", labelOff = "Não configurada" }) {
+function StatusCell({ ok, labelOn = tr("Configurada"), labelOff = tr("Não configurada") }) {
   return <span className={`sdot ${ok ? "on" : ""}`}>{ok ? labelOn : labelOff}</span>;
 }
 
@@ -62,31 +62,31 @@ export default function Integrations() {
     for (const f of editIt.fields) {
       if (vals[f.name] !== undefined) updates[f.name] = vals[f.name];
     }
-    if (!Object.keys(updates).length) { setMsg("Nada para salvar."); return; }
+    if (!Object.keys(updates).length) { setMsg(tr("Nada para salvar.")); return; }
     try {
       const r = await api.updateIntegrations(updates);
       setItems(r.integrations);
       setVals((v) => { const n = { ...v }; for (const k of Object.keys(updates)) delete n[k]; return n; });
       setEditIt(null);
-      setMsg(`${editIt.label}: salvo.`);
+      setMsg(((editIt.label) + tr(": salvo.")));
     } catch (e) { setErr(e.message); }
   }
   async function clearField(name, label) {
-    if (!window.confirm(`Remover a chave "${label}"?`)) return;
+    if (!window.confirm((tr("Remover a chave \"") + (label) + "\"?"))) return;
     try {
       const r = await api.updateIntegrations({ [name]: "" });
       setItems(r.integrations);
       // atualiza o modal aberto para refletir o novo estado
       setEditIt((cur) => cur && (r.integrations.find((x) => x.id === cur.id) || null));
-      setMsg("Chave removida.");
+      setMsg(tr("Chave removida."));
     } catch (e) { setErr(e.message); }
   }
   async function removeAll(it) {
-    if (!window.confirm(`Remover a(s) chave(s) de ${it.label}?`)) return;
+    if (!window.confirm((tr("Remover a(s) chave(s) de ") + (it.label) + "?"))) return;
     const updates = {}; it.fields.forEach((f) => { updates[f.name] = ""; });
     try {
       const r = await api.updateIntegrations(updates);
-      setItems(r.integrations); setMsg(`${it.label}: chave removida.`);
+      setItems(r.integrations); setMsg(((it.label) + tr(": chave removida.")));
     } catch (e) { setErr(e.message); }
   }
 
@@ -158,7 +158,7 @@ export default function Integrations() {
                 </label>
                 <div className="row" style={{ gap: 8 }}>
                   <SecretInput name={`sec-${f.name}`}
-                    placeholder={f.configured ? "•••••••• (deixe em branco para manter)" : "colar a chave"}
+                    placeholder={f.configured ? tr("•••••••• (deixe em branco para manter)") : tr("colar a chave")}
                     value={vals[f.name] ?? ""}
                     onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))} />
                   {f.configured && (
@@ -198,10 +198,10 @@ export default function Integrations() {
 
 /* ---------------- Integrações personalizadas (Fase 2) ---------------- */
 const AUTH_LABELS = {
-  header: "Header (ex.: X-Api-Key: chave)",
-  bearer: "Bearer token (Authorization)",
-  query: "Parâmetro de query (ex.: ?api_key=chave)",
-  basic: "Básica (usuário e senha)",
+  header: tr("Header (ex.: X-Api-Key: chave)"),
+  bearer: tr("Bearer token (Authorization)"),
+  query: tr("Parâmetro de query (ex.: ?api_key=chave)"),
+  basic: tr("Básica (usuário e senha)"),
 };
 const EMPTY = { name: "", description: "", base_url: "", auth_type: "header", auth_name: "", secret: "" };
 
@@ -216,8 +216,8 @@ function CustomSection({ custom, onReload }) {
   const [openMenu, setOpenMenu] = useState(null);
 
   const needsName = form.auth_type === "header" || form.auth_type === "query";
-  const nameLabel = form.auth_type === "query" ? "Nome do parâmetro" : "Nome do header";
-  const secretLabel = form.auth_type === "basic" ? "Usuário:senha" : "Valor da chave / token";
+  const nameLabel = form.auth_type === "query" ? tr("Nome do parâmetro") : tr("Nome do header");
+  const secretLabel = form.auth_type === "basic" ? tr("Usuário:senha") : tr("Valor da chave / token");
 
   function reset() { setForm(EMPTY); setEditId(null); setTest(null); setOpen(false); }
   function startNew() { setForm(EMPTY); setEditId(null); setTest(null); setMsg(""); setErr(""); setOpen(true); }
@@ -238,7 +238,7 @@ function CustomSection({ custom, onReload }) {
     try {
       if (editId) await api.updateCustomIntegration(editId, form);
       else await api.createCustomIntegration(form);
-      setMsg(editId ? "Integração atualizada." : "Integração criada.");
+      setMsg(editId ? tr("Integração atualizada.") : tr("Integração criada."));
       reset(); await onReload();
     } catch (e) { setErr(e.message); }
     finally { setBusy(false); }
@@ -247,12 +247,12 @@ function CustomSection({ custom, onReload }) {
     setErr(""); setMsg(""); setTest(null); setBusy(true);
     try {
       const r = await api.testSavedCustomIntegration(ci.id);
-      setMsg(`${ci.name}: ${r.ok ? "conexão OK" : "falhou"} — ${r.detail || ""}`);
+      setMsg(`${ci.name}: ${r.ok ? tr("conexão OK") : tr("falhou")} — ${r.detail || ""}`);
     } catch (e) { setErr(e.message); }
     finally { setBusy(false); }
   }
   async function remove(ci) {
-    if (!window.confirm(`Excluir a integração "${ci.name}"?`)) return;
+    if (!window.confirm((tr("Excluir a integração \"") + (ci.name) + "\"?"))) return;
     setErr(""); setMsg("");
     try { await api.deleteCustomIntegration(ci.id); await onReload(); }
     catch (e) { setErr(e.message); }
@@ -291,7 +291,7 @@ function CustomSection({ custom, onReload }) {
                   <div>{ci.base_url || "—"}</div>
                   <div>{AUTH_LABELS[ci.auth_type] || ci.auth_type}{ci.auth_name ? ` · ${ci.auth_name}` : ""}</div>
                 </td>
-                <td><StatusCell ok={ci.configured} labelOff="Sem chave" /></td>
+                <td><StatusCell ok={ci.configured} labelOff={tr("Sem chave")} /></td>
                 <td style={{ textAlign: "right", position: "relative" }}>
                   <button className="kebab" title={tr("Ações")}
                     onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === ci.id ? null : ci.id); }}>
@@ -321,7 +321,7 @@ function CustomSection({ custom, onReload }) {
         <div className="modalOverlay" onClick={reset}>
           <div className="modal" style={{ maxWidth: 560 }} onClick={(e) => e.stopPropagation()}>
             <div className="modalHead">
-              <h3 style={{ margin: 0 }}>{editId ? "Editar integração" : "Nova integração"}</h3>
+              <h3 style={{ margin: 0 }}>{editId ? tr("Editar integração") : tr("Nova integração")}</h3>
               <button className="btn" onClick={reset}><Icon name="close" size={16} /></button>
             </div>
             <div style={{ marginTop: 10 }}>
@@ -360,13 +360,13 @@ function CustomSection({ custom, onReload }) {
                 {secretLabel}{editId && <span> {tr("— deixe em branco para manter a atual")}</span>}
               </label>
               <SecretInput name="sec-custom"
-                placeholder={form.auth_type === "basic" ? "usuario:senha" : "colar a chave"}
+                placeholder={form.auth_type === "basic" ? tr("usuario:senha") : tr("colar a chave")}
                 value={form.secret} onChange={(e) => setForm({ ...form, secret: e.target.value })} />
             </div>
 
             {test && (
               <div className={test.ok ? "info" : "err"} style={{ marginTop: 10 }}>
-                {test.ok ? "Conexão OK" : "Conexão falhou"} — {test.detail}
+                {test.ok ? tr("Conexão OK") : tr("Conexão falhou")} — {test.detail}
               </div>
             )}
 
@@ -375,7 +375,7 @@ function CustomSection({ custom, onReload }) {
               <button className="btn" disabled={busy} onClick={runTest}>
                 <Icon name="flask" size={15} /> {tr("Testar conexão")}</button>
               <button className="btn primary" disabled={busy} onClick={save}>
-                {editId ? "Salvar alterações" : "Criar integração"}
+                {editId ? tr("Salvar alterações") : tr("Criar integração")}
               </button>
             </div>
           </div>

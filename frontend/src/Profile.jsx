@@ -18,19 +18,19 @@ export default function Profile({ user, onClose, onSaved }) {
     try {
       const u = await api.updateMe({ name, email });
       onSaved && onSaved(u);
-      setMsg("Dados atualizados.");
+      setMsg(tr("Dados atualizados."));
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 
   async function savePassword() {
     setErr(""); setMsg("");
-    if (pw1 !== pw2) { setErr("A confirmação não confere."); return; }
-    if (pw1.length < 6) { setErr("A nova senha deve ter ao menos 6 caracteres."); return; }
+    if (pw1 !== pw2) { setErr(tr("A confirmação não confere.")); return; }
+    if (pw1.length < 6) { setErr(tr("A nova senha deve ter ao menos 6 caracteres.")); return; }
     setBusy(true);
     try {
       await api.updateMe({ current_password: cur, new_password: pw1 });
       setCur(""); setPw1(""); setPw2("");
-      setMsg("Senha alterada.");
+      setMsg(tr("Senha alterada."));
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 

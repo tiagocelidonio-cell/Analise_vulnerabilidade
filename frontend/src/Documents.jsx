@@ -4,10 +4,10 @@ import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
 
 const KINDS = [
-  { v: "nda", l: "NDA (confidencialidade)" },
-  { v: "authorization", l: "Termo de Autorização / Escopo" },
-  { v: "goocj", l: "Carta de autorização (get out of jail)" },
-  { v: "prior_report", l: "Relatório anterior / contexto" },
+  { v: "nda", l: tr("NDA (confidencialidade)") },
+  { v: "authorization", l: tr("Termo de Autorização / Escopo") },
+  { v: "goocj", l: tr("Carta de autorização (get out of jail)") },
+  { v: "prior_report", l: tr("Relatório anterior / contexto") },
   { v: "other", l: "Outro" },
 ];
 const KIND_LABEL = Object.fromEntries(KINDS.map((k) => [k.v, k.l]));
@@ -39,7 +39,7 @@ export default function Documents({ engagement }) {
     finally { setBusy(false); if (fileRef.current) fileRef.current.value = ""; }
   }
   async function remove(d) {
-    if (!window.confirm(`Excluir o documento "${d.filename}"?`)) return;
+    if (!window.confirm((tr("Excluir o documento \"") + (d.filename) + "\"?"))) return;
     try { await api.deleteDocument(d.id); await load(); } catch (e) { setErr(e.message); }
   }
 
@@ -60,8 +60,8 @@ export default function Documents({ engagement }) {
           <span>{has("authorization") ? "✅" : "⚠️"} {tr("Autorização")}</span>
           <span className="muted" style={{ fontSize: 12 }}>
             {engagement.allow_exploitation
-              ? "Exploração habilitada — recomenda-se NDA + autorização anexados."
-              : "Exploração desabilitada neste engagement."}
+              ? tr("Exploração habilitada — recomenda-se NDA + autorização anexados.")
+              : tr("Exploração desabilitada neste engagement.")}
           </span>
         </div>
       </div>
@@ -73,7 +73,7 @@ export default function Documents({ engagement }) {
             {KINDS.map((k) => <option key={k.v} value={k.v}>{k.l}</option>)}
           </select>
           <label className="btn" style={{ cursor: "pointer" }}>
-            {busy ? "Enviando…" : "Selecionar arquivo (PDF, até 15 MB)"}
+            {busy ? tr("Enviando…") : tr("Selecionar arquivo (PDF, até 15 MB)")}
             <input ref={fileRef} type="file" style={{ display: "none" }} onChange={onFile} disabled={busy} />
           </label>
         </div>

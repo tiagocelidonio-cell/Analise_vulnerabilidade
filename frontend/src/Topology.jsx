@@ -25,17 +25,17 @@ const _SEV_ORD = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
 // Texto do balão sobre o nó — MESMO nível de informação em todos:
 // o achado principal (título) + quantos outros há; proteção mostra a camada.
 function nodeTipText(d) {
-  if (d.protection) return d.comment || "Camada de proteção detectada.";
+  if (d.protection) return d.comment || tr("Camada de proteção detectada.");
   const items = (d.items || []).slice().sort(
     (a, b) => (_SEV_ORD[a.severity] ?? 5) - (_SEV_ORD[b.severity] ?? 5));
   if (items.length) {
     const top = items[0];
     const extra = items.length > 1 ? `  (+${items.length - 1} achado(s))` : "";
-    return (top.title || "Achado") + extra;
+    return (top.title || tr("Achado")) + extra;
   }
   return d.type === "service"
-    ? "Serviço exposto — sem achado específico registrado."
-    : "Ativo mapeado — sem achados registrados.";
+    ? tr("Serviço exposto — sem achado específico registrado.")
+    : tr("Ativo mapeado — sem achados registrados.");
 }
 
 const WEB_PORTS = new Set([80, 443, 8080, 8443, 8000, 3000, 9000, 8081, 8888, 5000]);
@@ -54,23 +54,23 @@ function buildActions(node, eng) {
   const isWeb = d.type === "service" ? WEB_PORTS.has(port) : true;
   const expl = !!eng.allow_exploitation;
   const A = [];
-  A.push({ key: "ports", label: "Descoberta de portas", icon: "ports", host, collectors: ["port_scan"], profile: "full" });
-  A.push({ key: "ot", label: "Inventário OT/IoT", icon: "ot", host, collectors: ["ot_scan"], profile: "full" });
+  A.push({ key: "ports", label: tr("Descoberta de portas"), icon: "ports", host, collectors: ["port_scan"], profile: "full" });
+  A.push({ key: "ot", label: tr("Inventário OT/IoT"), icon: "ot", host, collectors: ["ot_scan"], profile: "full" });
   if (isWeb)
-    A.push({ key: "web", label: "Varredura web completa", icon: "webscan", host, port,
+    A.push({ key: "web", label: tr("Varredura web completa"), icon: "webscan", host, port,
       collectors: ["http_probe", "web_content", "content_discovery", "tech_detect", "web_vuln"], profile: "full" });
   if (isDomain) {
-    A.push({ key: "sub", label: "Enumeração de ativos", icon: "assets", host, collectors: ["subdomain_enum"], profile: "full" });
-    A.push({ key: "net", label: "Rede e proteções", icon: "netdef", host, collectors: ["net_recon"], profile: "full" });
+    A.push({ key: "sub", label: tr("Enumeração de ativos"), icon: "assets", host, collectors: ["subdomain_enum"], profile: "full" });
+    A.push({ key: "net", label: tr("Rede e proteções"), icon: "netdef", host, collectors: ["net_recon"], profile: "full" });
   }
   if (isWeb)
-    A.push({ key: "shot", label: "Captura de tela", icon: "camera", host, port, collectors: ["screenshot"], profile: "full" });
-  A.push({ key: "val", label: "Validar exposição", icon: "target", host, validate: true });
+    A.push({ key: "shot", label: tr("Captura de tela"), icon: "camera", host, port, collectors: ["screenshot"], profile: "full" });
+  A.push({ key: "val", label: tr("Validar exposição"), icon: "target", host, validate: true });
   // Ofensivas (gated).
-  A.push({ key: "creds", label: "Ataque de credenciais", icon: "creds", host, port, collectors: ["cred_attack"], gated: true });
+  A.push({ key: "creds", label: tr("Ataque de credenciais"), icon: "creds", host, port, collectors: ["cred_attack"], gated: true });
   if (isWeb) {
-    A.push({ key: "webx", label: "Exploração web (XSS/SQLi)", icon: "webexp", host, port, collectors: ["web_exploit"], gated: true });
-    A.push({ key: "apix", label: "Exploração de API", icon: "apiexp", host, port, collectors: ["api_exploit"], gated: true });
+    A.push({ key: "webx", label: tr("Exploração web (XSS/SQLi)"), icon: "webexp", host, port, collectors: ["web_exploit"], gated: true });
+    A.push({ key: "apix", label: tr("Exploração de API"), icon: "apiexp", host, port, collectors: ["api_exploit"], gated: true });
   }
   return A.map((a) => ({ ...a, locked: a.gated && !expl }));
 }
@@ -105,7 +105,7 @@ export default function Topology({ engagement, onScanStarted }) {
           collectors: a.collectors, profile: a.profile || "full",
         });
       }
-      setFlash({ ok: true, msg: `${a.label} iniciada em ${a.host}${a.port ? ":" + a.port : ""}` });
+      setFlash({ ok: true, msg: ((a.label) + tr(" iniciada em ") + (a.host) + (a.port ? ":" + a.port : "")) });
       onScanStarted && onScanStarted();
     } catch (e) {
       setFlash({ ok: false, msg: `Falha: ${e.message}` });
@@ -164,7 +164,7 @@ export default function Topology({ engagement, onScanStarted }) {
 
   function exportPng() {
     const cy = cyRef.current;
-    if (!cy || cy.nodes().length === 0) { setErr("Nada para exportar — rode varreduras primeiro."); return; }
+    if (!cy || cy.nodes().length === 0) { setErr(tr("Nada para exportar — rode varreduras primeiro.")); return; }
     const png = cy.png({ full: true, scale: 2, bg: "#ffffff" });
     const a = document.createElement("a");
     a.href = png; a.download = `topologia-${_slug}.png`;
@@ -175,7 +175,7 @@ export default function Topology({ engagement, onScanStarted }) {
   // uma imagem estática — o usuário pode mover/editar cada nó no PowerPoint.
   async function exportPpt() {
     const cy = cyRef.current;
-    if (!cy || cy.nodes().length === 0) { setErr("Nada para exportar — rode varreduras primeiro."); return; }
+    if (!cy || cy.nodes().length === 0) { setErr(tr("Nada para exportar — rode varreduras primeiro.")); return; }
     setBusy("ppt");
     try {
       const PptxGenJS = (await import("pptxgenjs")).default;
@@ -183,12 +183,12 @@ export default function Topology({ engagement, onScanStarted }) {
       p.layout = "LAYOUT_WIDE";            // 13.33 x 7.5 in
       const slide = p.addSlide();
       slide.background = { color: "FFFFFF" };
-      slide.addText(`Topologia do ambiente — ${engagement.name || ""}`, {
+      slide.addText((tr("Topologia do ambiente — ") + (engagement.name || "")), {
         x: 0.4, y: 0.2, w: 12.5, h: 0.5, fontSize: 22, bold: true, color: "052E16" });
       slide.addText(
-        `${stats.nodes} ativo(s) · ${stats.edges} conexão(ões)`
-        + (stats.orphans ? ` · ${stats.orphans} sem conexão` : "")
-        + "  —  cor = risco; tamanho = nº de achados. (Formas editáveis.)",
+        ((stats.nodes) + tr(" ativo(s) · ") + (stats.edges) + tr(" conexão(ões)"))
+        + (stats.orphans ? (" · " + (stats.orphans) + tr(" sem conexão")) : "")
+        + tr("  —  cor = risco; tamanho = nº de achados. (Formas editáveis.)"),
         { x: 0.4, y: 0.72, w: 12.5, h: 0.3, fontSize: 11, color: "475569" });
 
       const S = p.ShapeType || PptxGenJS.ShapeType;
@@ -234,7 +234,7 @@ export default function Topology({ engagement, onScanStarted }) {
           fontSize: 7, color: "334155" });
       });
       await p.writeFile({ fileName: `topologia-${_slug}.pptx` });
-    } catch (e) { setErr(`Falha ao gerar PPT: ${e.message}`); }
+    } catch (e) { setErr((tr("Falha ao gerar PPT: ") + (e.message))); }
     finally { setBusy(""); }
   }
 
@@ -274,7 +274,7 @@ export default function Topology({ engagement, onScanStarted }) {
             "border-width": 2.5, "border-color": "#ffffff",
             "overlay-color": (n) => RISK_COLOR[n.data("risk")] || "#64748b",
             "overlay-opacity": 0.1, "overlay-padding": 3,
-            "transition-property": "width height border-color overlay-opacity",
+            "transition-property": tr("width height border-color overlay-opacity"),
             "transition-duration": "0.15s",
           },
         },
@@ -288,7 +288,7 @@ export default function Topology({ engagement, onScanStarted }) {
         },
         // Camada de proteção (DNS/WAF/e-mail): verde (defesa = mérito).
         {
-          selector: 'node[protection = 1]',
+          selector: tr('node[protection = 1]'),
           style: {
             "background-color": "#16a34a", "shape": "tag",
             "border-color": "#166534", "border-width": 2,
@@ -305,7 +305,7 @@ export default function Topology({ engagement, onScanStarted }) {
         },
         // Nó de ENTRADA de cadeia de ataque (achado confirmado/exposto): anel vermelho.
         {
-          selector: 'node[entry = 1]',
+          selector: tr('node[entry = 1]'),
           style: { "border-width": 4, "border-color": "#dc2626", "border-style": "double" },
         },
         { selector: "node:selected", style: { "border-width": 4, "border-color": "#0a7d2b", "border-style": "solid" } },
@@ -424,7 +424,7 @@ export default function Topology({ engagement, onScanStarted }) {
             boxShadow: "0 6px 18px rgba(0,0,0,.35)", pointerEvents: "none", zIndex: 30,
             border: `1px solid ${tip.protection ? "#10b981" : "#374151"}` }}>
             <span style={{ fontWeight: 700 }}>
-              {tip.protection ? "🛡 Proteção" : `Risco ${(tip.risk || "info").toUpperCase()}`}
+              {tip.protection ? tr("🛡 Proteção") : `Risco ${(tip.risk || "info").toUpperCase()}`}
             </span>
             <div style={{ marginTop: 2, overflowWrap: "anywhere", wordBreak: "break-word" }}>{tip.text}</div>
             {/* seta apontando para o nó */}
@@ -453,7 +453,7 @@ export default function Topology({ engagement, onScanStarted }) {
               </div>
               {menu.actions.map((a) => (
                 <div key={a.key} onClick={() => runAction(a)}
-                  title={a.locked ? "Requer autorização de exploração no engagement" : `Iniciar em ${a.host}${a.port ? ":" + a.port : ""}`}
+                  title={a.locked ? tr("Requer autorização de exploração no engagement") : `Iniciar em ${a.host}${a.port ? ":" + a.port : ""}`}
                   style={{ display: "flex", alignItems: "center", gap: 9, padding: "7px 11px",
                     cursor: a.locked ? "not-allowed" : "pointer", opacity: a.locked ? 0.45 : 1,
                     borderLeft: a.gated ? "3px solid #7f1d1d" : "3px solid transparent" }}
@@ -481,7 +481,7 @@ export default function Topology({ engagement, onScanStarted }) {
           <button title={tr("Aproximar")} onClick={() => zoomBy(1.3)}>＋</button>
           <button title={tr("Afastar")} onClick={() => zoomBy(1 / 1.3)}>－</button>
           <button title={tr("Ajustar à tela")} onClick={() => cyRef.current && cyRef.current.fit(undefined, 30)}>⤢</button>
-          <button title={fs ? "Sair da tela cheia" : "Tela cheia"} onClick={toggleFs}>{fs ? <Icon name="close" size={15} /> : <Icon name="expand" size={15} />}</button>
+          <button title={fs ? tr("Sair da tela cheia") : tr("Tela cheia")} onClick={toggleFs}>{fs ? <Icon name="close" size={15} /> : <Icon name="expand" size={15} />}</button>
           <span className="sep" />
           <button title={tr("Realçar a cadeia de ataque (achados confirmados/expostos)")}
             onClick={toggleChain} style={chain ? { background: "#fee2e2", borderColor: "#dc2626" } : undefined}>
@@ -523,8 +523,8 @@ export default function Topology({ engagement, onScanStarted }) {
               <Icon name="zap" size={14} /> {tr("Cadeias de ataque (")}{data.attack_paths.length})
             </h3>
             <span className="muted" style={{ fontSize: 12 }}>
-              {chainsOpen ? "caminhos provados (CONFIRMADO) ou alcançáveis (EXPOSTO)"
-                : "clique para expandir"}</span>
+              {chainsOpen ? tr("caminhos provados (CONFIRMADO) ou alcançáveis (EXPOSTO)")
+                : tr("clique para expandir")}</span>
           </div>
           {chainsOpen && (
             <table className="t" style={{ marginTop: 6 }}>

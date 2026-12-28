@@ -78,7 +78,7 @@ export default function CveBrowser() {
       {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
 
       <div className="muted" style={{ fontSize: 12, margin: "10px 0 4px" }}>
-        {total.toLocaleString("pt-BR")} {tr("resultado(s)")}{total > 0 && ` · mostrando ${offset + 1}–${Math.min(offset + PAGE, total)}`}
+        {total.toLocaleString("pt-BR")} {tr("resultado(s)")}{total > 0 && (tr(" · mostrando ") + (offset + 1) + "–" + (Math.min(offset + PAGE, total)))}
       </div>
       <table className="t">
         <thead><tr><th>{tr("Publicado")}</th><th>{tr("CVE")}</th><th>{tr("Sev")}</th><th>{tr("CVSS")}</th><th>{tr("Produtos")}</th><th>{tr("Descrição")}</th></tr></thead>

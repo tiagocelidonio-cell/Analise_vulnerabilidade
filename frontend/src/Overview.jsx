@@ -7,10 +7,10 @@ import CustomDashboard from "./CustomDashboard.jsx";
 import { terms } from "./terms.js";
 
 const SEV = [
-  { key: "critical", label: "Crítico", color: "#7f1d1d" },
-  { key: "high", label: "Alto", color: "#b91c1c" },
-  { key: "medium", label: "Médio", color: "#c2410c" },
-  { key: "low", label: "Baixo", color: "#a16207" },
+  { key: "critical", label: tr("Crítico"), color: "#7f1d1d" },
+  { key: "high", label: tr("Alto"), color: "#b91c1c" },
+  { key: "medium", label: tr("Médio"), color: "#c2410c" },
+  { key: "low", label: tr("Baixo"), color: "#a16207" },
   { key: "info", label: "Info", color: "#64748b" },
 ];
 const SEV_COLOR = Object.fromEntries(SEV.map((s) => [s.key, s.color]));
@@ -114,13 +114,13 @@ export default function Overview({ mode, onReport }) {
       <div className="dgrid">
         <Kpi label={T.unitsShort} value={d.total_clients} />
         <Kpi label="Achados" value={d.total_findings} />
-        <Kpi label="Crítico + alto" value={critHigh} color={critHigh ? "#b91c1c" : undefined}
+        <Kpi label={tr("Crítico + alto")} value={critHigh} color={critHigh ? "#b91c1c" : undefined}
           sub={d.total_findings ? `${Math.round((critHigh / d.total_findings) * 100)}% da base` : "—"} />
-        <Kpi label="CVEs distintos" value={cve.distinct} />
-        <Kpi label="KEV (expl. ativa)" value={cve.kev} color={cve.kev ? "#7f1d1d" : undefined}
-          sub={cve.kev ? "prioridade máxima" : "nenhum"} />
-        <Kpi label="EPSS ≥ 50%" value={cve.high_epss} color={cve.high_epss ? "#c2410c" : undefined}
-          sub="alta prob. de exploração" />
+        <Kpi label={tr("CVEs distintos")} value={cve.distinct} />
+        <Kpi label={tr("KEV (expl. ativa)")} value={cve.kev} color={cve.kev ? "#7f1d1d" : undefined}
+          sub={cve.kev ? tr("prioridade máxima") : tr("nenhum")} />
+        <Kpi label={tr("EPSS ≥ 50%")} value={cve.high_epss} color={cve.high_epss ? "#c2410c" : undefined}
+          sub={tr("alta prob. de exploração")} />
       </div>
 
       {/* Painéis — personalizáveis (arraste/oculte, salvo no navegador) */}
@@ -130,19 +130,19 @@ export default function Overview({ mode, onReport }) {
             ? d.insights.map((t, i) => <p key={i} style={{ margin: "5px 0", fontSize: 14 }}>• {t}</p>)
             : <p className="muted">{tr("Sem insights ainda.")}</p>
         ) },
-        { id: "sev", title: "Severidade na base", node: (
+        { id: "sev", title: tr("Severidade na base"), node: (
           <SevDonut dist={d.severity_dist} total={d.total_findings} />
         ) },
         { id: "topunits", title: T.topUnits, node: (
           <>
             <div className="muted" style={{ fontSize: 12, marginTop: -2, marginBottom: 8 }}>
-              {tr("Ordenado por risco ponderado pelo valor de negócio")} {T.empresa ? "da unidade" : "do cliente"} {tr("(Prioritize).")}
+              {tr("Ordenado por risco ponderado pelo valor de negócio")} {T.empresa ? tr("da unidade") : tr("do cliente")} {tr("(Prioritize).")}
             </div>
             <table className="t">
               <thead><tr><th>{T.Unit}</th><th>{tr("Valor")}</th><th>{tr("Achados")}</th><th>{tr("Crít/Alto")}</th><th>{tr("Score")}</th><th>{tr("Ponderado")}</th></tr></thead>
               <tbody>
                 {d.top_clients.map((c, i) => {
-                  const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
+                  const BV = { critical: [tr("Crítico"), "#7f1d1d"], high: [tr("Alto"), "#b91c1c"], medium: [tr("Médio"), "#c2410c"], low: [tr("Baixo"), "#15803d"] };
                   const [lbl, col] = BV[c.business_value] || BV.medium;
                   return (
                     <tr key={i}>
@@ -160,7 +160,7 @@ export default function Overview({ mode, onReport }) {
             </table>
           </>
         ) },
-        { id: "relev", title: "Relevantes para a sua carteira", wide: true, node: (
+        { id: "relev", title: tr("Relevantes para a sua carteira"), wide: true, node: (
           !rel ? <p className="muted">{tr("Carregando…")}</p>
             : rel.matches.length === 0 ? (
               <p className="muted">
@@ -195,7 +195,7 @@ export default function Overview({ mode, onReport }) {
                         <td className="mono">{m.cvss != null ? m.cvss.toFixed(1) : "—"}</td>
                         <td style={{ fontSize: 12 }}>{m.clients.join(", ") || "—"}</td>
                         <td style={{ fontSize: 12 }}>{m.technologies.join(", ")}</td>
-                        <td><span className="sevpill" style={{ background: m.confidence === "alta" ? "#15803d" : "#a16207", fontSize: 10 }}>{m.confidence === "alta" ? "produto" : "descrição"}</span></td>
+                        <td><span className="sevpill" style={{ background: m.confidence === "alta" ? "#15803d" : "#a16207", fontSize: 10 }}>{m.confidence === "alta" ? tr("produto") : tr("descrição")}</span></td>
                       </tr>
                     ))}
                   </tbody>
@@ -203,7 +203,7 @@ export default function Overview({ mode, onReport }) {
                 {rel.matches.length > 12 && (
                   <button className="btn" style={{ marginTop: 8, padding: "4px 11px" }}
                     onClick={() => setRelAll((v) => !v)}>
-                    {relAll ? "▲ Mostrar só os 12 principais" : `▼ Mostrar todos (${rel.matches.length})`}
+                    {relAll ? tr("▲ Mostrar só os 12 principais") : `▼ Mostrar todos (${rel.matches.length})`}
                   </button>
                 )}
                 <p className="muted" style={{ fontSize: 11, marginTop: 6 }}>
@@ -212,7 +212,7 @@ export default function Overview({ mode, onReport }) {
               </>
             )
         ) },
-        { id: "bench", title: "Vulnerabilidades mais comuns · benchmarking", node: (
+        { id: "bench", title: tr("Vulnerabilidades mais comuns · benchmarking"), node: (
           <table className="t">
             <thead><tr><th>{tr("Categoria")}</th><th>{T.unitsShort}</th><th>{tr("Prev.")}</th><th>{tr("Ocorr.")}</th><th>{tr("Pior")}</th></tr></thead>
             <tbody>
@@ -231,7 +231,7 @@ export default function Overview({ mode, onReport }) {
             </tbody>
           </table>
         ) },
-        { id: "cvebase", title: "Base de CVEs · mais relevantes", node: (
+        { id: "cvebase", title: tr("Base de CVEs · mais relevantes"), node: (
           <>
             <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
               {cve.distinct} {tr("CVEs ·")} {cve.kev} {tr("em KEV ·")} {cve.high_epss} {tr("com EPSS ≥ 50% · base local:")} <b>{cveSt?.count ?? "—"}</b>
@@ -255,7 +255,7 @@ export default function Overview({ mode, onReport }) {
             </table>
           </>
         ) },
-        { id: "recent", title: "CVEs recentes · feed de notícias", wide: true, node: (
+        { id: "recent", title: tr("CVEs recentes · feed de notícias"), wide: true, node: (
           recent.length === 0
             ? <p className="muted">{tr("Sem CVEs recentes. Baixe a base completa em")} <b>{tr("Administração › Base de CVEs")}</b>.</p>
             : (
@@ -277,7 +277,7 @@ export default function Overview({ mode, onReport }) {
                 {recent.length > 8 && (
                   <button className="btn" style={{ marginTop: 8, padding: "4px 11px" }}
                     onClick={() => setRecentAll((v) => !v)}>
-                    {recentAll ? "▲ Mostrar menos" : `▼ Mostrar todos (${recent.length})`}
+                    {recentAll ? tr("▲ Mostrar menos") : `▼ Mostrar todos (${recent.length})`}
                   </button>
                 )}
               </>

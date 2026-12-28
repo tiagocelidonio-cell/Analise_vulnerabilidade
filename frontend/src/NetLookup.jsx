@@ -14,7 +14,7 @@ function Chips({ items, color = "#1c476b" }) {
 }
 
 function RecordRows({ recs }) {
-  const order = ["A", "AAAA", "CNAME", "www_CNAME", "MX", "NS", "TXT", "SOA", "CAA", "DMARC"];
+  const order = ["A", "AAAA", "CNAME", "www_CNAME", "MX", "NS", "TXT", "SOA", "CAA", tr("DMARC")];
   return (
     <table className="t">
       <thead><tr><th style={{ width: 110 }}>{tr("Tipo")}</th><th>{tr("Registros")}</th></tr></thead>
@@ -59,7 +59,7 @@ export default function NetLookup() {
     finally { setBusy(false); }
   }
 
-  const Bool = ({ v, yes = "sim", no = "não" }) => (
+  const Bool = ({ v, yes = tr("sim"), no = tr("não") }) => (
     <span style={{ color: v ? "#15803d" : "#b91c1c", fontWeight: 700 }}>{v ? yes : no}</span>
   );
 

@@ -14,27 +14,27 @@ function scoreColor(score) {
   return "#15803d";                  // baixo
 }
 function scoreLabel(s) {
-  if (s >= 20) return "Crítico";
+  if (s >= 20) return tr("Crítico");
   if (s >= 15) return "Alto";
   if (s >= 10) return "Elevado";
   if (s >= 5) return "Moderado";
   return "Baixo";
 }
 const LEVELS = [
-  { key: "critico", label: "Crítico", color: "#7f1d1d" },
-  { key: "alto", label: "Alto", color: "#b91c1c" },
+  { key: "critico", label: tr("Crítico"), color: "#7f1d1d" },
+  { key: "alto", label: tr("Alto"), color: "#b91c1c" },
   { key: "elevado", label: "Elevado", color: "#c2410c" },
   { key: "moderado", label: "Moderado", color: "#a16207" },
-  { key: "baixo", label: "Baixo", color: "#15803d" },
+  { key: "baixo", label: tr("Baixo"), color: "#15803d" },
 ];
 // Ciclo de vida do achado (espelha FINDING_STATUS do App.jsx).
 const STATUS = [
   { k: "open", l: "Aberto", c: "#c2410c" },
   { k: "confirmed", l: "Confirmado", c: "#b91c1c" },
-  { k: "in_progress", l: "Em correção", c: "#1c476b" },
+  { k: "in_progress", l: tr("Em correção"), c: "#1c476b" },
   { k: "mitigated", l: "Mitigado", c: "#0d9488" },
   { k: "fixed", l: "Corrigido", c: "#15803d" },
-  { k: "accepted", l: "Risco aceito", c: "#6b7280" },
+  { k: "accepted", l: tr("Risco aceito"), c: "#6b7280" },
   { k: "false_positive", l: "Falso-positivo", c: "#94a3b8" },
 ];
 const STATUS_MAP = Object.fromEntries(STATUS.map((s) => [s.k, s]));
@@ -153,11 +153,11 @@ function TrendArea({ points }) {
 }
 
 const SEV_OPTS = [
-  { v: "info", l: "Tudo (inclui informativos)" },
-  { v: "low", l: "Baixo ou acima" },
-  { v: "medium", l: "Médio ou acima" },
-  { v: "high", l: "Alto ou acima" },
-  { v: "critical", l: "Só crítico" },
+  { v: "info", l: tr("Tudo (inclui informativos)") },
+  { v: "low", l: tr("Baixo ou acima") },
+  { v: "medium", l: tr("Médio ou acima") },
+  { v: "high", l: tr("Alto ou acima") },
+  { v: "critical", l: tr("Só crítico") },
 ];
 
 function ReportConfig({ engagement, onClose }) {
@@ -183,7 +183,7 @@ function ReportConfig({ engagement, onClose }) {
         const data = await api.topology(engagement.id);
         const png = await captureTopologyPng(data);
         await api.saveTopologyImage(engagement.id, png || "");
-        if (!png) setNote("Sem dados de topologia — o relatório sai sem o desenho.");
+        if (!png) setNote(tr("Sem dados de topologia — o relatório sai sem o desenho."));
       }
       const url = kind === "pdf"
         ? api.reportPdfUrl(engagement.id, opt)
@@ -206,18 +206,18 @@ function ReportConfig({ engagement, onClose }) {
           {SEV_OPTS.map((s) => <option key={s.v} value={s.v}>{s.l}</option>)}
         </select>
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 6 }}>
-          {chk("methodology", "Incluir introdução / metodologia / aviso legal")}
-          {chk("matrix", "Incluir matriz de risco")}
-          {chk("targets", "Incluir seção de alvos identificados")}
-          {chk("evidence", "Incluir evidências (saída bruta)")}
-          {chk("topology_image", "Incluir desenho da topologia")}
+          {chk("methodology", tr("Incluir introdução / metodologia / aviso legal"))}
+          {chk("matrix", tr("Incluir matriz de risco"))}
+          {chk("targets", tr("Incluir seção de alvos identificados"))}
+          {chk("evidence", tr("Incluir evidências (saída bruta)"))}
+          {chk("topology_image", tr("Incluir desenho da topologia"))}
         </div>
         {note && <div className="info" style={{ marginTop: 8 }}>{note}</div>}
         <div className="modalFoot">
           <button className="btn" disabled={!!busy} onClick={() => open("html")}>
-            {busy === "html" ? "Preparando…" : "Preview"}</button>
+            {busy === "html" ? tr("Preparando…") : tr("Preview")}</button>
           <button className="btn primary" disabled={!!busy} onClick={() => open("pdf")}>
-            {busy === "pdf" ? "Preparando…" : "Baixar PDF"}</button>
+            {busy === "pdf" ? tr("Preparando…") : tr("Baixar PDF")}</button>
         </div>
       </div>
     </div>
@@ -282,9 +282,9 @@ export default function Dashboard({ engagement }) {
         <div>
           <h1 style={{ margin: 0, fontSize: 24 }}>{tr("Painel de risco —")} {data.engagement.client_name}</h1>
           <div className="muted" style={{ fontSize: 13, marginTop: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span>{data.engagement.name}{mon.enabled ? " · monitoramento contínuo ativo" : ""}</span>
+            <span>{data.engagement.name}{mon.enabled ? tr(" · monitoramento contínuo ativo") : ""}</span>
             {(() => {
-              const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
+              const BV = { critical: [tr("Crítico"), "#7f1d1d"], high: [tr("Alto"), "#b91c1c"], medium: [tr("Médio"), "#c2410c"], low: [tr("Baixo"), "#15803d"] };
               const [lbl, col] = BV[data.engagement.business_value] || BV.medium;
               return <span className="vbadge" style={{ background: col }} title={tr("Valor de negócio do ativo (Prioritize — Assign value)")}>{tr("◈ Valor:")} {lbl}</span>;
             })()}
@@ -298,17 +298,17 @@ export default function Dashboard({ engagement }) {
 
       {/* Faixa de KPIs */}
       <div className="dgrid">
-        <Kpi label="Score de risco" value={data.avg_score} color={scoreColor(data.avg_score)}
+        <Kpi label={tr("Score de risco")} value={data.avg_score} color={scoreColor(data.avg_score)}
           gauge={(data.avg_score / 25) * 100} tag={scoreLabel(data.avg_score)} tagColor={scoreColor(data.avg_score)} />
-        <Kpi label="Achados abertos" value={openCount} sub={`de ${data.total} no total`} />
-        <Kpi label="Crítico + alto" value={critAlto} color={critAlto ? "#b91c1c" : undefined}
+        <Kpi label={tr("Achados abertos")} value={openCount} sub={`de ${data.total} no total`} />
+        <Kpi label={tr("Crítico + alto")} value={critAlto} color={critAlto ? "#b91c1c" : undefined}
           sub={data.total ? `${Math.round((critAlto / data.total) * 100)}% do total` : "—"} />
-        <Kpi label="Explorados (KEV)" value={data.kev_count} color={data.kev_count ? "#7f1d1d" : undefined}
-          tag={data.kev_count ? "exploração ativa" : undefined} tagColor="#b91c1c" />
+        <Kpi label={tr("Explorados (KEV)")} value={data.kev_count} color={data.kev_count ? "#7f1d1d" : undefined}
+          tag={data.kev_count ? tr("exploração ativa") : undefined} tagColor="#b91c1c" />
         <Kpi label="MTTR" value={mttr != null ? `${mttr}d` : "—"}
-          sub={mttr != null ? "tempo médio de correção" : "sem correções ainda"} />
-        <Kpi label="Sem responsáveis" value={unassigned} color={unassigned ? "#c2410c" : "#15803d"}
-          sub={unassigned ? "atribuir dono" : "tudo atribuído"} />
+          sub={mttr != null ? tr("tempo médio de correção") : tr("sem correções ainda")} />
+        <Kpi label={tr("Sem responsáveis")} value={unassigned} color={unassigned ? "#c2410c" : "#15803d"}
+          sub={unassigned ? tr("atribuir dono") : tr("tudo atribuído")} />
       </div>
 
       {(data.sla_overdue > 0 || data.accept_expired > 0) && (
@@ -323,10 +323,10 @@ export default function Dashboard({ engagement }) {
 
       {/* Painéis de detalhe — personalizáveis (arraste/oculte, salvo no navegador) */}
       <CustomDashboard storageKey={`dash:${engagement.id}`} widgets={[
-        { id: "nivel", title: "Distribuição por nível de risco", node: (
+        { id: "nivel", title: tr("Distribuição por nível de risco"), node: (
           <Donut byLevel={data.by_level} total={data.total} />
         ) },
-        { id: "tend", title: "Tendência de exposição", node: (
+        { id: "tend", title: tr("Tendência de exposição"), node: (
           <>
             <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 4 }}>
               <label className="check" style={{ fontSize: 12 }}>
@@ -362,7 +362,7 @@ export default function Dashboard({ engagement }) {
             )}
           </>
         ) },
-        { id: "ciclo", title: "Ciclo de vida dos achados", node: (
+        { id: "ciclo", title: tr("Ciclo de vida dos achados"), node: (
           <div className="statusbar">
             {STATUS.map((s) => {
               const n = statusDist[s.k] || 0;
@@ -376,7 +376,7 @@ export default function Dashboard({ engagement }) {
             })}
           </div>
         ) },
-        { id: "matriz", title: "Matriz de risco · probabilidade × impacto", node: (
+        { id: "matriz", title: tr("Matriz de risco · probabilidade × impacto"), node: (
           <>
             <RiskMatrix matrix={data.matrix} />
             <div className="legend" style={{ marginTop: 10 }}>
@@ -384,7 +384,7 @@ export default function Dashboard({ engagement }) {
             </div>
           </>
         ) },
-        { id: "fila", title: "Fila de remediação priorizada", wide: true, node: (
+        { id: "fila", title: tr("Fila de remediação priorizada"), wide: true, node: (
           <>
             <p className="muted" style={{ margin: "0 0 8px", fontWeight: 400, fontSize: 12 }}>{tr("Ordenada por risco — probabilidade × impacto.")}</p>
             <table className="t">
@@ -417,17 +417,17 @@ export default function Dashboard({ engagement }) {
             </table>
           </>
         ) },
-        { id: "surf", title: "Superfície de ataque", wide: true, node: (
+        { id: "surf", title: tr("Superfície de ataque"), wide: true, node: (
           <div className="dgrid surf">
-            <Kpi label="Domínios" value={sc.domains ?? "—"} />
-            <Kpi label="Subdomínios" value={sc.subdomains ?? "—"} />
+            <Kpi label={tr("Domínios")} value={sc.domains ?? "—"} />
+            <Kpi label={tr("Subdomínios")} value={sc.subdomains ?? "—"} />
             <Kpi label="IPs" value={sc.ips ?? "—"} />
-            <Kpi label="Serviços" value={sc.services ?? "—"} />
-            <Kpi label="Serviços web" value={sc.web_services ?? "—"} />
+            <Kpi label={tr("Serviços")} value={sc.services ?? "—"} />
+            <Kpi label={tr("Serviços web")} value={sc.web_services ?? "—"} />
             <Kpi label="E-mails" value={sc.emails ?? "—"} />
           </div>
         ) },
-        { id: "tech", title: "Mapa de tecnologias", node: (
+        { id: "tech", title: tr("Mapa de tecnologias"), node: (
           (surf?.tech_map || []).length === 0
             ? <p className="muted">{tr("Sem tecnologias ainda. Rode uma")} <b>{tr("Varredura Web")}</b> {tr("ou")} <b>{tr("Reconhecimento Web")}</b>.</p>
             : (
@@ -445,7 +445,7 @@ export default function Dashboard({ engagement }) {
               </table>
             )
         ) },
-        { id: "cves", title: "CVEs potenciais · por tecnologia", node: (
+        { id: "cves", title: tr("CVEs potenciais · por tecnologia"), node: (
           !rel ? <p className="muted">{tr("Carregando…")}</p>
             : (rel.matches || []).length === 0 ? (
               <p className="muted">

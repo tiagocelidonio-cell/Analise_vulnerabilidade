@@ -8,7 +8,7 @@ import { fmtDateTime } from "./branding.js";
 // Tela de Relatórios: relatório consolidado (PDF/preview) + exportações CSV.
 export default function Reports({ me, onBack }) {
   const isAdmin = me?.role === "admin";
-  const scopeLabel = isAdmin ? "todos os clientes" : "meus clientes";
+  const scopeLabel = isAdmin ? tr("todos os clientes") : tr("meus clientes");
   const [d, setD] = useState(null);
   const [engs, setEngs] = useState([]);
   const [err, setErr] = useState("");
@@ -28,32 +28,32 @@ export default function Reports({ me, onBack }) {
   function exportClients() {
     downloadCsv("clientes_resumo.csv", d.top_clients || [], [
       { label: "Cliente", key: "client" },
-      { label: "Achados", key: "total" },
-      { label: "Crítico/Alto", key: "crit_high" },
-      { label: "Score médio", key: "avg_score" },
+      { label: tr("Achados"), key: "total" },
+      { label: tr("Crítico/Alto"), key: "crit_high" },
+      { label: tr("Score médio"), key: "avg_score" },
     ]);
   }
   function exportBenchmark() {
     downloadCsv("benchmarking.csv", d.benchmark || [], [
-      { label: "Categoria", key: "category" },
+      { label: tr("Categoria"), key: "category" },
       { label: "Clientes", key: "clients" },
-      { label: "Prevalência (%)", key: "prevalence" },
-      { label: "Ocorrências", key: "occurrences" },
-      { label: "Pior severidade", key: "worst_severity" },
+      { label: tr("Prevalência (%)"), key: "prevalence" },
+      { label: tr("Ocorrências"), key: "occurrences" },
+      { label: tr("Pior severidade"), key: "worst_severity" },
     ]);
   }
   function exportCves() {
     downloadCsv("base_cves.csv", (d.cve_stats || {}).top || [], [
-      { label: "CVE", key: "cve_id" },
+      { label: tr("CVE"), key: "cve_id" },
       { label: "Clientes", key: "clients" },
-      { label: "Prevalência (%)", key: "prevalence" },
-      { label: "CVSS", key: "cvss" },
-      { label: "EPSS", get: (c) => (c.epss != null ? Math.round(c.epss * 100) + "%" : "") },
-      { label: "KEV", get: (c) => (c.in_kev ? "SIM" : "") },
+      { label: tr("Prevalência (%)"), key: "prevalence" },
+      { label: tr("CVSS"), key: "cvss" },
+      { label: tr("EPSS"), get: (c) => (c.epss != null ? Math.round(c.epss * 100) + "%" : "") },
+      { label: tr("KEV"), get: (c) => (c.in_kev ? "SIM" : "") },
     ]);
   }
   async function exportAllFindings() {
-    setBusy("Reunindo achados de todos os clientes…");
+    setBusy(tr("Reunindo achados de todos os clientes…"));
     try {
       const rows = [];
       for (const e of engs) {
@@ -73,12 +73,12 @@ export default function Reports({ me, onBack }) {
       }
       downloadCsv("achados_todos_clientes.csv", rows, [
         { label: "Cliente", key: "cliente" }, { label: "Engajamento", key: "engajamento" },
-        { label: "Severidade", key: "severity" }, { label: "Alvo", key: "target" },
-        { label: "Serviço", key: "service" }, { label: "Achado", key: "title" },
-        { label: "CVSS", key: "cvss" }, { label: "EPSS", key: "epss" },
-        { label: "KEV", key: "kev" }, { label: "CVEs", key: "cves" },
-        { label: "Confiança", key: "confianca" }, { label: "Recomendação", key: "recomendacao" },
-        { label: "Data", key: "data" },
+        { label: tr("Severidade"), key: "severity" }, { label: tr("Alvo"), key: "target" },
+        { label: tr("Serviço"), key: "service" }, { label: tr("Achado"), key: "title" },
+        { label: tr("CVSS"), key: "cvss" }, { label: tr("EPSS"), key: "epss" },
+        { label: tr("KEV"), key: "kev" }, { label: tr("CVEs"), key: "cves" },
+        { label: tr("Confiança"), key: "confianca" }, { label: tr("Recomendação"), key: "recomendacao" },
+        { label: tr("Data"), key: "data" },
       ]);
       setBusy("");
     } catch (e) { setErr(e.message); setBusy(""); }
@@ -92,8 +92,8 @@ export default function Reports({ me, onBack }) {
           <h2>{tr("Relatórios")}</h2>
           <p className="muted">
             {tr("Consolidação e exportação de dados —")} {isAdmin
-              ? "de todos os clientes da plataforma."
-              : "dos clientes que você cadastrou."}
+              ? tr("de todos os clientes da plataforma.")
+              : tr("dos clientes que você cadastrou.")}
           </p>
         </div>
       </div>

@@ -8,8 +8,8 @@ const SCAN = ["port_scan", "http_probe", "web_content"];
 function Badge({ status }) {
   const map = {
     pendente: { t: "pendente", c: "#334155" },
-    rodando: { t: "em andamento", c: "#a16207" },
-    concluido: { t: "concluído", c: "#15803d" },
+    rodando: { t: tr("em andamento"), c: "#a16207" },
+    concluido: { t: tr("concluído"), c: "#15803d" },
   };
   const s = map[status] || map.pendente;
   return <span className="pill" style={{ background: s.c }}>{s.t}</span>;
@@ -77,7 +77,7 @@ export default function Playbook({ engagement }) {
 
   async function runValidate(intrusive) {
     if (intrusive && !window.confirm(
-      "Validação INTRUSIVA (não-destrutiva). Confirme autorização por escrito do cliente."
+      tr("Validação INTRUSIVA (não-destrutiva). Confirme autorização por escrito do cliente.")
     )) return;
     setMsg(""); setBusy("exploit");
     try {
@@ -113,12 +113,12 @@ export default function Playbook({ engagement }) {
   const findingsN = findings.length;
 
   const BUSY_LABEL = {
-    recon: "Reconhecimento", scan: "Varredura", exploit: "Exploração",
-    post: "Pós-exploração", retest: "Reteste",
+    recon: tr("Reconhecimento"), scan: tr("Varredura"), exploit: tr("Exploração"),
+    post: tr("Pós-exploração"), retest: tr("Reteste"),
   };
   const runningScan = scans.find((s) => ["queued", "running"].includes(s.status));
   const activity = BUSY_LABEL[busy]
-    || (runningScan ? `Varredura (${runningScan.progress || 0}% · ${runningScan.phase || "na fila"})` : null);
+    || (runningScan ? (tr("Varredura (") + (runningScan.progress || 0) + "% · " + (runningScan.phase || tr("na fila")) + ")") : null);
   const donePhases = [reconStatus === "concluido", scanStatus === "concluido",
     exploitDone, !!post, findingsN > 0, retestDone].filter(Boolean).length;
 
@@ -154,7 +154,7 @@ export default function Playbook({ engagement }) {
       )}
 
       <Phase n="1" title={tr("Reconhecimento")} status={reconStatus}
-        desc="OSINT, subdomínios e IPs associados">
+        desc={tr("OSINT, subdomínios e IPs associados")}>
         <button className="btn primary" disabled={busy === "recon"}
           onClick={() => runScan(RECON, "recon")}>
           {busy === "recon" ? "Iniciando…" : "Executar"}
@@ -168,7 +168,7 @@ export default function Playbook({ engagement }) {
       </Phase>
 
       <Phase n="2" title={tr("Varredura e Enumeração")} status={scanStatus}
-        desc="Portas, serviços, web e automação/OT (IoT)">
+        desc={tr("Portas, serviços, web e automação/OT (IoT)")}>
         <button className="btn primary" disabled={busy === "scan"}
           onClick={() => runScan(SCAN, "scan")}>
           {busy === "scan" ? "Iniciando…" : "Executar"}
@@ -176,11 +176,11 @@ export default function Playbook({ engagement }) {
       </Phase>
 
       <Phase n="3" title={tr("Exploração")} status={exploitDone ? "concluido" : "pendente"}
-        desc="Prova as falhas, sem DoS">
+        desc={tr("Prova as falhas, sem DoS")}>
         <div className="row">
           <button className="btn primary" disabled={busy === "exploit"}
             onClick={() => runValidate(false)}>
-            {busy === "exploit" ? "Executando…" : "Exploração"}
+            {busy === "exploit" ? "Executando…" : tr("Exploração")}
           </button>
           {engagement.allow_intrusive && (
             <button className="btn danger" disabled={busy === "exploit"}
@@ -215,9 +215,9 @@ export default function Playbook({ engagement }) {
       </Phase>
 
       <Phase n="4" title={tr("Pós-Exploração")} status={post ? "concluido" : "pendente"}
-        desc="Mapa de impacto e movimentação lateral (guiado)">
+        desc={tr("Mapa de impacto e movimentação lateral (guiado)")}>
         <button className="btn primary" disabled={busy === "post"} onClick={runPost}>
-          {busy === "post" ? "Analisando…" : "Gerar mapa de impacto"}
+          {busy === "post" ? "Analisando…" : tr("Gerar mapa de impacto")}
         </button>
         {post && (
           <div style={{ marginTop: 10 }}>
@@ -237,7 +237,7 @@ export default function Playbook({ engagement }) {
       </Phase>
 
       <Phase n="5" title={tr("Relatório e Mitigação")} status={findingsN ? "concluido" : "pendente"}
-        desc="PDF executivo e técnico">
+        desc={tr("PDF executivo e técnico")}>
         <div className="row">
           <a className="btn" href={api.reportHtmlUrl(engagement.id)} target="_blank" rel="noreferrer">{tr("Preview")}</a>
           <a className="btn primary" href={api.reportPdfUrl(engagement.id)}>{tr("Baixar PDF")}</a>
@@ -245,7 +245,7 @@ export default function Playbook({ engagement }) {
       </Phase>
 
       <Phase n="6" title={tr("Reteste")} status={retestDone ? "concluido" : "pendente"}
-        desc="Confirma o que foi corrigido">
+        desc={tr("Confirma o que foi corrigido")}>
         <button className="btn primary" disabled={busy === "retest"} onClick={runRetest}>
           {busy === "retest" ? "Retestando…" : "Executar"}
         </button>

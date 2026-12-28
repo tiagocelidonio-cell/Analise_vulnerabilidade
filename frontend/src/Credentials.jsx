@@ -24,16 +24,16 @@ export default function Credentials() {
       const body = { name: editing.name, kind: editing.kind, content: editing.content };
       if (editing.id) await api.updateWordlist(editing.id, body);
       else await api.createWordlist(body);
-      setEditing(null); setMsg("Lista salva."); await load();
+      setEditing(null); setMsg(tr("Lista salva.")); await load();
     } catch (e) { setErr(e.message); }
   }
   async function remove(l) {
-    if (!window.confirm(`Excluir a lista "${l.name}"?`)) return;
+    if (!window.confirm((tr("Excluir a lista \"") + (l.name) + "\"?"))) return;
     try { await api.deleteWordlist(l.id); await load(); } catch (e) { setErr(e.message); }
   }
   function dup(l) {
     api.getWordlist(l.id).then((full) =>
-      setEditing({ name: full.name + " (cópia)", kind: full.kind, content: full.content }))
+      setEditing({ name: full.name + tr(" (cópia)"), kind: full.kind, content: full.content }))
       .catch((e) => setErr(e.message));
   }
 
@@ -56,7 +56,7 @@ export default function Credentials() {
               <td>{l.name}</td>
               <td><span className="pill" style={{ background: "#334155", fontSize: 10 }}>{l.kind}</span></td>
               <td>{l.count}</td>
-              <td>{l.builtin ? <span className="pill" style={{ background: "#1c476b", fontSize: 10 }}>{tr("público")}</span> : "própria"}</td>
+              <td>{l.builtin ? <span className="pill" style={{ background: "#1c476b", fontSize: 10 }}>{tr("público")}</span> : tr("própria")}</td>
               <td className="row">
                 <button className="btn" onClick={() => dup(l)} title={tr("Duplicar")}>{tr("Duplicar")}</button>
                 {!l.builtin && <button className="btn" onClick={() => edit(l)}>{tr("Editar")}</button>}
@@ -72,7 +72,7 @@ export default function Credentials() {
         <div className="modalOverlay" onClick={() => setEditing(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modalHead">
-              <h2 style={{ margin: 0 }}>{editing.id ? (editing.builtin ? "Lista pública" : "Editar lista") : "Nova lista"}</h2>
+              <h2 style={{ margin: 0 }}>{editing.id ? (editing.builtin ? tr("Lista pública") : tr("Editar lista")) : tr("Nova lista")}</h2>
               <button className="btn" onClick={() => setEditing(null)}>✕</button>
             </div>
             <div className="row">

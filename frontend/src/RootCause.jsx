@@ -4,7 +4,7 @@ import { api } from "./api.js";
 
 // Causa-raiz (etapa Improve): agrupa achados pela mesma origem para corrigir
 // uma vez e resolver vários. Vem ordenado do backend pelo que mais rende.
-const SEV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#a16207"], info: ["Info", "#64748b"] };
+const SEV = { critical: [tr("Crítico"), "#7f1d1d"], high: [tr("Alto"), "#b91c1c"], medium: [tr("Médio"), "#c2410c"], low: [tr("Baixo"), "#a16207"], info: ["Info", "#64748b"] };
 
 export default function RootCause({ engagement, onOpen }) {
   const [d, setD] = useState(null);
@@ -48,7 +48,7 @@ export default function RootCause({ engagement, onOpen }) {
                 <div style={{ flex: 1, minWidth: 220 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <span className="sevpill" style={{ background: g.kind === "cve" ? "#0d9488" : "#475569", fontSize: 10 }}>
-                      {g.kind === "cve" ? "CVE" : "Categoria"}</span>
+                      {g.kind === "cve" ? tr("CVE") : tr("Categoria")}</span>
                     <b style={{ fontSize: 14 }}>{g.label}</b>
                     <span className="sevpill" style={{ background: sv[1], fontSize: 10 }}>{sv[0]}</span>
                   </div>
@@ -59,7 +59,7 @@ export default function RootCause({ engagement, onOpen }) {
                     {g.findings} <span className="muted" style={{ fontSize: 12, fontWeight: 400 }}>{tr("achados")}</span>
                   </div>
                   <div className="muted" style={{ fontSize: 12 }}>
-                    {g.assets} {tr("ativo(s) ·")} {g.open > 0 ? <b style={{ color: "#c2410c" }}>{g.open} {tr("aberto(s)")}</b> : "0 abertos"}
+                    {g.assets} {tr("ativo(s) ·")} {g.open > 0 ? <b style={{ color: "#c2410c" }}>{g.open} {tr("aberto(s)")}</b> : tr("0 abertos")}
                   </div>
                   <div className="bartrack" style={{ marginTop: 6, width: 150, marginLeft: "auto" }}>
                     <div className="barfill" style={{ width: `${(g.findings / maxF) * 100}%`, background: sv[1] }} />
@@ -68,7 +68,7 @@ export default function RootCause({ engagement, onOpen }) {
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                 <button className="btn" style={{ padding: "4px 10px", fontSize: 12 }} onClick={() => toggle(g.key)}>
-                  {isOpen ? "Ocultar ativos" : `Ver ${g.assets} ativo(s)`}
+                  {isOpen ? tr("Ocultar ativos") : `Ver ${g.assets} ativo(s)`}
                 </button>
                 {onOpen && (
                   <button className="btn" style={{ padding: "4px 10px", fontSize: 12 }} onClick={() => onOpen("remed")}>

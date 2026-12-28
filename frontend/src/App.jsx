@@ -3,7 +3,7 @@ import { api, getToken } from "./api.js";
 import { branding, onBrandingChange, fmtDate, fmtDateTime } from "./branding.js";
 import Icon from "./Icon.jsx";
 import LangSwitcher from "./LangSwitcher.jsx";
-import {t, useLang, tr } from "./i18n.js";
+import {t, useLang, tr, lang } from "./i18n.js";
 import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
 import Assets from "./Assets.jsx";
@@ -14,10 +14,10 @@ import Documents from "./Documents.jsx";
 import { terms } from "./terms.js";
 // Valor de negócio do ativo (Prioritize "Assign value" da Gartner).
 const BUSINESS_VALUE = [
-  { k: "critical", l: "Crítico", c: "#7f1d1d" },
-  { k: "high", l: "Alto", c: "#b91c1c" },
-  { k: "medium", l: "Médio", c: "#c2410c" },
-  { k: "low", l: "Baixo", c: "#15803d" },
+  { k: "critical", l: tr("Crítico"), c: "#7f1d1d" },
+  { k: "high", l: tr("Alto"), c: "#b91c1c" },
+  { k: "medium", l: tr("Médio"), c: "#c2410c" },
+  { k: "low", l: tr("Baixo"), c: "#15803d" },
 ];
 const bvMeta = (k) => BUSINESS_VALUE.find((v) => v.k === k) || BUSINESS_VALUE[2];
 import Topology from "./Topology.jsx";
@@ -34,50 +34,49 @@ import Login from "./Login.jsx";
 
 const SEV_ORDER = ["critical", "high", "medium", "low", "info"];
 const ENGAGEMENT_TYPES = [
-  { v: "vuln_analysis", l: "Análise de Vulnerabilidades" },
-  { v: "pentest_blackbox", l: "Pentest Blackbox" },
-  { v: "pentest_graybox", l: "Pentest Graybox" },
-  { v: "pentest_whitebox", l: "Pentest Whitebox" },
-  { v: "pentest_internal", l: "Pentest Interno / Rede" },
+  { v: "vuln_analysis", l: tr("Análise de Vulnerabilidades") },
+  { v: "pentest_blackbox", l: tr("Pentest Blackbox") },
+  { v: "pentest_graybox", l: tr("Pentest Graybox") },
+  { v: "pentest_whitebox", l: tr("Pentest Whitebox") },
+  { v: "pentest_internal", l: tr("Pentest Interno / Rede") },
   { v: "wireless", l: "Wireless" },
-  { v: "red_team", l: "Red Team" },
+  { v: "red_team", l: tr("Red Team") },
 ];
 const ENG_TYPE_LABEL = Object.fromEntries(ENGAGEMENT_TYPES.map((t) => [t.v, t.l]));
 const FINDING_STATUS = [
   { v: "open", l: "Aberto", c: "#334155" },
   { v: "confirmed", l: "Confirmado", c: "#b45309" },
-  { v: "in_progress", l: "Em correção", c: "#1c476b" },
+  { v: "in_progress", l: tr("Em correção"), c: "#1c476b" },
   { v: "fixed", l: "Corrigido", c: "#15803d" },
-  { v: "accepted", l: "Risco aceito", c: "#6b7280" },
+  { v: "accepted", l: tr("Risco aceito"), c: "#6b7280" },
   { v: "false_positive", l: "Falso-positivo", c: "#475569" },
 ];
 const FSTATUS = Object.fromEntries(FINDING_STATUS.map((s) => [s.v, s]));
 const STATUS_PT = {
-  queued: "na fila", running: "em andamento", completed: "concluído",
-  failed: "falhou", cancelled: "cancelado", paused: "pausado",
+  queued: tr("na fila"), running: tr("em andamento"), completed: tr("concluído"),
+  failed: tr("falhou"), cancelled: tr("cancelado"), paused: "pausado",
 };
 const COLLECTOR_LABEL = {
-  port_scan: "Descoberta de Portas", http_probe: "Reconhecimento Web",
-  web_content: "Conteúdo Exposto", web_vuln: "Verificação de Vulnerabilidades",
-  subdomain_enum: "Enumeração de Ativos", wayback: "Arquivos Históricos",
-  google_dorks: "Busca por Exposições", validate: "Validação (SAFE)",
-  validate_intrusive: "Validação avançada", tech_detect: "Tecnologias",
-  osint: "OSINT", screenshot: "Captura de Tela", leaks: "Vazamentos",
-  ot_scan: "Inventário OT/IoT",
+  port_scan: tr("Descoberta de Portas"), http_probe: tr("Reconhecimento Web"),
+  web_content: tr("Conteúdo Exposto"), web_vuln: tr("Verificação de Vulnerabilidades"),
+  subdomain_enum: tr("Enumeração de Ativos"), wayback: tr("Arquivos Históricos"),
+  google_dorks: tr("Busca por Exposições"), validate: tr("Validação (SAFE)"),
+  validate_intrusive: tr("Validação avançada"), tech_detect: tr("Tecnologias"),
+  osint: tr("OSINT"), screenshot: tr("Captura de Tela"), leaks: tr("Vazamentos"),
+  ot_scan: tr("Inventário OT/IoT"),
 };
 function agoText(ts) {
   if (!ts) return null;
   const s = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 1000));
-  if (s < 60) return `há ${s}s`;
-  if (s < 3600) return `há ${Math.floor(s / 60)}min`;
-  return `há ${Math.floor(s / 3600)}h`;
+  const v = s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}min` : `${Math.floor(s / 3600)}h`;
+  return lang === "en" ? `${v} ago` : (tr("há ") + (v));
 }
 function secsSince(ts) {
   if (!ts) return null;
   return (Date.now() - new Date(ts).getTime()) / 1000;
 }
 function scanTypeLabel(collectors) {
-  if (!collectors || !collectors.length) return "padrão";
+  if (!collectors || !collectors.length) return tr("padrão");
   return collectors.map((c) => COLLECTOR_LABEL[c] || c).join(" + ");
 }
 const SEV_COLOR = {
@@ -235,16 +234,16 @@ function NewScan({ engagement, onStarted }) {
 // Classificacao FUNCIONAL dos achados por tipo (para agrupar na aba Achados).
 const TYPE_ORDER = ["vuln", "ports", "web", "tech", "assets", "emails", "exposure", "ot", "leaks", "other"];
 const TYPE_LABEL = {
-  vuln: "Vulnerabilidades (CVE)",
-  ports: "Portas abertas / serviços",
-  web: "Serviços web / integrações",
-  tech: "Tecnologias",
-  assets: "Subdomínios e ativos",
+  vuln: tr("Vulnerabilidades (CVE)"),
+  ports: tr("Portas abertas / serviços"),
+  web: tr("Serviços web / integrações"),
+  tech: tr("Tecnologias"),
+  assets: tr("Subdomínios e ativos"),
   emails: "E-mails",
-  exposure: "Exposições e configuração",
-  ot: "OT / IoT",
-  leaks: "Vazamentos",
-  other: "Outras informações",
+  exposure: tr("Exposições e configuração"),
+  ot: tr("OT / IoT"),
+  leaks: tr("Vazamentos"),
+  other: tr("Outras informações"),
 };
 const TYPE_ICON = {
   vuln: "k_vuln", ports: "k_ports", web: "k_web", tech: "k_tech", assets: "k_assets",
@@ -361,8 +360,8 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
             </div>
             <p className="muted">
               {tr("Visto")} {f.times_seen || 1}{tr("x")}
-              {f.last_seen && ` · última vez ${new Date(f.last_seen).toLocaleString()}`}
-              {f.times_seen > 1 && " — a vulnerabilidade PERSISTE após rescan."}
+              {f.last_seen && (tr(" · última vez ") + (new Date(f.last_seen).toLocaleString()))}
+              {f.times_seen > 1 && tr(" — a vulnerabilidade PERSISTE após rescan.")}
             </p>
             {f.cve_ids?.length > 0 && (
               <p><b>{tr("CVEs:")}</b>{" "}
@@ -423,15 +422,15 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
               if (Array.isArray(d.emails) && d.emails.length) rows.push(["E-mails", d.emails.join(", ")]);
               if (d.server) rows.push(["Servidor", d.server]);
               if (d.banner && d.banner !== `Server: ${d.server || ""}`) rows.push(["Banner", d.banner]);
-              if (d.product || d.version) rows.push(["Produto/versão", `${d.product || ""} ${d.version || ""}`.trim()]);
-              if (Array.isArray(d.technologies) && d.technologies.length) rows.push(["Tecnologias", d.technologies.join(", ")]);
+              if (d.product || d.version) rows.push([tr("Produto/versão"), `${d.product || ""} ${d.version || ""}`.trim()]);
+              if (Array.isArray(d.technologies) && d.technologies.length) rows.push([tr("Tecnologias"), d.technologies.join(", ")]);
               if (d.url) rows.push(["URL", d.url]);
               if (d.path) rows.push(["Caminho", d.path]);
               if (d.status) rows.push(["HTTP", String(d.status)]);
               if (Array.isArray(d.ips) && d.ips.length) rows.push(["IPs", d.ips.join(", ")]);
-              if (Array.isArray(d.domains) && d.domains.length) rows.push(["Domínios", d.domains.slice(0, 30).join(", ")]);
-              if (d.via_port) rows.push(["Porta de resposta", String(d.via_port)]);
-              if (d.cve_source) rows.push(["Fonte do CVE", d.cve_source]);
+              if (Array.isArray(d.domains) && d.domains.length) rows.push([tr("Domínios"), d.domains.slice(0, 30).join(", ")]);
+              if (d.via_port) rows.push([tr("Porta de resposta"), String(d.via_port)]);
+              if (d.cve_source) rows.push([tr("Fonte do CVE"), d.cve_source]);
               if (!rows.length) return null;
               return (
                 <div style={{ margin: "6px 0" }}>
@@ -471,8 +470,8 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
               </div>
             )}
             <p className="muted">{tr("Avaliação:")} {
-              a.model === "cobertura" ? "diagnóstico automático (cobertura do teste)"
-              : a.model === "stub" || !a.model ? "heurística determinística (sem IA configurada)"
+              a.model === "cobertura" ? tr("diagnóstico automático (cobertura do teste)")
+              : a.model === "stub" || !a.model ? tr("heurística determinística (sem IA configurada)")
               : a.model}</p>
             {f.evidences?.map((ev) => (
               <div key={ev.id}>
@@ -485,7 +484,7 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
                       <span className="shotzoom">🔍</span>
                     </button>
                   )
-                  : <pre className="evi">{ev.content || ev.s3_key || "(sem conteudo)"}</pre>}
+                  : <pre className="evi">{ev.content || ev.s3_key || tr("(sem conteudo)")}</pre>}
               </div>
             ))}
           </td>
@@ -583,19 +582,19 @@ function ScopeEditor({ engagement, onSaved, onCancel }) {
 }
 
 const AGENT_KIND = {
-  recon: { l: "Reconhecimento", bg: "#1c476b" },
+  recon: { l: tr("Reconhecimento"), bg: "#1c476b" },
   web: { l: "Web", bg: "#0f766e" },
-  exploit: { l: "Exploração", bg: "#7f1d1d" },
-  validate: { l: "Validação", bg: "#92600a" },
+  exploit: { l: tr("Exploração"), bg: "#7f1d1d" },
+  validate: { l: tr("Validação"), bg: "#92600a" },
 };
 
 function agoLabel(iso) {
   if (!iso) return "";
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (mins < 1) return "agora há pouco";
-  if (mins < 60) return `há ${mins} min`;
+  if (mins < 1) return tr("agora há pouco");
   const h = Math.round(mins / 60);
-  return h < 24 ? `há ${h} h` : `há ${Math.round(h / 24)} d`;
+  const v = mins < 60 ? `${mins} min` : (h < 24 ? `${h} h` : `${Math.round(h / 24)} d`);
+  return lang === "en" ? `${v} ago` : `há ${v}`;
 }
 
 function AgentPanel({ engagement, onRan, onUpdated }) {
@@ -642,7 +641,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
     setLaunched(next);
     try { localStorage.setItem(LKEY, JSON.stringify(next)); } catch { /* ignore */ }
     setReview(null);
-    setFlash(`"${label}" iniciada — acompanhe o progresso na aba Achados.`);
+    setFlash(("\"" + (label) + tr("\" iniciada — acompanhe o progresso na aba Achados.")));
     load();
     onRan && onRan();
   }
@@ -669,7 +668,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
               <span className="pill" style={{ background: k.bg, marginLeft: 8, fontSize: 11 }}>{k.l}</span>
               {a.gated && (
                 <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11 }}>
-                  {locked ? "🔒 requer autorização" : "exploração"}</span>
+                  {locked ? tr("🔒 requer autorização") : tr("exploração")}</span>
               )}
               {ranAt && (
                 <span className="pill" style={{ background: "#0d9488", marginLeft: 6, fontSize: 11 }}>
@@ -685,7 +684,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
           </div>
           <button className={`btn ${ranAt ? "" : "primary"}`} disabled={locked}
             onClick={() => openReview(a)}>
-            {locked ? "bloqueado" : ranAt ? "Rodar de novo" : "Aprovar e revisar"}
+            {locked ? "bloqueado" : ranAt ? tr("Rodar de novo") : tr("Aprovar e revisar")}
           </button>
         </div>
       </div>
@@ -703,7 +702,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
         </div>
         <div style={{ textAlign: "right" }}>
           <button className="btn" onClick={load} disabled={loading}>
-            {loading ? "replanejando…" : "↻ Replanejar"}</button>
+            {loading ? tr("replanejando…") : tr("↻ Replanejar")}</button>
           {plannedAt && !loading && (
             <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
               {tr("plano de")} {plannedAt.toLocaleTimeString("pt-BR")}
@@ -728,9 +727,9 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
               <p style={{ margin: 0 }}>{plan.narrative || plan.summary}</p>
               <span className="pill" style={{ background: plan.engine === "regras" ? "#64748b" : "#0d9488", fontSize: 10, whiteSpace: "nowrap" }}
                 title={plan.engine === "regras"
-                  ? "Sem chave de IA configurada: plano por regras de pentest. Configure a chave Anthropic em Administração para a IA avaliar os achados."
-                  : "A IA avaliou os achados e propôs estas ações, priorizadas e justificadas."}>
-                {plan.engine === "regras" ? "⚙ por regras" : "✦ avaliado pela IA"}
+                  ? tr("Sem chave de IA configurada: plano por regras de pentest. Configure a chave Anthropic em Administração para a IA avaliar os achados.")
+                  : tr("A IA avaliou os achados e propôs estas ações, priorizadas e justificadas.")}>
+                {plan.engine === "regras" ? tr("⚙ por regras") : tr("✦ avaliado pela IA")}
               </span>
             </div>
             {plan.narrative && (
@@ -754,12 +753,12 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
                   const pend = agentPend(ag);
                   const hasDone = (ag.action_ids || []).some((id) => launched[id]);
                   const st = ag.status === "requer_autorizacao" && pend > 0
-                    ? ["#92600a", "🔒 requer autorização"]
+                    ? ["#92600a", tr("🔒 requer autorização")]
                     : pend > 0
                       ? ["#14532d", `${pend} pendente(s)`]
                       : hasDone
-                        ? ["#0d9488", "✓ disparado"]
-                        : ["#334155", "em dia"];
+                        ? ["#0d9488", tr("✓ disparado")]
+                        : ["#334155", tr("em dia")];
                   return (
                     <div key={ag.id} title={`${ag.objetivo}\nPara quando: ${ag.parada}`}
                       style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "8px 12px", minWidth: 150 }}>
@@ -790,7 +789,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
             <div style={{ marginTop: 10 }}>
               <button className="btn" style={{ padding: "4px 10px", fontSize: 12 }}
                 onClick={() => setShowDone((v) => !v)}>
-                {showDone ? "▲ Ocultar" : "▼ Mostrar"} {tr("já disparadas (")}{doneActions.length})
+                {showDone ? tr("▲ Ocultar") : tr("▼ Mostrar")} {tr("já disparadas (")}{doneActions.length})
               </button>
               {showDone && (
                 <div style={{ marginTop: 8 }}>
@@ -849,8 +848,8 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
 
   async function removeEngagement() {
     if (!window.confirm(
-      `Excluir ${T.empresa ? "a unidade" : "o cliente"} "${engagement.client_name}" e TODOS os seus scans, `
-      + `achados e evidências? Esta ação não pode ser desfeita.`
+      ("Excluir " + (T.empresa ? tr("a unidade") : tr("o cliente")) + " \"" + (engagement.client_name) + tr("\" e TODOS os seus scans, "))
+      + (tr("achados e evidências? Esta ação não pode ser desfeita."))
     )) return;
     await api.deleteEngagement(engagement.id);
     onDeleted();
@@ -863,55 +862,55 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
   async function cancelScan(id) {
     markBusy(id, true);
     try { await api.cancelScan(id); }
-    catch (e) { window.alert(`Falha ao parar: ${e.message}`); }
+    catch (e) { window.alert((tr("Falha ao parar: ") + (e.message))); }
     finally { markBusy(id, false); await refresh(); }
   }
   async function pauseScan(id) {
     markBusy(id, true);
     try { await api.pauseScan(id); }
-    catch (e) { window.alert(`Falha ao pausar: ${e.message}`); }
+    catch (e) { window.alert((tr("Falha ao pausar: ") + (e.message))); }
     finally { markBusy(id, false); await refresh(); }
   }
   async function resumeScan(id) {
     markBusy(id, true);
     try { await api.resumeScan(id); }
-    catch (e) { window.alert(`Falha ao retomar: ${e.message}`); }
+    catch (e) { window.alert((tr("Falha ao retomar: ") + (e.message))); }
     finally { markBusy(id, false); await refresh(); }
   }
   async function deleteScan(id) {
-    if (!window.confirm("Excluir este scan do histórico?")) return;
+    if (!window.confirm(tr("Excluir este scan do histórico?"))) return;
     // Segunda pergunta: apagar também os achados deste scan?
     const delFindings = window.confirm(
-      "Excluir TAMBÉM os achados encontrados por este scan?\n\n"
-      + "OK = excluir os achados\nCancelar = manter os achados");
+      tr("Excluir TAMBÉM os achados encontrados por este scan?") + "\n\n"
+      + tr("OK = excluir os achados") + "\n" + tr("Cancelar = manter os achados"));
     markBusy(id, true);
     try { await api.deleteScan(id, delFindings); }
-    catch (e) { window.alert(`Falha ao excluir: ${e.message}`); }
+    catch (e) { window.alert((tr("Falha ao excluir: ") + (e.message))); }
     finally { markBusy(id, false); await refresh(); }
   }
   async function deleteSelectedFindings() {
     const ids = [...sel];
     if (!ids.length) return;
-    if (!window.confirm(`Excluir ${ids.length} achado(s) selecionado(s)? Esta ação não pode ser desfeita.`)) return;
+    if (!window.confirm(("Excluir " + (ids.length) + tr(" achado(s) selecionado(s)? Esta ação não pode ser desfeita.")))) return;
     try { await api.deleteFindings(engagement.id, ids); setSel(new Set()); await refresh(); }
-    catch (e) { window.alert(`Falha ao excluir: ${e.message}`); }
+    catch (e) { window.alert((tr("Falha ao excluir: ") + (e.message))); }
   }
   function exportFindings() {
     const rows = findings.filter((f) => !sevFilter || f.severity === sevFilter);
     const statusLabel = (f) => (FSTATUS[f.status] || FSTATUS.open).l;
     downloadCsv(`achados_${engagement.client_name || "cliente"}.csv`, rows, [
-      { label: "Severidade", key: "severity" },
-      { label: "Status", get: statusLabel },
-      { label: "Alvo", get: (f) => f.target + (f.port ? `:${f.port}` : "") },
-      { label: "Achado", key: "title" },
-      { label: "Tipo", get: (f) => TYPE_LABEL[findingType(f)] },
-      { label: "CVSS", key: "cvss" },
-      { label: "EPSS", key: "epss" },
-      { label: "KEV", get: (f) => (f.in_kev ? "SIM" : "") },
-      { label: "Confiança", get: (f) => Math.round((f.confidence || 0) * 100) + "%" },
-      { label: "Data", get: (f) => (f.created_at ? fmtDateTime(f.created_at) : "") },
-      { label: "CVEs", get: (f) => (f.cve_ids || []).join(" ") },
-      { label: "Recomendação", get: (f) => (f.ai_assessment || {}).recommendation || "" },
+      { label: tr("Severidade"), key: "severity" },
+      { label: tr("Status"), get: statusLabel },
+      { label: tr("Alvo"), get: (f) => f.target + (f.port ? `:${f.port}` : "") },
+      { label: tr("Achado"), key: "title" },
+      { label: tr("Tipo"), get: (f) => TYPE_LABEL[findingType(f)] },
+      { label: tr("CVSS"), key: "cvss" },
+      { label: tr("EPSS"), key: "epss" },
+      { label: tr("KEV"), get: (f) => (f.in_kev ? "SIM" : "") },
+      { label: tr("Confiança"), get: (f) => Math.round((f.confidence || 0) * 100) + "%" },
+      { label: tr("Data"), get: (f) => (f.created_at ? fmtDateTime(f.created_at) : "") },
+      { label: tr("CVEs"), get: (f) => (f.cve_ids || []).join(" ") },
+      { label: tr("Recomendação"), get: (f) => (f.ai_assessment || {}).recommendation || "" },
     ]);
   }
 
@@ -931,17 +930,17 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       const d = r.diag || {};
       const prods = Object.entries(d.produtos || {}).map(([k, v]) => `${k}: ${v}`).join("\n  ") || "(nenhum)";
       window.alert(
-        `Re-associação concluída (${r.total} achados):\n`
-        + `• ${r.confirmed} com CVE CONFIRMADO (produto+versão)\n`
-        + `• ${r.potential} com CVE por REGRA (menor severidade; versão não detectada)\n`
-        + `   → severidade conservadora atribuída; demais CVEs ficam como possibilidades\n`
-        + `• ${r.cleared || 0} achado(s) de exposição/conteúdo CORRIGIDOS (CVE removido; severidade ajustada)\n\n`
-        + `Achados com produto reconhecido: ${d.com_produto || 0}\n`
-        + `Achados sem produto (subdomínios, headers, etc.): ${d.sem_produto || 0}\n\n`
-        + `Produtos detectados:\n  ${prods}\n\n`
+        (tr("Re-associação concluída (") + (r.total) + " achados):\n")
+        + ("• " + (r.confirmed) + tr(" com CVE CONFIRMADO (produto+versão)\n"))
+        + ("• " + (r.potential) + tr(" com CVE por REGRA (menor severidade; versão não detectada)\n"))
+        + (tr("   → severidade conservadora atribuída; demais CVEs ficam como possibilidades\n"))
+        + ("• " + (r.cleared || 0) + tr(" achado(s) de exposição/conteúdo CORRIGIDOS (CVE removido; severidade ajustada)\n\n"))
+        + (tr("Achados com produto reconhecido: ") + (d.com_produto || 0) + "\n")
+        + (tr("Achados sem produto (subdomínios, headers, etc.): ") + (d.sem_produto || 0) + "\n\n")
+        + (tr("Produtos detectados:\n  ") + (prods) + "\n\n")
         + (r.confirmed + r.potential === 0
-          ? "Se os produtos acima aparecem mas 0 associou, a base pode não ter CVEs desses produtos — me mande esta mensagem."
-          : "Abra os achados para ver os CVEs."));
+          ? tr("Se os produtos acima aparecem mas 0 associou, a base pode não ter CVEs desses produtos — me mande esta mensagem.")
+          : tr("Abra os achados para ver os CVEs.")));
       await refresh();
     } catch (e) { window.alert(`Falha: ${e.message}`); }
     finally { setReenriching(false); }
@@ -953,14 +952,14 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       const r = await api.revalidateExposure(engagement.id);
       const b = r.by_level || {};
       window.alert(
-        `Validação de exposição (AEV) — ${r.total} achado(s):\n`
-        + `• CONFIRMADO (exploração provada): ${b.confirmado || 0}\n`
-        + `• EXPOSTO (alcançável, sem proteção): ${b.exposto || 0}\n`
-        + `• MITIGADO (atrás de WAF/autenticação): ${b.mitigado || 0}\n`
-        + `• INFERIDO (por metadado/CVE, não validado): ${b.inferido || 0}\n`
-        + `• INFORMATIVO: ${b.informativo || 0}\n\n`
-        + `Hosts com proteção detectada: ${(r.protected_hosts || []).join(", ") || "nenhum"}\n\n`
-        + "Priorize CONFIRMADO e EXPOSTO. Rode 'Rede e Proteções' antes para que o WAF rebaixe os achados mitigados.");
+        (tr("Validação de exposição (AEV) — ") + (r.total) + " achado(s):\n")
+        + (tr("• CONFIRMADO (exploração provada): ") + (b.confirmado || 0) + "\n")
+        + (tr("• EXPOSTO (alcançável, sem proteção): ") + (b.exposto || 0) + "\n")
+        + (tr("• MITIGADO (atrás de WAF/autenticação): ") + (b.mitigado || 0) + "\n")
+        + (tr("• INFERIDO (por metadado/CVE, não validado): ") + (b.inferido || 0) + "\n")
+        + (tr("• INFORMATIVO: ") + (b.informativo || 0) + "\n\n")
+        + (tr("Hosts com proteção detectada: ") + ((r.protected_hosts || []).join(", ") || tr("nenhum")) + "\n\n")
+        + tr("Priorize CONFIRMADO e EXPOSTO. Rode 'Rede e Proteções' antes para que o WAF rebaixe os achados mitigados."));
       await refresh();
     } catch (e) { window.alert(`Falha: ${e.message}`); }
     finally { setReenriching(false); }
@@ -968,21 +967,19 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
 
   async function recheckExploits() {
     if (!window.confirm(
-      "Revalidar as explorações confirmadas com as sondas atuais?\n\n"
-      + "Re-testa cada achado de exploração (leitura, não-destrutivo). Os que não "
-      + "reproduzirem serão marcados como FALSO-POSITIVO e saem do risco.\n\n"
-      + "Útil para limpar falsos-positivos antigos (ex. /backup.sql num painel que "
-      + "responde a página de login a qualquer caminho).")) return;
+      tr("Revalidar as explorações confirmadas com as sondas atuais?") + "\n\n"
+      + tr("Re-testa cada achado de exploração (leitura, não-destrutivo). Os que não reproduzirem serão marcados como FALSO-POSITIVO e saem do risco.") + "\n\n"
+      + tr("Útil para limpar falsos-positivos antigos (ex. /backup.sql num painel que responde a página de login a qualquer caminho)."))) return;
     setReenriching(true);
     try {
       const r = await api.recheckExploits(engagement.id);
       window.alert(
-        `Revalidação de explorações — ${r.total_exploit || 0} achado(s) confirmado(s):\n`
-        + `• Reproduziram (mantidos): ${r.kept || 0}\n`
-        + `• NÃO reproduziram → marcados FALSO-POSITIVO: ${r.false_positive || 0}\n`
-        + (r.skipped ? `• Sem sonda/base para re-testar: ${r.skipped}\n` : "")
-        + `\nTestados: ${r.tested || 0}. Os falsos-positivos saíram do risco `
-        + "(status “Falso-positivo”). Você pode excluí-los se quiser.");
+        (tr("Revalidação de explorações — ") + (r.total_exploit || 0) + tr(" achado(s) confirmado(s):\n"))
+        + (tr("• Reproduziram (mantidos): ") + (r.kept || 0) + "\n")
+        + (tr("• NÃO reproduziram → marcados FALSO-POSITIVO: ") + (r.false_positive || 0) + "\n")
+        + (r.skipped ? (tr("• Sem sonda/base para re-testar: ") + (r.skipped) + "\n") : "")
+        + ("\n" + tr("Testados: ") + (r.tested || 0) + tr(". Os falsos-positivos saíram do risco "))
+        + tr("(status “Falso-positivo”). Você pode excluí-los se quiser."));
       await refresh();
     } catch (e) { window.alert(`Falha: ${e.message}`); }
     finally { setReenriching(false); }
@@ -1059,7 +1056,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
         <div>
           <h2>{engagement.name}
             <span className="pill" style={{ background: "#1c476b", marginLeft: 8, fontSize: 11, verticalAlign: "middle" }}>
-              {ENG_TYPE_LABEL[engagement.engagement_type] || "Análise de Vulnerabilidades"}
+              {ENG_TYPE_LABEL[engagement.engagement_type] || tr("Análise de Vulnerabilidades")}
             </span>
             {engagement.allow_exploitation && (
               <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>{tr("exploração habilitada")}</span>
@@ -1068,11 +1065,11 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
               <span className="pill" style={{ background: "#1c476b", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>{tr("recon auto")}</span>
             )}
           </h2>
-          <p className="muted">{engagement.client_name} · {engagement.scope.join(", ") || "sem escopo"}</p>
+          <p className="muted">{engagement.client_name} · {engagement.scope.join(", ") || tr("sem escopo")}</p>
         </div>
         <div className="row" style={{ gap: 8, alignItems: "center" }}>
           <label className="muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}
-            title={`Valor de negócio do ativo (Prioritize — Assign value). Pondera a priorização ${T.prioritizeAmong}.`}>
+            title={tr("Valor de negócio do ativo (Prioritize — Assign value). Pondera a priorização ") + T.prioritizeAmong + "."}>
             <span className="vbadge" style={{ background: bvMeta(engagement.business_value).c }}>
               {tr("◈ Valor")}</span>
             <select value={engagement.business_value || "medium"}
@@ -1106,12 +1103,12 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                 <span className={`status ${s.status}`}>{STATUS_PT[s.status] || s.status}</span>
                 <div><button className="btn" title={tr("Ver execução ao vivo (terminal)")}
                   style={{ padding: "1px 8px", marginTop: 5, fontSize: 12 }}
-                  onClick={() => toggleConsole(s.id)}>{consoleOpen ? "− log" : "+ log"}</button></div>
+                  onClick={() => toggleConsole(s.id)}>{consoleOpen ? tr("− log") : tr("+ log")}</button></div>
               </td>
               <td className="muted" style={{ fontSize: 12 }}>
                 {scanTypeLabel(s.collectors)}
                 {s.auto_level > 0 && <span className="persist" style={{ background: "#1c476b", color: "#dbeafe", borderColor: "#1c476b" }}>{tr("auto")}</span>}
-                <div style={{ fontSize: 10, opacity: 0.8 }}>{s.profile === "basic" ? "básico" : "completo"}</div>
+                <div style={{ fontSize: 10, opacity: 0.8 }}>{s.profile === "basic" ? tr("básico") : tr("completo")}</div>
               </td>
               <td>
                 {running || paused ? (() => {
@@ -1122,12 +1119,12 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                       <div className="bartrack" style={{ flex: 1 }}><div className="barfill"
                         style={{ width: `${s.progress || 0}%`, background: paused ? "#a16207" : "var(--accent)" }} /></div>
                       <span className="muted" style={{ fontSize: 11, whiteSpace: "nowrap" }}>
-                        {s.progress || 0}% · {s.phase || (paused ? "pausado" : "na fila")}</span>
+                        {s.progress || 0}% · {s.phase || (paused ? tr("pausado") : tr("na fila"))}</span>
                     </div>
                     {running && s.heartbeat && (
                       <div style={{ fontSize: 10, marginTop: 2, color: stale ? "#f59e0b" : "var(--muted)" }}>
-                        {stale ? "⚠ sem atualização " : "● ativo · atualizado "}{agoText(s.heartbeat)}
-                        {stale && " (pode estar lento — ainda rodando)"}
+                        {stale ? tr("⚠ sem atualização ") : tr("● ativo · atualizado ")}{agoText(s.heartbeat)}
+                        {stale && tr(" (pode estar lento — ainda rodando)")}
                       </div>
                     )}
                   </div>
@@ -1204,10 +1201,10 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
             {worker && (
               <span className="pill" title={
                 worker.alive
-                  ? `Motor ativo (último pulso há ${worker.age_seconds ?? "?"}s)`
-                  : "O motor (worker) não está respondendo — scans não iniciam."}
+                  ? (tr("Motor ativo (último pulso há ") + (worker.age_seconds ?? "?") + "s)")
+                  : tr("O motor (worker) não está respondendo — scans não iniciam.")}
                 style={{ background: worker.alive ? "#14532d" : "#7f1d1d", fontSize: 11 }}>
-                {worker.alive ? "● Motor ativo" : "● Motor inativo"}
+                {worker.alive ? tr("● Motor ativo") : tr("● Motor inativo")}
               </span>
             )}
           </div>
@@ -1269,7 +1266,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           </select>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
             title={tr("Associa CVEs da base local aos achados existentes (produto/versão já detectados), sem re-escanear")}
-            onClick={reenrichCves}>{reenriching ? "Associando…" : "⟳ Re-associar CVEs"}</button>
+            onClick={reenrichCves}>{reenriching ? tr("Associando…") : tr("⟳ Re-associar CVEs")}</button>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
             title={tr("AEV: recalcula o nível de exposição (confirmado/exposto/mitigado/inferido) para priorizar o que está realmente explorável")}
             onClick={revalidateExposure}>{reenriching ? "…" : <><Icon name="target" size={14} /> {tr("Validar exposição")}</>}</button>
@@ -1500,17 +1497,17 @@ export default function App() {
       onDragEnd={() => setDragClient(null)}
       onDragOver={(ev) => ev.preventDefault()}
       onDrop={(ev) => { ev.preventDefault(); reorderClient(dragClient, e.id); setDragClient(null); }}
-      title={navCollapsed ? `${e.client_name} — ${e.name}` : "Arraste para reordenar"}>
+      title={navCollapsed ? `${e.client_name} — ${e.name}` : tr("Arraste para reordenar")}>
       <button className="eng" onClick={() => { setSelected(e); setView("client"); }}>
         <span className="eav">{clientInitials(e.client_name)}</span>
         <span className="etext">
           <div className="ename">{e.name}</div>
-          <div className="eclient muted">{e.client_name}{e.authorized ? "" : " · não autorizado"}</div>
+          <div className="eclient muted">{e.client_name}{e.authorized ? "" : tr(" · não autorizado")}</div>
         </span>
       </button>
       <button className="engdel" title={tr("Excluir cliente")}
         onClick={async () => {
-          if (!window.confirm(`Excluir o cliente "${e.client_name}" e TODOS os seus scans, achados e evidências?\n\nEsta ação não pode ser desfeita.`)) return;
+          if (!window.confirm(tr("Excluir o cliente \"") + e.client_name + tr("\" e TODOS os seus scans, achados e evidências?\n\nEsta ação não pode ser desfeita."))) return;
           try {
             await api.deleteEngagement(e.id);
             if (selected?.id === e.id) { setSelected(null); setView("overview"); }
@@ -1528,7 +1525,7 @@ export default function App() {
     if (isEmpresa || user.role !== "admin") return list.map(clientRow);
     const groups = {};
     for (const e of list) {
-      const k = e.owner_name || "Sem consultor";
+      const k = e.owner_name || tr("Sem consultor");
       (groups[k] = groups[k] || []).push(e);
     }
     return Object.keys(groups).sort((a, b) => a.localeCompare(b)).map((consultor) => (
@@ -1580,7 +1577,7 @@ export default function App() {
       <aside className={`sidebar ${navCollapsed ? "collapsed" : ""}`}>
         <div className="sidehead">
           <button className="navcollapse" onClick={toggleNav}
-            title={navCollapsed ? "Expandir menu" : "Recolher menu"}>
+            title={navCollapsed ? tr("Expandir menu") : tr("Recolher menu")}>
             {navCollapsed ? "»" : "«"}
           </button>
         </div>
@@ -1595,7 +1592,7 @@ export default function App() {
               <span className="ni"><Icon name="cycle" size={16} /></span><span className="nl">{t("nav.cycle")}</span></button>
           )}
         </nav>
-        <div className="clientshead">{isEmpresa ? "Unidades de negócio" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>
+        <div className="clientshead">{isEmpresa ? tr("Unidades de negócio") : (user.role === "admin" ? tr("Clientes por consultor") : tr("Meus clientes"))}</div>
         <div className="list">
           {renderClients()}
         </div>
@@ -1622,7 +1619,7 @@ export default function App() {
             onDeleted={() => { setSelected(null); setView("overview"); load(); }}
             onUpdated={(e) => { setSelected(e); load(); }} />
         )}
-        {curView === "client" && !selected && <div className="empty">{tr("Selecione")} {isEmpresa ? "uma unidade de negócio" : "um cliente"}.</div>}
+        {curView === "client" && !selected && <div className="empty">{tr("Selecione")} {isEmpresa ? tr("uma unidade de negócio") : tr("um cliente")}.</div>}
       </main>
       </div>
 

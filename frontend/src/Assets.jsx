@@ -55,7 +55,7 @@ export default function Assets({ engagement, onUpdated }) {
   }
 
   async function removeAsset(target) {
-    if (!window.confirm(`Excluir o ativo "${target}" do escopo?`)) return;
+    if (!window.confirm((tr("Excluir o ativo \"") + (target) + tr("\" do escopo?")))) return;
     const scope = (engagement.scope || []).filter((s) => s.toLowerCase() !== target.toLowerCase());
     try {
       const upd = await api.updateEngagement(engagement.id, { scope });
@@ -77,11 +77,11 @@ export default function Assets({ engagement, onUpdated }) {
   function exportAssets() {
     downloadCsv(`ativos_${engagement.client_name || "cliente"}.csv`, sorted, [
       { label: "Ativo", key: "target" },
-      { label: "Tipo", get: (a) => TYPE_LABEL[a.type] || a.type },
-      { label: "Risco", get: (a) => (a.risk || "").toUpperCase() },
-      { label: "Achados", key: "findings" },
-      { label: "Scans", key: "scans" },
-      { label: "Identificado em", get: (a) => (a.first_seen ? fmtDateTime(a.first_seen) : "") },
+      { label: tr("Tipo"), get: (a) => TYPE_LABEL[a.type] || a.type },
+      { label: tr("Risco"), get: (a) => (a.risk || "").toUpperCase() },
+      { label: tr("Achados"), key: "findings" },
+      { label: tr("Scans"), key: "scans" },
+      { label: tr("Identificado em"), get: (a) => (a.first_seen ? fmtDateTime(a.first_seen) : "") },
     ]);
   }
 

@@ -7,20 +7,20 @@ import { api } from "./api.js";
 const STATUS = [
   { k: "open", l: "Aberto", c: "#c2410c" },
   { k: "confirmed", l: "Confirmado", c: "#b91c1c" },
-  { k: "in_progress", l: "Em correção", c: "#1c476b" },
+  { k: "in_progress", l: tr("Em correção"), c: "#1c476b" },
   { k: "mitigated", l: "Mitigado", c: "#0d9488" },
   { k: "fixed", l: "Corrigido", c: "#15803d" },
-  { k: "accepted", l: "Risco aceito", c: "#6b7280" },
+  { k: "accepted", l: tr("Risco aceito"), c: "#6b7280" },
   { k: "false_positive", l: "Falso-positivo", c: "#94a3b8" },
 ];
 const ST = Object.fromEntries(STATUS.map((s) => [s.k, s]));
 const OPEN_STATES = ["open", "confirmed", "in_progress"];
 
 const SEV = [
-  { k: "critical", l: "Crítico", c: "#7f1d1d" },
-  { k: "high", l: "Alto", c: "#b91c1c" },
-  { k: "medium", l: "Médio", c: "#c2410c" },
-  { k: "low", l: "Baixo", c: "#a16207" },
+  { k: "critical", l: tr("Crítico"), c: "#7f1d1d" },
+  { k: "high", l: tr("Alto"), c: "#b91c1c" },
+  { k: "medium", l: tr("Médio"), c: "#c2410c" },
+  { k: "low", l: tr("Baixo"), c: "#a16207" },
   { k: "info", l: "Info", c: "#64748b" },
 ];
 const SEVC = Object.fromEntries(SEV.map((s) => [s.k, s]));

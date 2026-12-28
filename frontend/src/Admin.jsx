@@ -25,14 +25,14 @@ function Audit() {
     try {
       const r = await api.auditSetEnabled(!cfg.enabled);
       setCfg({ ...cfg, enabled: r.enabled });
-      setMsg(r.enabled ? "Auditoria habilitada." : "Auditoria DESABILITADA — novas ações não serão registradas.");
+      setMsg(r.enabled ? tr("Auditoria habilitada.") : tr("Auditoria DESABILITADA — novas ações não serão registradas."));
     } catch (e) { setMsg(`Falha: ${e.message}`); }
   }
   async function purge() {
-    if (!window.confirm("Expurgar TODA a trilha de auditoria? Esta ação não pode ser desfeita.")) return;
+    if (!window.confirm(tr("Expurgar TODA a trilha de auditoria? Esta ação não pode ser desfeita."))) return;
     try {
       const r = await api.auditPurge();
-      setMsg(`Expurgado: ${r.deleted} registro(s) removido(s).`);
+      setMsg(("Expurgado: " + (r.deleted) + tr(" registro(s) removido(s).")));
       load();
     } catch (e) { setMsg(`Falha: ${e.message}`); }
   }
@@ -50,7 +50,7 @@ function Audit() {
         </p>
         <div className="row" style={{ gap: 6 }}>
           {cfg && <button className={`btn ${cfg.enabled ? "" : "primary"}`} onClick={toggle}>
-            {cfg.enabled ? "Desabilitar auditoria" : "Habilitar auditoria"}</button>}
+            {cfg.enabled ? tr("Desabilitar auditoria") : tr("Habilitar auditoria")}</button>}
           <button className="btn danger" onClick={purge}>{tr("Expurgar log")}</button>
           <button className="btn" onClick={load}>{tr("Atualizar")}</button>
         </div>
@@ -84,9 +84,9 @@ const TIMEZONES = [
   "Europe/Lisbon", "Europe/London", "Europe/Madrid", "UTC",
 ];
 const COLOR_FIELDS = [
-  ["accent", "Destaque (verde/ação)"], ["bg", "Fundo"], ["panel", "Painel lateral"],
-  ["card", "Cartão"], ["line", "Bordas"], ["text", "Texto"], ["muted", "Texto suave"],
-  ["accent2", "Secundária"],
+  ["accent", tr("Destaque (verde/ação)")], ["bg", "Fundo"], ["panel", tr("Painel lateral")],
+  ["card", tr("Cartão")], ["line", "Bordas"], ["text", "Texto"], ["muted", tr("Texto suave")],
+  ["accent2", tr("Secundária")],
 ];
 const FONT_SUGGESTIONS = [
   "'Plus Jakarta Sans', system-ui, sans-serif",
@@ -109,8 +109,8 @@ function Users({ me, appMode }) {
     ? (empresa ? "Gestor" : "Admin")
     : (empresa ? "Analista" : "Consultor");
   const roleHelp = empresa
-    ? "O gestor administra o sistema; os analistas gerenciam e atualizam tudo."
-    : "Admin enxerga todos os clientes; consultores veem apenas os que cadastraram.";
+    ? tr("O gestor administra o sistema; os analistas gerenciam e atualizam tudo.")
+    : tr("Admin enxerga todos os clientes; consultores veem apenas os que cadastraram.");
   const initials = (u) => {
     const s = (u.name || u.email || "?").trim();
     const p = s.split(/[\s@._-]+/).filter(Boolean);
@@ -135,11 +135,11 @@ function Users({ me, appMode }) {
       await api.createUser(form);
       setForm({ email: "", name: "", password: "", role: "analyst" });
       setShowCreate(false);
-      setMsg("Usuário criado."); await load();
+      setMsg(tr("Usuário criado.")); await load();
     } catch (e) { setErr(e.message); }
   }
   async function remove(u) {
-    if (!window.confirm(`Excluir o usuário ${u.email}?`)) return;
+    if (!window.confirm((tr("Excluir o usuário ") + (u.email) + "?"))) return;
     try { await api.deleteUser(u.id); await load(); } catch (e) { setErr(e.message); }
   }
   async function toggleRole(u) {
@@ -150,13 +150,13 @@ function Users({ me, appMode }) {
   async function resetPw(u) {
     setErr(""); setMsg("");
     const pw = window.prompt(
-      `Definir NOVA senha para ${u.email} (mínimo 6 caracteres).\n`
-      + `O usuário deve trocá-la depois no próprio perfil.`);
+      (tr("Definir NOVA senha para ") + (u.email) + tr(" (mínimo 6 caracteres).\n"))
+      + (tr("O usuário deve trocá-la depois no próprio perfil.")));
     if (pw == null) return;                 // cancelou
-    if (pw.trim().length < 6) { setErr("A nova senha deve ter ao menos 6 caracteres."); return; }
+    if (pw.trim().length < 6) { setErr(tr("A nova senha deve ter ao menos 6 caracteres.")); return; }
     try {
       await api.resetUserPassword(u.id, pw.trim());
-      setMsg(`Senha de ${u.email} redefinida. Informe a nova senha ao usuário.`);
+      setMsg((tr("Senha de ") + (u.email) + tr(" redefinida. Informe a nova senha ao usuário.")));
     } catch (e) { setErr(e.message); }
   }
 
@@ -317,8 +317,8 @@ function useConfig() {
 
 /* ---------------- Política de SLA por severidade ---------------- */
 const SLA_SEV = [
-  { k: "critical", l: "Crítico" }, { k: "high", l: "Alto" },
-  { k: "medium", l: "Médio" }, { k: "low", l: "Baixo" }, { k: "info", l: "Info" },
+  { k: "critical", l: tr("Crítico") }, { k: "high", l: tr("Alto") },
+  { k: "medium", l: tr("Médio") }, { k: "low", l: tr("Baixo") }, { k: "info", l: "Info" },
 ];
 function Sla() {
   const { cfg, setCfg, save, msg, err } = useConfig();
@@ -354,7 +354,7 @@ function Platform() {
   if (!cfg) return <div className="muted">{tr("Carregando…")}</div>;
   function onLogo(e) {
     const f = e.target.files?.[0]; if (!f) return;
-    if (f.size > 500 * 1024) { alert("Logo muito grande (máx. 500 KB)."); return; }
+    if (f.size > 500 * 1024) { alert(tr("Logo muito grande (máx. 500 KB).")); return; }
     const reader = new FileReader();
     reader.onload = () => setCfg({ ...cfg, logo: reader.result });
     reader.readAsDataURL(f);
@@ -477,24 +477,24 @@ function Clock() {
 // Abas agrupadas por tema (g = grupo), para a Administração não virar uma fileira
 // longa e solta de botões.
 const GROUPS = [
-  { k: "acesso", label: "Acesso", icon: "access", desc: "Usuários e papéis" },
-  { k: "dados", label: "Dados e integrações", icon: "data", desc: "Chaves, CVEs, credenciais" },
-  { k: "sistema", label: "Sistema", icon: "system", desc: "Plataforma, marca, relógio" },
-  { k: "saude", label: "Governança e saúde", icon: "health", desc: "Auditoria, APTS, motor" },
+  { k: "acesso", label: "Acesso", icon: "access", desc: tr("Usuários e papéis") },
+  { k: "dados", label: tr("Dados e integrações"), icon: "data", desc: tr("Chaves, CVEs, credenciais") },
+  { k: "sistema", label: "Sistema", icon: "system", desc: tr("Plataforma, marca, relógio") },
+  { k: "saude", label: tr("Governança e saúde"), icon: "health", desc: tr("Auditoria, APTS, motor") },
 ];
 const SECTIONS = [
-  { k: "users", label: "Usuários", g: "acesso" },
-  { k: "integrations", label: "Integrações / API Keys", g: "dados" },
-  { k: "cve", label: "Base de CVEs", g: "dados" },
-  { k: "cvesearch", label: "Consultar CVEs", g: "dados" },
+  { k: "users", label: tr("Usuários"), g: "acesso" },
+  { k: "integrations", label: tr("Integrações / API Keys"), g: "dados" },
+  { k: "cve", label: tr("Base de CVEs"), g: "dados" },
+  { k: "cvesearch", label: tr("Consultar CVEs"), g: "dados" },
   { k: "credentials", label: "Credenciais", g: "dados" },
   { k: "platform", label: "Plataforma", g: "sistema" },
-  { k: "identity", label: "Identidade visual", g: "sistema" },
-  { k: "clock", label: "Data / hora", g: "sistema" },
-  { k: "sla", label: "Política de SLA", g: "saude" },
+  { k: "identity", label: tr("Identidade visual"), g: "sistema" },
+  { k: "clock", label: tr("Data / hora"), g: "sistema" },
+  { k: "sla", label: tr("Política de SLA"), g: "saude" },
   { k: "audit", label: "Auditoria", g: "saude" },
-  { k: "governance", label: "Governança / APTS", g: "saude" },
-  { k: "diag", label: "Diagnóstico do motor", g: "saude" },
+  { k: "governance", label: tr("Governança / APTS"), g: "saude" },
+  { k: "diag", label: tr("Diagnóstico do motor"), g: "saude" },
 ];
 
 function Governance() {
@@ -563,7 +563,7 @@ function Diagnostics() {
             {tr("Testa cada ferramenta de verdade (presença + execução + versão). Rode após cada deploy para garantir que os scans vão produzir resultado.")}
           </p>
         </div>
-        <button className="btn" onClick={run} disabled={loading}>{loading ? "testando…" : "↻ Re-testar"}</button>
+        <button className="btn" onClick={run} disabled={loading}>{loading ? tr("testando…") : tr("↻ Re-testar")}</button>
       </div>
 
       {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
@@ -575,12 +575,12 @@ function Diagnostics() {
         </span>
         {worker && (
           <span className="pill" style={{ background: worker.alive ? "#14532d" : "#7f1d1d" }}>
-            {worker.alive ? `● Worker ativo (${worker.age_seconds ?? "?"}s)` : "● Worker inativo"}
+            {worker.alive ? (tr("● Worker ativo (") + (worker.age_seconds ?? "?") + "s)") : tr("● Worker inativo")}
           </span>
         )}
         {s && (
           <span className="pill" style={{ background: s.motor_pronto ? "#14532d" : "#7f1d1d" }}>
-            {s.motor_pronto ? "✓ Ferramentas essenciais OK" : `⚠ Falta essencial: ${s.essenciais_com_falha.join(", ")}`}
+            {s.motor_pronto ? tr("✓ Ferramentas essenciais OK") : (tr("⚠ Falta essencial: ") + (s.essenciais_com_falha.join(", ")))}
           </span>
         )}
         {s && <span className="pill" style={{ background: "#334155" }}>{s.ok}/{s.total} {tr("presentes · opcionais ausentes não bloqueiam")}</span>}
@@ -594,7 +594,7 @@ function Diagnostics() {
               <tr key={t.key}>
                 <td>{t.label}{t.essential && <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>{tr("essencial")}</span>}</td>
                 <td><span className="pill" style={{ background: t.ok ? "#14532d" : (t.essential ? "#7f1d1d" : "#475569"), fontSize: 10 }}>
-                  {t.ok ? "✓ OK" : (t.essential ? "✗ FALHA" : "opcional")}</span></td>
+                  {t.ok ? tr("✓ OK") : (t.essential ? tr("✗ FALHA") : tr("opcional"))}</span></td>
                 <td style={{ fontSize: 11 }}>{t.version}{t.path ? <div className="muted" style={{ fontSize: 10 }}>{t.path}</div> : null}</td>
                 <td className="muted" style={{ fontSize: 11 }}>{t.impact}</td>
               </tr>
@@ -624,9 +624,9 @@ function FunctionalTests() {
   }
 
   const BADGE = {
-    operacional: ["#14532d", "✓ operacional"],
-    "com problema": ["#7f1d1d", "✗ com problema"],
-    "indisponível": ["#475569", "— indisponível"],
+    operacional: ["#14532d", tr("✓ operacional")],
+    "com problema": ["#7f1d1d", tr("✗ com problema")],
+    "indisponível": ["#475569", tr("— indisponível")],
   };
   const s = data?.summary;
   return (
@@ -639,7 +639,7 @@ function FunctionalTests() {
           </p>
         </div>
         <button className="btn primary" onClick={run} disabled={loading}>
-          {loading ? "rodando…" : "Rodar testes"}</button>
+          {loading ? tr("rodando…") : tr("Rodar testes")}</button>
       </div>
 
       {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
@@ -647,7 +647,7 @@ function FunctionalTests() {
       {s && (
         <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: "wrap" }}>
           <span className="pill" style={{ background: s.tudo_ok ? "#14532d" : "#7f1d1d" }}>
-            {s.tudo_ok ? "✓ Todos os motores operacionais" : `⚠ Com problema: ${s.com_problema.join(", ")}`}
+            {s.tudo_ok ? tr("✓ Todos os motores operacionais") : (tr("⚠ Com problema: ") + (s.com_problema.join(", ")))}
           </span>
           <span className="pill" style={{ background: "#334155" }}>{s.operacionais}/{s.total} {tr("operacionais")}</span>
         </div>
@@ -702,7 +702,7 @@ export default function Admin({ me, appMode }) {
       </div></div>
 
       <div className="admwrap">
-        <nav className="admnav" aria-label="Seções da administração">
+        <nav className="admnav" aria-label={tr("Seções da administração")}>
           {GROUPS.map((g) => {
             const items = SECTIONS.filter((s) => s.g === g.k);
             if (!items.length) return null;

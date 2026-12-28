@@ -6,7 +6,7 @@ import { terms } from "./terms.js";
 // Cockpit do ciclo de gestão (Gartner VM) com dados REAIS.
 //  - CycleCockpit: um engajamento (aba dentro do cliente/unidade).
 //  - Cycle (default): carteira agregada (modo empresa, no menu global).
-const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
+const BV = { critical: [tr("Crítico"), "#7f1d1d"], high: [tr("Alto"), "#b91c1c"], medium: [tr("Médio"), "#c2410c"], low: [tr("Baixo"), "#15803d"] };
 
 function Kpi({ label, value, color, strong }) {
   return (
@@ -88,7 +88,7 @@ export function CycleCockpit({ engagement, onOpen }) {
           <div className="pwi"><span className="cyic" style={chk(true)}>✓</span>
             <span>{tr("Valor de negócio")} <span className="vbadge" style={{ background: bv[1], fontSize: 10 }}>{bv[0]}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(!!slaConfigured)}>{slaConfigured ? "✓" : "○"}</span>
-            <span>{tr("Política de SLA")} <span className="muted" style={{ fontSize: 11 }}>{slaConfigured ? "ativa" : "padrão"}</span></span></div>
+            <span>{tr("Política de SLA")} <span className="muted" style={{ fontSize: 11 }}>{slaConfigured ? tr("ativa") : tr("padrão")}</span></span></div>
           <div style={{ borderTop: "1px solid var(--line)", marginTop: 10, paddingTop: 10 }}>
             <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>{tr("Saúde do programa")}</div>
             <div className="mono" style={{ fontSize: 30, fontWeight: 800, color, lineHeight: 1.1 }}>{health == null ? "—" : `${health}%`}</div>
@@ -99,34 +99,34 @@ export function CycleCockpit({ engagement, onOpen }) {
           <div className="cystages">
             <Stage title={tr("Avaliar")} actionLabel="Ativos" onAction={() => go("assets")}
               kpis={[
-                { label: "Ativos descobertos", value: assets ? assets.total : 0, strong: true },
-                { label: "Achados", value: total },
-                { label: "Ativos sem achado", value: semAchado, color: "var(--muted)" },
+                { label: tr("Ativos descobertos"), value: assets ? assets.total : 0, strong: true },
+                { label: tr("Achados"), value: total },
+                { label: tr("Ativos sem achado"), value: semAchado, color: "var(--muted)" },
               ]} />
             <Stage title={tr("Priorizar")} actionLabel="Dashboard" onAction={() => go("dashboard")}
               kpis={[
-                { label: "Crít/Alto", value: critAlto, color: critAlto ? "#b91c1c" : "var(--text)", strong: true },
-                { label: "Em catálogo KEV", value: risk.kev_count || 0, color: risk.kev_count ? "#7f1d1d" : "var(--text)" },
-                { label: "Valor do ativo", value: bv[0], color: bv[1] },
+                { label: tr("Crít/Alto"), value: critAlto, color: critAlto ? "#b91c1c" : "var(--text)", strong: true },
+                { label: tr("Em catálogo KEV"), value: risk.kev_count || 0, color: risk.kev_count ? "#7f1d1d" : "var(--text)" },
+                { label: tr("Valor do ativo"), value: bv[0], color: bv[1] },
               ]} />
-            <Stage title={tr("Agir")} actionLabel="Remediação" onAction={() => go("remed")}
+            <Stage title={tr("Agir")} actionLabel={tr("Remediação")} onAction={() => go("remed")}
               kpis={[
-                { label: "Em correção", value: sd.in_progress || 0, strong: true },
+                { label: tr("Em correção"), value: sd.in_progress || 0, strong: true },
                 { label: "Mitigados", value: sd.mitigated || 0, color: sd.mitigated ? "#0d9488" : "var(--text)" },
                 { label: "Corrigidos", value: risk.fixed_count, color: risk.fixed_count ? "#15803d" : "var(--text)" },
-                { label: "SLA vencido", value: risk.sla_overdue, color: risk.sla_overdue ? "#b91c1c" : "var(--text)" },
-                { label: "Sem responsável", value: risk.unassigned, color: risk.unassigned ? "#b45309" : "var(--text)" },
+                { label: tr("SLA vencido"), value: risk.sla_overdue, color: risk.sla_overdue ? "#b91c1c" : "var(--text)" },
+                { label: tr("Sem responsável"), value: risk.unassigned, color: risk.unassigned ? "#b45309" : "var(--text)" },
               ]} />
-            <Stage title={tr("Reavaliar")} actionLabel="Remediação" onAction={() => go("remed")}
+            <Stage title={tr("Reavaliar")} actionLabel={tr("Remediação")} onAction={() => go("remed")}
               kpis={[
-                { label: "Abertos a revalidar", value: openCount, strong: true },
-                { label: "Vencendo em breve", value: risk.sla_soon, color: risk.sla_soon ? "#b45309" : "var(--text)" },
+                { label: tr("Abertos a revalidar"), value: openCount, strong: true },
+                { label: tr("Vencendo em breve"), value: risk.sla_soon, color: risk.sla_soon ? "#b45309" : "var(--text)" },
               ]} />
             <Stage title={tr("Melhorar")} actionLabel="Causa-raiz" onAction={() => go("rootcause")}
               kpis={[
                 { label: "MTTR", value: risk.mttr_days == null ? "—" : `${risk.mttr_days}d`, strong: true },
-                { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
-                { label: "Aceites a revisar", value: risk.accept_expired, color: risk.accept_expired ? "#b45309" : "var(--text)" },
+                { label: tr("Dentro do prazo"), value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
+                { label: tr("Aceites a revisar"), value: risk.accept_expired, color: risk.accept_expired ? "#b45309" : "var(--text)" },
               ]} />
           </div>
         </div>
@@ -184,35 +184,35 @@ export default function Cycle({ mode }) {
         <div>
           <div className="cystages">
             <Stage title={tr("Avaliar")} kpis={[
-              { label: "Ativos", value: p.assets_total || 0, strong: true },
-              { label: "Achados", value: total },
+              { label: tr("Ativos"), value: p.assets_total || 0, strong: true },
+              { label: tr("Achados"), value: total },
             ]} />
             <Stage title={tr("Priorizar")} kpis={[
-              { label: "Crít/Alto", value: p.crit_high || 0, color: p.crit_high ? "#b91c1c" : "var(--text)", strong: true },
-              { label: "Em catálogo KEV", value: d.kev_count || 0, color: d.kev_count ? "#7f1d1d" : "var(--text)" },
+              { label: tr("Crít/Alto"), value: p.crit_high || 0, color: p.crit_high ? "#b91c1c" : "var(--text)", strong: true },
+              { label: tr("Em catálogo KEV"), value: d.kev_count || 0, color: d.kev_count ? "#7f1d1d" : "var(--text)" },
             ]} />
             <Stage title={tr("Agir")} kpis={[
-              { label: "Em correção", value: sd.in_progress || 0, strong: true },
+              { label: tr("Em correção"), value: sd.in_progress || 0, strong: true },
               { label: "Mitigados", value: sd.mitigated || 0, color: sd.mitigated ? "#0d9488" : "var(--text)" },
               { label: "Corrigidos", value: p.fixed_count || 0, color: p.fixed_count ? "#15803d" : "var(--text)" },
-              { label: "SLA vencido", value: p.sla_overdue || 0, color: p.sla_overdue ? "#b91c1c" : "var(--text)" },
-              { label: "Sem responsável", value: p.unassigned || 0, color: p.unassigned ? "#b45309" : "var(--text)" },
+              { label: tr("SLA vencido"), value: p.sla_overdue || 0, color: p.sla_overdue ? "#b91c1c" : "var(--text)" },
+              { label: tr("Sem responsável"), value: p.unassigned || 0, color: p.unassigned ? "#b45309" : "var(--text)" },
             ]} />
             <Stage title={tr("Reavaliar")} kpis={[
-              { label: "Abertos a revalidar", value: p.open_count || 0, strong: true },
-              { label: "Vencendo em breve", value: p.sla_soon || 0, color: p.sla_soon ? "#b45309" : "var(--text)" },
+              { label: tr("Abertos a revalidar"), value: p.open_count || 0, strong: true },
+              { label: tr("Vencendo em breve"), value: p.sla_soon || 0, color: p.sla_soon ? "#b45309" : "var(--text)" },
             ]} />
             <Stage title={tr("Melhorar")} kpis={[
               { label: "MTTR", value: p.mttr_days == null ? "—" : `${p.mttr_days}d`, strong: true },
-              { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
-              { label: "Aceites a revisar", value: p.accept_expired || 0, color: p.accept_expired ? "#b45309" : "var(--text)" },
+              { label: tr("Dentro do prazo"), value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
+              { label: tr("Aceites a revisar"), value: p.accept_expired || 0, color: p.accept_expired ? "#b45309" : "var(--text)" },
             ]} />
           </div>
         </div>
       </div>
 
       <div className="muted" style={{ fontSize: 12, marginTop: 12 }}>
-        {tr("Consolidado de todas as")} {T.units}{tr(". Para operar, abra")} {T.empresa ? "uma unidade" : "um cliente"} {tr("e veja a aba Ciclo.")}
+        {tr("Consolidado de todas as")} {T.units}{tr(". Para operar, abra")} {T.empresa ? tr("uma unidade") : tr("um cliente")} {tr("e veja a aba Ciclo.")}
       </div>
     </div>
   );

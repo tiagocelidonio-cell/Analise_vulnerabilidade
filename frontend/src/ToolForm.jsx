@@ -11,16 +11,16 @@ const LIGHT_PORTS = [21, 22, 23, 25, 53, 80, 110, 143, 443, 445, 3306, 3389,
 // Máscara = EXEMPLO (placeholder). Nunca pré-preenche com o escopo do cliente.
 const MASKS = {
   domain: {
-    placeholder: "ex.: cliente.com.br",
-    hint: "Domínio, sem http:// — ex.: cliente.com.br",
+    placeholder: tr("ex.: cliente.com.br"),
+    hint: tr("Domínio, sem http:// — ex.: cliente.com.br"),
   },
   url: {
-    placeholder: "ex.: https://app.cliente.com.br",
-    hint: "Site COM http:// ou https:// — ex.: https://app.cliente.com.br",
+    placeholder: tr("ex.: https://app.cliente.com.br"),
+    hint: tr("Site COM http:// ou https:// — ex.: https://app.cliente.com.br"),
   },
   host: {
-    placeholder: "ex.: 10.0.0.0/24   ou   192.168.1.44",
-    hint: "IP, range/CIDR (ex.: 10.0.0.0/24) ou hostname. Acha hosts ativos sem ping.",
+    placeholder: tr("ex.: 10.0.0.0/24   ou   192.168.1.44"),
+    hint: tr("IP, range/CIDR (ex.: 10.0.0.0/24) ou hostname. Acha hosts ativos sem ping."),
   },
 };
 
@@ -30,14 +30,14 @@ function modeText(tool, scanType) {
   const vuln = c.includes("web_vuln");
   if (scanType === "light") {
     const p = [];
-    if (port) p.push("18 portas mais comuns");
-    if (vuln) p.push("verificações de severidade alta/crítica");
-    return "Básico: " + (p.join(" + ") || "varredura rápida") + ". Mais rápido, ideal para triagem.";
+    if (port) p.push(tr("18 portas mais comuns"));
+    if (vuln) p.push(tr("verificações de severidade alta/crítica"));
+    return tr("Básico: ") + (p.join(" + ") || tr("varredura rápida")) + tr(". Mais rápido, ideal para triagem.");
   }
   const p = [];
-  if (port) p.push("top-200 portas com detecção de versão");
-  if (vuln) p.push("todas as severidades");
-  return "Completo: " + (p.join(" + ") || "varredura ampla") + ". Mais lento, mais cobertura.";
+  if (port) p.push(tr("top-200 portas com detecção de versão"));
+  if (vuln) p.push(tr("todas as severidades"));
+  return tr("Completo: ") + (p.join(" + ") || tr("varredura ampla")) + tr(". Mais lento, mais cobertura.");
 }
 
 export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, initialTarget }) {
@@ -79,7 +79,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
     try {
       const r = await api.smartWordlist(engagement.id);
       setSmart(r); setSmartOn(true);
-    } catch (e) { setErr(`Falha ao gerar lista inteligente: ${e.message}`); }
+    } catch (e) { setErr((tr("Falha ao gerar lista inteligente: ") + (e.message))); }
     finally { setSmartBusy(false); }
   }
   useEffect(() => {
@@ -113,18 +113,18 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
     (credSurf.ftp || []).forEach((x) => { if (selFtp.has(x.label)) checks.push({ host: x.host, port: x.port }); });
     (credSurf.web_logins || []).forEach((x) => { const k = x.url || `${x.host}:login`; if (selLogin.has(k)) checks.push({ host: x.host, port: _portFromUrl(x.url) }); });
     (credSurf.web_hosts || []).forEach((x) => { if (selWeb.has(x.label)) { checks.push({ host: x.host, port: 443 }); checks.push({ host: x.host, port: 80 }); } });
-    if (!checks.length) { setErr("Selecione ao menos uma superfície para testar o alcance."); return; }
+    if (!checks.length) { setErr(tr("Selecione ao menos uma superfície para testar o alcance.")); return; }
     setReachBusy(true); setErr("");
     try {
       const r = await api.reachTest(engagement.id, checks);
       const m = {};
       for (const it of r.results) m[`${it.host}:${it.port}`] = it;
       setReach(m);
-    } catch (e) { setErr(`Falha no teste de alcance: ${e.message}`); }
+    } catch (e) { setErr((tr("Falha no teste de alcance: ") + (e.message))); }
     finally { setReachBusy(false); }
   }
-  const REACH_BADGE = { aberto: ["#14532d", "✓ aberto"], fechado: ["#7f1d1d", "✗ fechado"],
-    filtrado: ["#92600a", "⚠ filtrado"], "inacessível": ["#7f1d1d", "✗ inacessível"] };
+  const REACH_BADGE = { aberto: ["#14532d", tr("✓ aberto")], fechado: ["#7f1d1d", tr("✗ fechado")],
+    filtrado: ["#92600a", tr("⚠ filtrado")], "inacessível": ["#7f1d1d", tr("✗ inacessível")] };
   function reachBadge(host, port) {
     const it = reach[`${host}:${port}`];
     if (!it) return null;
@@ -225,12 +225,12 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
       if (isExploit) {
         const chosen = [...picked];
         if (!chosen.length) {
-          setErr("Selecione pelo menos um ativo para validar.");
+          setErr(tr("Selecione pelo menos um ativo para validar."));
           setBusy(false);
           return;
         }
         await api.validate(engagement.id, { intrusive: tool.exploit, targets: chosen });
-        onRan && onRan(`${tool.name} iniciada — acompanhe em Achados › Scans em andamento.`);
+        onRan && onRan(((tool.name) + tr(" iniciada — acompanhe em Achados › Scans em andamento.")));
         onClose();
         return;
       }
@@ -248,7 +248,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
         (credSurf?.web_hosts || []).forEach((x) => { if (selWeb.has(x.label)) { tg.add(x.host); pt.add(443); pt.add(80); } });
         targetList().forEach((t) => tg.add(t));   // alvo manual opcional
         if (tg.size === 0) {
-          setErr("Selecione pelo menos uma superfície (SSH/FTP/login) ou informe um alvo.");
+          setErr(tr("Selecione pelo menos uma superfície (SSH/FTP/login) ou informe um alvo."));
           setBusy(false); return;
         }
         credTargets = [...tg];
@@ -263,7 +263,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
       if (hasAi) {
         const ep = aiEndpoint.trim();
         if (!/^https?:\/\//.test(ep)) {
-          setErr("Informe o endpoint do agente/LLM, começando com http:// ou https://");
+          setErr(tr("Informe o endpoint do agente/LLM, começando com http:// ou https://"));
           setBusy(false); return;
         }
         const host = ep.split("://")[1].split("/")[0].split(":")[0];
@@ -276,7 +276,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
       let mcpTargets = null, mcpParams = null;
       if (hasMcp) {
         let ep = mcpEndpoint.trim();
-        if (!ep) { setErr("Informe a URL do servidor MCP."); setBusy(false); return; }
+        if (!ep) { setErr(tr("Informe a URL do servidor MCP.")); setBusy(false); return; }
         if (!/^https?:\/\//.test(ep)) ep = "http://" + ep;
         const host = ep.split("://")[1].split("/")[0].split(":")[0];
         mcpTargets = [host];
@@ -311,15 +311,15 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
   // Item 8: o que a validação faz (checklist) por tipo.
   const validationActions = tool.exploit
     ? [
-        "Prova de SQL injection (payloads de leitura, não-destrutivos)",
-        "Prova de XSS refletido (injeção inofensiva, sem persistência)",
-        "Prova de LFI / path traversal (leitura de arquivo de teste)",
-        "Revalidação de exposições já sinalizadas",
+        tr("Prova de SQL injection (payloads de leitura, não-destrutivos)"),
+        tr("Prova de XSS refletido (injeção inofensiva, sem persistência)"),
+        tr("Prova de LFI / path traversal (leitura de arquivo de teste)"),
+        tr("Revalidação de exposições já sinalizadas"),
       ]
     : [
-        "Confirma, sem explorar, as falhas já encontradas",
-        "Revalida cabeçalhos de segurança e TLS dos serviços web",
-        "Repete requisições de leitura (GET) para registrar evidência",
+        tr("Confirma, sem explorar, as falhas já encontradas"),
+        tr("Revalida cabeçalhos de segurança e TLS dos serviços web"),
+        tr("Repete requisições de leitura (GET) para registrar evidência"),
       ];
 
   return (
@@ -334,7 +334,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
           <>
             <button type="button" className="btn" style={{ padding: "2px 10px", fontSize: 12 }}
               onClick={() => setFichaOpen((v) => !v)}>
-              {fichaOpen ? "Ocultar detalhes" : "Como funciona"}</button>
+              {fichaOpen ? tr("Ocultar detalhes") : tr("Como funciona")}</button>
             {fichaOpen && (
               <div className="info" style={{ marginTop: 8 }}>
                 <FichaConteudo tool={tool} />
@@ -348,8 +348,8 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
           <>
             <div className={tool.exploit ? "warn" : "info"}>
               <b>{tr("O que será feito")}</b> {tool.exploit
-                ? "— validação avançada, intrusiva porém NÃO-destrutiva (opt-in do cliente):"
-                : "— validação segura, apenas confirmação não-intrusiva:"}
+                ? tr("— validação avançada, intrusiva porém NÃO-destrutiva (opt-in do cliente):")
+                : tr("— validação segura, apenas confirmação não-intrusiva:")}
               <ul className="checklist">
                 {validationActions.map((a) => (
                   <li key={a}><span className="ck">☑</span> {a}</li>
@@ -430,11 +430,11 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
             ) : (
               <>
                 <label className="muted" style={{ fontSize: 12 }}>
-                  {hasCred ? "Alvo adicional (opcional)" : "Alvo(s)"}</label>
+                  {hasCred ? tr("Alvo adicional (opcional)") : "Alvo(s)"}</label>
                 <input autoFocus={!hasCred} value={target} onChange={(e) => setTarget(e.target.value)}
                   placeholder={mask.placeholder} />
                 <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
-                  {hasCred ? "Opcional — o teste usa as superfícies selecionadas abaixo. Use este campo só para somar um alvo que não apareceu nos achados." : mask.hint}</div>
+                  {hasCred ? tr("Opcional — o teste usa as superfícies selecionadas abaixo. Use este campo só para somar um alvo que não apareceu nos achados.") : mask.hint}</div>
               </>
             )}
 
@@ -562,7 +562,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                   {wordlists.map((l) => (
                     <label key={l.id} className="check" style={{ display: "flex", gap: 6 }}>
                       <input type="checkbox" checked={credLists.has(l.id)} onChange={() => toggleCredList(l.id)} />
-                      <span>{l.name} <span className="muted" style={{ fontSize: 11 }}>· {l.kind} · {l.count}{l.builtin ? " · público" : ""}</span></span>
+                      <span>{l.name} <span className="muted" style={{ fontSize: 11 }}>· {l.kind} · {l.count}{l.builtin ? tr(" · público") : ""}</span></span>
                     </label>
                   ))}
                 </div>
@@ -600,7 +600,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                         </span>
                       </label>
                       <button type="button" className="btn" style={{ padding: "1px 8px", fontSize: 11, marginTop: 4 }}
-                        onClick={() => setSmartOpen((v) => !v)}>{smartOpen ? "ocultar" : "ver amostra"}</button>
+                        onClick={() => setSmartOpen((v) => !v)}>{smartOpen ? "ocultar" : tr("ver amostra")}</button>
                       {smartOpen && (
                         <textarea readOnly value={(smart.lines || []).join("\n")}
                           style={{ minHeight: 90, fontFamily: "monospace", fontSize: 11, marginTop: 4 }} />
@@ -611,7 +611,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
 
                 <label className="muted" style={{ fontSize: 12, marginTop: 10, display: "block" }}>{tr("Modo (velocidade × risco de bloqueio):")}</label>
                 <div className="row" style={{ gap: 14, flexWrap: "wrap" }}>
-                  {[["cauteloso", "Cauteloso (anti-lockout, seguro)"], ["balanceado", "Balanceado"], ["agressivo", "Agressivo (rápido — risco de bloqueio)"]].map(([v, l]) => (
+                  {[["cauteloso", tr("Cauteloso (anti-lockout, seguro)")], ["balanceado", "Balanceado"], ["agressivo", tr("Agressivo (rápido — risco de bloqueio)")]].map(([v, l]) => (
                     <label key={v} className="check"><input type="radio" checked={credMode === v} onChange={() => setCredMode(v)} /> {l}</label>
                   ))}
                 </div>
@@ -640,7 +640,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
         <div className="modalFoot">
           <button className="btn" onClick={onClose}>{tr("Cancelar")}</button>
           <button className="btn primary" disabled={busy} onClick={() => start(false)}>
-            {busy ? "Iniciando…" : (isExploit ? "▶ Executar validação" : "▶ Iniciar scan")}
+            {busy ? "Iniciando…" : (isExploit ? tr("▶ Executar validação") : tr("▶ Iniciar scan"))}
           </button>
         </div>
       </div>

@@ -23,10 +23,15 @@ export function onLangChange(cb) { _listeners.add(cb); return () => _listeners.d
 
 export function setLang(l) {
   if (l !== "pt" && l !== "en") return;
+  if (l === lang) return;
   lang = l;
   try { localStorage.setItem(LS_KEY, l); } catch { /* */ }
   try { document.documentElement.lang = l === "pt" ? "pt-BR" : "en"; } catch { /* */ }
   _listeners.forEach((cb) => { try { cb(); } catch { /* */ } });
+  // Recarrega para reavaliar rótulos definidos no topo dos módulos (mapas de
+  // severidade/status/etc.), que só rodam tr() uma vez no import. Garante que a
+  // troca pegue o app inteiro, sem congelar nenhum texto no idioma anterior.
+  try { window.location.reload(); } catch { /* */ }
 }
 
 // Hook: assina as mudanças de idioma para re-renderizar o componente.

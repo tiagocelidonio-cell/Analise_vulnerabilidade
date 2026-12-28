@@ -6,7 +6,7 @@ import { fmtDateTime } from "./branding.js";
 
 const STATE_LABEL = {
   idle: "ocioso", connecting: "conectando…", downloading: "baixando",
-  done: "concluído", error: "erro", cancelled: "cancelado",
+  done: tr("concluído"), error: "erro", cancelled: tr("cancelado"),
 };
 const STATE_COLOR = {
   connecting: "#a16207", downloading: "var(--accent)", done: "#15803d",
@@ -41,24 +41,24 @@ export default function CveBase() {
   }, [load]);
 
   async function update(full, resume = false) {
-    setMsg(resume ? "Retomando o download…"
-      : full ? "Iniciando download da base completa…" : "Atualizando CVEs vistos…");
+    setMsg(resume ? tr("Retomando o download…")
+      : full ? tr("Iniciando download da base completa…") : tr("Atualizando CVEs vistos…"));
     try {
       const r = await api.cveUpdate(full, resume);
-      setMsg(r.mensagem || "Atualização iniciada.");
+      setMsg(r.mensagem || tr("Atualização iniciada."));
       setTimeout(load, 1200);
     } catch (e) { setMsg(`Falha: ${e.message}`); }
   }
   async function doIncremental() {
-    setMsg("Verificando atualizações na NVD…");
+    setMsg(tr("Verificando atualizações na NVD…"));
     try {
       const r = await api.cveIncremental();
-      setMsg(r.mensagem || "Atualização incremental iniciada.");
+      setMsg(r.mensagem || tr("Atualização incremental iniciada."));
       setTimeout(load, 1200);
     } catch (e) { setMsg(`Falha: ${e.message}`); }
   }
   async function cancelImport() {
-    try { await api.cveImportCancel(); setMsg("Cancelamento solicitado…"); setTimeout(load, 1000); }
+    try { await api.cveImportCancel(); setMsg(tr("Cancelamento solicitado…")); setTimeout(load, 1000); }
     catch (e) { setMsg(`Falha: ${e.message}`); }
   }
   async function saveSchedule() {
@@ -70,9 +70,9 @@ export default function CveBase() {
       });
       setSched(saved);
       setMsg(saved.enabled
-        ? `Rotina salva: a cada ${saved.interval_hours}h (${saved.full ? "base completa" : "CVEs vistos"}).`
-        : "Rotina desativada.");
-    } catch (e) { setMsg(`Falha ao salvar rotina: ${e.message}`); }
+        ? (tr("Rotina salva: a cada ") + (saved.interval_hours) + "h (" + (saved.full ? tr("base completa") : tr("CVEs vistos")) + ").")
+        : tr("Rotina desativada."));
+    } catch (e) { setMsg((tr("Falha ao salvar rotina: ") + (e.message))); }
   }
 
   if (!st) return <div className="muted">{tr("Carregando…")}</div>;
@@ -148,7 +148,7 @@ export default function CveBase() {
           {(imp.log || []).length > 0 && (
             <button className="btn" style={{ padding: "3px 12px" }}
               onClick={() => setShowLog((v) => !v)}>
-              {showLog ? "− log" : "+ log (execução ao vivo)"}
+              {showLog ? tr("− log") : tr("+ log (execução ao vivo)")}
             </button>
           )}
         </div>
