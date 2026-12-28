@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.orchestrator import build_plan, narrate_plan
+from app.ai.orchestrator import ai_plan, build_plan, narrate_plan
 from app.auth import require_engagement_access
 from app.db import get_session
 from app.models import Engagement, Finding
@@ -25,11 +25,16 @@ async def agent_plan(
     eng: Engagement = Depends(require_engagement_access),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    """Plano do agente: próximas ações recomendadas (determinístico) + narrativa
-    estratégica da IA quando houver chave. O operador aprova cada ação."""
+    """Plano do agente. Com chave de IA, a IA AVALIA os achados e PROPÕE as ações
+    (ai_plan). Sem chave/erro, cai nas regras determinísticas (build_plan) + a
+    narrativa da IA quando possível. O operador aprova cada execução."""
     findings = list(await session.scalars(
         select(Finding).where(Finding.engagement_id == eng.id)))
+    plan = await ai_plan(eng, findings)
+    if plan is not None:
+        return plan
     plan = build_plan(eng, findings)
+    plan["engine"] = "regras"
     narrative = await narrate_plan(eng, plan)
     if narrative:
         plan["narrative"] = narrative

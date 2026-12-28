@@ -730,7 +730,15 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
       {plan && (
         <>
           <div className="card" style={{ borderLeft: "3px solid #0fdb2b" }}>
-            <p style={{ margin: 0 }}>{plan.narrative || plan.summary}</p>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+              <p style={{ margin: 0 }}>{plan.narrative || plan.summary}</p>
+              <span className="pill" style={{ background: plan.engine === "regras" ? "#64748b" : "#0d9488", fontSize: 10, whiteSpace: "nowrap" }}
+                title={plan.engine === "regras"
+                  ? "Sem chave de IA configurada: plano por regras de pentest. Configure a chave Anthropic em Administração para a IA avaliar os achados."
+                  : "A IA avaliou os achados e propôs estas ações, priorizadas e justificadas."}>
+                {plan.engine === "regras" ? "⚙ por regras" : "✦ avaliado pela IA"}
+              </span>
+            </div>
             {plan.narrative && (
               <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>{plan.summary}</p>
             )}

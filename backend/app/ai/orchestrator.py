@@ -67,6 +67,24 @@ _ACTION_AGENT = {
 }
 
 
+def _attach_agents(actions: list, allow_expl: bool) -> list:
+    """Marca o agente dono de cada ação e devolve o estado de cada agente.
+    Compartilhado pelo planejador por regras e pelo planejador por IA."""
+    for a in actions:
+        a["agent"] = _ACTION_AGENT.get(a["id"], "recon")
+    agents = []
+    for spec in _AGENTS:
+        acts = [a for a in actions if a.get("agent") == spec["id"]]
+        if acts:
+            status = ("pronto" if any(not a["gated"] for a in acts)
+                      else ("pronto" if allow_expl else "requer_autorizacao"))
+        else:
+            status = "em_dia"
+        agents.append({**spec, "status": status, "pendentes": len(acts),
+                       "action_ids": [a["id"] for a in acts]})
+    return agents
+
+
 def build_plan(eng, findings: list) -> dict:
     """Retorna {summary, actions:[...], authorized_exploitation}. Cada ação:
     {id, capability, collectors, profile, kind, targets, reason, priority, gated}.
@@ -176,18 +194,7 @@ def build_plan(eng, findings: list) -> dict:
     actions.sort(key=lambda a: (a["priority"], a["gated"]))
 
     # Agrupa as ações por AGENTE ESPECIALISTA e calcula o estado de cada um.
-    for a in actions:
-        a["agent"] = _ACTION_AGENT.get(a["id"], "recon")
-    agents = []
-    for spec in _AGENTS:
-        acts = [a for a in actions if a.get("agent") == spec["id"]]
-        if acts:
-            status = ("pronto" if any(not a["gated"] for a in acts)
-                      else ("pronto" if allow_expl else "requer_autorizacao"))
-        else:
-            status = "em_dia"
-        agents.append({**spec, "status": status, "pendentes": len(acts),
-                       "action_ids": [a["id"] for a in acts]})
+    agents = _attach_agents(actions, allow_expl)
 
     # Resumo determinístico (a IA pode reescrever por cima).
     if not actions:
@@ -241,3 +248,173 @@ async def narrate_plan(eng, plan: dict) -> str | None:
         return txt or None
     except Exception:  # noqa: BLE001
         return None
+
+
+# ===========================================================================
+# PLANEJADOR POR IA — a IA AVALIA os achados e PROPÕE as ações (não só narra).
+# Escolhe de um CATÁLOGO FIXO de capacidades; o servidor re-monta cada ação a
+# partir do catálogo (coletores e `gated` nunca vêm da IA) e valida os alvos.
+# O operador continua aprovando cada execução. Sem chave de IA → None (cai nas
+# regras determinísticas de build_plan).
+# ===========================================================================
+_SEV_RANK = {"critical": 5, "high": 4, "medium": 3, "low": 2, "info": 1}
+
+# Capacidades que a IA pode propor. `pool` = de onde vêm os alvos válidos.
+_CAPS = {
+    "subenum": {"capability": "Enumeração de Ativos", "collectors": ["subdomain_enum"], "kind": "recon", "gated": False, "pool": "domains", "desc": "Descobrir subdomínios e superfície a partir dos domínios do escopo."},
+    "netrecon": {"capability": "Rede e Proteções", "collectors": ["net_recon"], "kind": "recon", "gated": False, "pool": "domains", "desc": "Mapear DNS, hospedagem e proteções (WAF, gateway de e-mail, DMARC)."},
+    "ports": {"capability": "Descoberta de Portas", "collectors": ["port_scan"], "kind": "recon", "gated": False, "pool": "hosts", "desc": "Descobrir portas, serviços e versões — base para achar CVE."},
+    "web": {"capability": "Varredura Web", "collectors": ["http_probe", "web_content", "content_discovery", "tech_detect", "web_vuln"], "kind": "web", "gated": False, "pool": "web_scan", "desc": "Mapear conteúdo web (login, API, arquivos), tecnologias e vulnerabilidades."},
+    "shot": {"capability": "Captura de Tela", "collectors": ["screenshot"], "kind": "web", "gated": False, "pool": "web_hosts", "desc": "Registrar evidência visual dos serviços web."},
+    "creds": {"capability": "Ataque de Credenciais", "collectors": ["cred_attack"], "kind": "exploit", "gated": True, "pool": "login_hosts", "desc": "Testar credenciais fracas e padrão nas páginas de login (anti-bloqueio, para no 1º acerto)."},
+    "api": {"capability": "Exploração de API", "collectors": ["api_exploit"], "kind": "exploit", "gated": True, "pool": "api_hosts", "desc": "Avaliar controles de autorização BOLA/IDOR, só com requisições de leitura."},
+    "webexp": {"capability": "Exploração Web", "collectors": ["web_exploit"], "kind": "exploit", "gated": True, "pool": "web_hosts", "desc": "Confirmar XSS e SQL injection nos pontos de injeção, de forma não-destrutiva."},
+    "validate": {"capability": "Validação avançada", "collectors": ["validate_intrusive"], "kind": "validate", "gated": True, "pool": "inferred", "desc": "Confirmar ou descartar achados expostos/inferidos ainda sem prova."},
+}
+
+
+def _pools(eng, findings: list) -> dict:
+    """Conjuntos de alvos válidos por tipo de capacidade (mesma lógica das regras)."""
+    scope = list(eng.scope or [])
+    domains = [s for s in scope if not _is_ip(s) and "." in s]
+    host_targets = [s for s in scope if s]
+    data = [(f, f.data or {}) for f in findings]
+    web_hosts = sorted({f.target for f, d in data
+                        if (f.service in ("http", "https") or (f.port in _WEB_PORTS)) and f.target})
+    web_scan = web_hosts or [h for h in host_targets if not _is_ip(h)] or host_targets
+    login_hosts = sorted({f.target for f, d in data if d.get("category") == "pagina_login" and f.target})
+    login_urls = sorted({d.get("url") for f, d in data if d.get("category") == "pagina_login" and d.get("url")})
+    api_hosts = sorted({f.target for f, d in data
+                        if (d.get("kind") == "api_surface" or d.get("category") == "endpoint_api") and f.target})
+    inferred = sorted({f.target for f, d in data
+                       if (d.get("exposure") or {}).get("level") in ("inferido", "exposto")
+                       and not d.get("validated") and f.target})
+    return {"domains": domains, "hosts": host_targets, "web_scan": web_scan,
+            "web_hosts": web_hosts, "login_hosts": login_hosts,
+            "login_urls": login_urls, "api_hosts": api_hosts, "inferred": inferred}
+
+
+def _summarize_findings(findings: list, cap: int = 70) -> list:
+    """Achados em forma compacta para a IA avaliar (os mais graves primeiro)."""
+    rows = []
+    for f in findings:
+        d = f.data or {}
+        sev = f.severity.value if getattr(f, "severity", None) else "info"
+        rows.append({
+            "titulo": f.title, "alvo": f.target, "servico": f.service, "porta": f.port,
+            "severidade": sev, "cve": (f.cve_ids or [])[:3],
+            "validado": bool(d.get("validated")),
+            "exposicao": (d.get("exposure") or {}).get("level"),
+            "categoria": d.get("category"),
+            "tecnologias": (d.get("technologies") or [])[:5],
+        })
+    rows.sort(key=lambda r: (_SEV_RANK.get(r["severidade"], 1), r["validado"]), reverse=True)
+    return rows[:cap]
+
+
+async def ai_plan(eng, findings: list) -> dict | None:
+    """A IA avalia os achados e propõe as ações (ordenadas, com justificativa).
+    Retorna None sem chave de IA, erro, ou resposta inválida → cai nas regras."""
+    from app.ai.agent import analyst
+    from app.config import settings
+    import json as _json
+
+    client = analyst._get_client()
+    if client is None:
+        return None
+
+    allow_expl = bool(getattr(eng, "allow_exploitation", False)
+                      or getattr(eng, "allow_intrusive", False))
+    pools = _pools(eng, findings)
+
+    menu = []
+    for cid, c in _CAPS.items():
+        tgts = pools.get(c["pool"]) or []
+        if not tgts:
+            continue
+        menu.append({"id": cid, "capacidade": c["capability"], "tipo": c["kind"],
+                     "ofensivo": c["gated"], "o_que_faz": c["desc"],
+                     "alvos_disponiveis": tgts[:40]})
+    if not menu:
+        return None
+
+    sys = (
+        "Você é um pentester líder avaliando o estado de um teste AUTORIZADO e "
+        "decidindo os próximos passos. Recebe os ACHADOS já coletados e um MENU de "
+        "capacidades disponíveis (cada uma com os alvos válidos). Tarefa:\n"
+        "1) Avalie a situação em 2-4 frases: o que já se sabe, o que é mais "
+        "promissor ou arriscado, onde focar.\n"
+        "2) Proponha uma lista ORDENADA de ações (o que fazer primeiro). Escolha "
+        "SOMENTE ids presentes no menu e alvos presentes em 'alvos_disponiveis' "
+        "daquele id. Para cada ação dê um 'motivo' curto e ESPECÍFICO, ligado aos "
+        "achados reais — cite o alvo, serviço ou CVE que a justifica, nunca genérico.\n"
+        "Regras: não invente capacidades nem alvos. Passos ofensivos (ofensivo=true) "
+        "só serão EXECUTADOS após o operador aprovar — você apenas propõe. Priorize "
+        "recon/mapeamento quando a superfície ainda é incerta; priorize exploração "
+        "quando há alvo concreto e a exploração está autorizada. Não repita a mesma "
+        "ação. Responda SOMENTE um JSON, sem texto fora dele: "
+        '{"avaliacao": "...", "acoes": [{"id": "...", "alvos": ["..."], "motivo": "...", "prioridade": 1}]}'
+    )
+    ctx = {"cliente": eng.client_name, "escopo": list(eng.scope or []),
+           "exploracao_autorizada": allow_expl, "total_achados": len(findings),
+           "achados": _summarize_findings(findings),
+           "capacidades_disponiveis": menu}
+    try:
+        msg = await client.messages.create(
+            model=settings.ai_model, max_tokens=1500, system=sys,
+            messages=[{"role": "user", "content": _json.dumps(ctx, ensure_ascii=False)}])
+        text = "".join(b.text for b in msg.content if b.type == "text").strip()
+        if text.startswith("```"):
+            text = text.strip("`")
+            text = text[text.find("{"): text.rfind("}") + 1]
+        data = _json.loads(text)
+    except Exception:  # noqa: BLE001
+        return None
+
+    raw = data.get("acoes")
+    if not isinstance(raw, list) or not raw:
+        return None
+
+    actions = []
+    seen = set()
+    for a in raw:
+        if not isinstance(a, dict):
+            continue
+        cid = a.get("id")
+        c = _CAPS.get(cid)
+        if not c or cid in seen:
+            continue
+        pool = pools.get(c["pool"]) or []
+        poolset = set(pool)
+        # SÓ alvos válidos; se a IA não especificar, usa todo o pool da capacidade.
+        tgts = [t for t in (a.get("alvos") or []) if t in poolset] or list(pool)
+        if not tgts:
+            continue
+        seen.add(cid)
+        params = {}
+        if cid == "creds" and pools.get("login_urls"):
+            params = {"cred_login_urls": pools["login_urls"]}
+        try:
+            prio = int(a.get("prioridade") or (len(actions) + 1))
+        except (TypeError, ValueError):
+            prio = len(actions) + 1
+        actions.append({
+            "id": cid, "capability": c["capability"], "collectors": c["collectors"],
+            "kind": c["kind"], "targets": sorted(set(tgts)),
+            "reason": (a.get("motivo") or c["desc"]).strip(),
+            "priority": prio, "gated": c["gated"], "profile": "full", "params": params})
+
+    if not actions:
+        return None
+    actions.sort(key=lambda x: (x["priority"], x["gated"]))
+    agents = _attach_agents(actions, allow_expl)
+
+    nxt = actions[0]
+    summary = (f"Estado atual: {len(findings)} achados. "
+               f"Próximo passo recomendado: {nxt['capability']}. "
+               + ("Exploração autorizada." if allow_expl
+                  else "Exploração não autorizada — passos ofensivos ficam bloqueados."))
+    avaliacao = (data.get("avaliacao") or "").strip()
+    return {"summary": summary, "narrative": avaliacao or None,
+            "actions": actions, "agents": agents,
+            "authorized_exploitation": allow_expl, "engine": "ia"}
