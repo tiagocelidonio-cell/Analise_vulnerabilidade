@@ -98,7 +98,7 @@ export default function Overview({ mode }) {
       {/* Cabeçalho */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 24 }}>Visão geral — todos os clientes</h1>
+          <h1 style={{ margin: 0, fontSize: 24 }}>Visão geral — {T.unitsAll}</h1>
           <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Consolidação de risco e benchmarking da base</div>
         </div>
         <div className="row" style={{ gap: 8 }}>
@@ -108,7 +108,7 @@ export default function Overview({ mode }) {
 
       {/* Faixa de KPIs */}
       <div className="dgrid">
-        <Kpi label="Clientes" value={d.total_clients} />
+        <Kpi label={T.unitsShort} value={d.total_clients} />
         <Kpi label="Achados" value={d.total_findings} />
         <Kpi label="Crítico + alto" value={critHigh} color={critHigh ? "#b91c1c" : undefined}
           sub={d.total_findings ? `${Math.round((critHigh / d.total_findings) * 100)}% da base` : "—"} />
@@ -175,7 +175,7 @@ export default function Overview({ mode }) {
             <>
               <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>
                 <b>Exposição potencial</b> — {rel.counts.matches} CVE(s) recente(s) afetam
-                uma tecnologia detectada em <b>{rel.counts.clients}</b> cliente(s).
+                uma tecnologia detectada em <b>{rel.counts.clients}</b> {T.unitParen}.
                 <b> Não é achado confirmado</b>: confirme a <b>versão</b> do ativo.
               </div>
               <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
@@ -188,7 +188,7 @@ export default function Overview({ mode }) {
               <table className="t">
                 <thead><tr>
                   <th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th>
-                  <th>Cliente(s)</th><th>Tecnologia</th><th>Match</th>
+                  <th>{T.unitsShort}</th><th>Tecnologia</th><th>Match</th>
                 </tr></thead>
                 <tbody>
                   {relShown.map((m) => (
@@ -223,7 +223,7 @@ export default function Overview({ mode }) {
         <div className="card2">
           <h3>Vulnerabilidades mais comuns <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· benchmarking</span></h3>
           <table className="t">
-            <thead><tr><th>Categoria</th><th>Clientes</th><th>Prev.</th><th>Ocorr.</th><th>Pior</th></tr></thead>
+            <thead><tr><th>Categoria</th><th>{T.unitsShort}</th><th>Prev.</th><th>Ocorr.</th><th>Pior</th></tr></thead>
             <tbody>
               {d.benchmark.slice(0, 12).map((b, i) => (
                 <tr key={i}>
@@ -248,7 +248,7 @@ export default function Overview({ mode }) {
             {cveSt?.last_updated && ` · atualizada ${fmtDateTime(cveSt.last_updated)}`}
           </div>
           <table className="t">
-            <thead><tr><th>CVE</th><th>Clientes</th><th>Prev.</th><th>CVSS</th><th>EPSS</th><th>KEV</th></tr></thead>
+            <thead><tr><th>CVE</th><th>{T.unitsShort}</th><th>Prev.</th><th>CVSS</th><th>EPSS</th><th>KEV</th></tr></thead>
             <tbody>
               {cve.top.map((c) => (
                 <tr key={c.cve_id}>

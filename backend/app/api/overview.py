@@ -166,12 +166,14 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
         "authorized_units": sum(1 for e in engagements if e.authorized),
     }
 
+    from app.config import settings
+    _un = "unidade(s)" if settings.app_mode == "empresa" else "cliente(s)"
     insights = []
     if benchmark:
         top = benchmark[0]
         insights.append(
             f"Vulnerabilidade mais comum: '{top['category']}' — presente em "
-            f"{top['clients']} cliente(s) ({top['prevalence']}% da base).")
+            f"{top['clients']} {_un} ({top['prevalence']}% da base).")
     crit = severity_dist.get("critical", 0) + severity_dist.get("high", 0)
     if crit:
         insights.append(f"{crit} achado(s) de severidade alta/critica na base.")

@@ -709,7 +709,8 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
   );
 }
 
-function EngagementView({ engagement, onDeleted, onUpdated, initialTab }) {
+function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) {
+  const T = terms(mode);
   const [scans, setScans] = useState([]);
   const [findings, setFindings] = useState([]);
   const [editingScope, setEditingScope] = useState(false);
@@ -739,7 +740,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab }) {
 
   async function removeEngagement() {
     if (!window.confirm(
-      `Excluir o cliente "${engagement.client_name}" e TODOS os seus scans, `
+      `Excluir ${T.empresa ? "a unidade" : "o cliente"} "${engagement.client_name}" e TODOS os seus scans, `
       + `achados e evidências? Esta ação não pode ser desfeita.`
     )) return;
     await api.deleteEngagement(engagement.id);
@@ -959,7 +960,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab }) {
         </div>
         <div className="row" style={{ gap: 8, alignItems: "center" }}>
           <label className="muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}
-            title="Valor de negócio do ativo (Prioritize — Assign value). Pondera a priorização entre clientes.">
+            title={`Valor de negócio do ativo (Prioritize — Assign value). Pondera a priorização ${T.prioritizeAmong}.`}>
             <span className="vbadge" style={{ background: bvMeta(engagement.business_value).c }}>
               ◈ Valor</span>
             <select value={engagement.business_value || "medium"}
@@ -1511,7 +1512,7 @@ export default function App() {
         {curView === "cycle" && !isEmpresa && <Overview mode={appMode} />}
         {curView === "admin" && isAdmin && <Admin me={user} appMode={appMode} />}
         {curView === "client" && selected && (
-          <EngagementView key={selected.id} engagement={selected} initialTab={openTab}
+          <EngagementView key={selected.id} engagement={selected} initialTab={openTab} mode={appMode}
             onDeleted={() => { setSelected(null); setView("overview"); load(); }}
             onUpdated={(e) => { setSelected(e); load(); }} />
         )}
@@ -1528,8 +1529,8 @@ export default function App() {
             </div>
             <p className="muted">{branding.appName} — plataforma de análise de vulnerabilidades.</p>
             <ul style={{ fontSize: 13, lineHeight: 1.7, paddingLeft: 18 }}>
-              <li><b>Visão geral</b>: consolidação de risco e benchmarking de todos os clientes.</li>
-              <li><b>Clientes</b> (lista à esquerda): Dashboard, Nova varredura, Ativos e Achados.</li>
+              <li><b>Visão geral</b>: consolidação de risco e benchmarking de {T.unitsAll}.</li>
+              <li><b>{T.Units}</b> (lista à esquerda): Dashboard, Ciclo, Nova varredura, Ativos e Achados.</li>
               <li><b>⚙ Administração</b> (admin): usuários, base de CVEs, identidade visual e fuso horário.</li>
               <li>Varreduras rodam em background — acompanhe o progresso e o batimento em <b>Achados</b>.</li>
             </ul>

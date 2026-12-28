@@ -11,9 +11,15 @@ export function terms(appMode) {
     Unit: empresa ? "Unidade de negócio" : "Cliente",
     units: empresa ? "unidades de negócio" : "clientes",
     Units: empresa ? "Unidades de negócio" : "Clientes",
+    // formas curtas / parentéticas
+    unitsShort: empresa ? "Unidades" : "Clientes",
+    unitParen: empresa ? "unidade(s)" : "cliente(s)",
+    unitsAll: empresa ? "todas as unidades" : "todos os clientes",
     // visão consolidada
     portfolio: empresa ? "Risco corporativo" : "Carteira de clientes",
     topUnits: empresa ? "Unidades com maior risco" : "Clientes com maior risco",
+    // priorização ponderada pelo valor
+    prioritizeAmong: empresa ? "entre unidades" : "entre clientes",
     // valor de negócio do ativo
     valueHint: empresa
       ? "Criticidade de negócio da unidade (Prioritize — Assign value)."
