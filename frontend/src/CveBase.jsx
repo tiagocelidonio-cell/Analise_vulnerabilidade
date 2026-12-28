@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
+import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
@@ -74,30 +75,27 @@ export default function CveBase() {
     } catch (e) { setMsg(`Falha ao salvar rotina: ${e.message}`); }
   }
 
-  if (!st) return <div className="muted">Carregando…</div>;
+  if (!st) return <div className="muted">{tr("Carregando…")}</div>;
   const imp = st.import || { state: "idle", percent: 0 };
   const running = imp.running;
   const stale = !!imp.stale;  // "baixando" mas sem avanco ha muito tempo = travado
 
   return (
     <div className="card" style={{ maxWidth: 680 }}>
-      <h3>Base de CVEs</h3>
+      <h3>{tr("Base de CVEs")}</h3>
       <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>
-        Local: <b>{st.count}</b> CVEs
-        {" · "}última atualização: <b>{st.last_updated ? fmtDateTime(st.last_updated) : "nunca"}</b>
+        {tr("Local:")} <b>{st.count}</b> {tr("CVEs")}
+        {" · "}{tr("última atualização:")} <b>{st.last_updated ? fmtDateTime(st.last_updated) : "nunca"}</b>
       </div>
       {/* Prontidão para ASSOCIAR aos achados (precisa dos dados de versão/CPE) */}
       {st.count > 0 && (
         st.with_cpe > 0 ? (
           <div style={{ fontSize: 12, marginBottom: 10, color: "#15803d" }}>
-            ✓ Pronta para associar aos achados — <b>{st.with_cpe}</b> CVE(s) com dados de
-            produto/versão ({st.cpe_pct}%).
+            {tr("✓ Pronta para associar aos achados —")} <b>{st.with_cpe}</b> {tr("CVE(s) com dados de produto/versão (")}{st.cpe_pct}%).
           </div>
         ) : (
           <div className="err" style={{ fontSize: 12, marginBottom: 10 }}>
-            ⚠ A base <b>não tem os dados de produto/versão</b> (0 CVEs com CPE) — ela foi
-            baixada antes dessa função. <b>Re-baixe a base completa</b> para habilitar a
-            associação de CVE aos achados.
+            {tr("⚠ A base")} <b>{tr("não tem os dados de produto/versão")}</b> {tr("(0 CVEs com CPE) — ela foi baixada antes dessa função.")} <b>{tr("Re-baixe a base completa")}</b> {tr("para habilitar a associação de CVE aos achados.")}
           </div>
         )
       )}
@@ -105,7 +103,7 @@ export default function CveBase() {
       {/* ---- Monitor do download ---- */}
       <div className="cveopt">
         <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <b style={{ fontSize: 13 }}>Status do download</b>
+          <b style={{ fontSize: 13 }}>{tr("Status do download")}</b>
           <span className="status" style={{ background: STATE_COLOR[imp.state] || "#334155", color: "#fff" }}>
             {STATE_LABEL[imp.state] || imp.state}
           </span>
@@ -137,16 +135,14 @@ export default function CveBase() {
         )}
         {stale && (
           <div style={{ marginTop: 6, fontSize: 12, color: "#a16207" }}>
-            ⚠ Sem avanço há {imp.stale_seconds}s — o download parece <b>travado</b>
-            {" "}(o worker pode ter sido reiniciado). Ele retoma sozinho quando o
-            worker voltar; se não voltar, use <b>Forçar parada</b> e baixe de novo
-            (continua de onde parou).
+            {tr("⚠ Sem avanço há")} {imp.stale_seconds}{tr("s — o download parece")} <b>{tr("travado")}</b>
+            {" "}{tr("(o worker pode ter sido reiniciado). Ele retoma sozinho quando o worker voltar; se não voltar, use")} <b>{tr("Forçar parada")}</b> {tr("e baixe de novo (continua de onde parou).")}
           </div>
         )}
         <div className="row" style={{ marginTop: 8, gap: 8 }}>
           {running && (
             <button className="btn danger" style={{ padding: "3px 12px" }} onClick={cancelImport}>
-              {stale ? <><Icon name="stop" size={14} /> Forçar parada (travado)</> : <><Icon name="stop" size={14} /> Parar download</>}
+              {stale ? <><Icon name="stop" size={14} /> {tr("Forçar parada (travado)")}</> : <><Icon name="stop" size={14} /> {tr("Parar download")}</>}
             </button>
           )}
           {(imp.log || []).length > 0 && (
@@ -178,48 +174,46 @@ export default function CveBase() {
 
       {/* ---- Ações manuais ---- */}
       <div className="cveopt">
-        <b style={{ fontSize: 13 }}>Atualização manual</b>
+        <b style={{ fontSize: 13 }}>{tr("Atualização manual")}</b>
         <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: "wrap" }}>
           <button className="btn primary" onClick={() => update(true, stale)} disabled={running && !stale}
-            title="Baixa a base completa pela API oficial da NVD (paginada, com progresso).">
-            {stale ? <><Icon name="download" size={14} /> Retomar download (de onde parou)</> : <><Icon name="download" size={14} /> Baixar base completa (NVD)</>}
+            title={tr("Baixa a base completa pela API oficial da NVD (paginada, com progresso).")}>
+            {stale ? <><Icon name="download" size={14} /> {tr("Retomar download (de onde parou)")}</> : <><Icon name="download" size={14} /> {tr("Baixar base completa (NVD)")}</>}
           </button>
           <button className="btn" onClick={doIncremental} disabled={(running && !stale) || st.count === 0}
-            title="Baixa só os CVEs modificados na NVD desde a última atualização (rápido).">
-            ⟳ Verificar atualizações (incremental)
+            title={tr("Baixa só os CVEs modificados na NVD desde a última atualização (rápido).")}>
+            {tr("⟳ Verificar atualizações (incremental)")}
           </button>
         </div>
         <p className="muted" style={{ fontSize: 11, marginTop: 4 }}>
-          O <b>incremental</b> pega só o que mudou na NVD desde a última atualização — use no
-          dia a dia depois da base completa. Sem <b>NVD_API_KEY</b> o download é lento
-          (5 req/30s); configure no .env para acelerar (gratuita).
+          {tr("O")} <b>{tr("incremental")}</b> {tr("pega só o que mudou na NVD desde a última atualização — use no dia a dia depois da base completa. Sem")} <b>{tr("NVD_API_KEY")}</b> {tr("o download é lento (5 req/30s); configure no .env para acelerar (gratuita).")}
         </p>
       </div>
 
       {/* ---- Rotina programada ---- */}
       <div className="cveopt">
-        <b style={{ fontSize: 13 }}>Atualização programada</b>
+        <b style={{ fontSize: 13 }}>{tr("Atualização programada")}</b>
         {sched ? (
           <div className="row" style={{ gap: 10, marginTop: 6, flexWrap: "wrap", alignItems: "center" }}>
             <label className="check">
               <input type="checkbox" checked={sched.enabled}
-                onChange={(e) => setSched({ ...sched, enabled: e.target.checked })} /> Ativar rotina
+                onChange={(e) => setSched({ ...sched, enabled: e.target.checked })} /> {tr("Ativar rotina")}
             </label>
-            <span className="muted" style={{ fontSize: 12 }}>a cada</span>
+            <span className="muted" style={{ fontSize: 12 }}>{tr("a cada")}</span>
             <input type="number" min="1" value={sched.interval_hours} style={{ width: 70 }}
               onChange={(e) => setSched({ ...sched, interval_hours: e.target.value })} />
-            <span className="muted" style={{ fontSize: 12 }}>horas</span>
+            <span className="muted" style={{ fontSize: 12 }}>{tr("horas")}</span>
             <select value={sched.full ? "full" : "seen"} style={{ width: "auto" }}
               onChange={(e) => setSched({ ...sched, full: e.target.value === "full" })}>
-              <option value="seen">CVEs vistos (leve)</option>
-              <option value="full">Base completa (NVD)</option>
+              <option value="seen">{tr("CVEs vistos (leve)")}</option>
+              <option value="full">{tr("Base completa (NVD)")}</option>
             </select>
-            <button className="btn primary" onClick={saveSchedule}>Salvar rotina</button>
+            <button className="btn primary" onClick={saveSchedule}>{tr("Salvar rotina")}</button>
           </div>
-        ) : <div className="muted">carregando…</div>}
+        ) : <div className="muted">{tr("carregando…")}</div>}
         {sched?.last_run && (
           <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
-            Última execução automática: {fmtDateTime(sched.last_run)}
+            {tr("Última execução automática:")} {fmtDateTime(sched.last_run)}
             {sched.last_result && ` — ${sched.last_result}`}
           </div>
         )}

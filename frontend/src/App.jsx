@@ -3,7 +3,7 @@ import { api, getToken } from "./api.js";
 import { branding, onBrandingChange, fmtDate, fmtDateTime } from "./branding.js";
 import Icon from "./Icon.jsx";
 import LangSwitcher from "./LangSwitcher.jsx";
-import { t, useLang } from "./i18n.js";
+import {t, useLang, tr } from "./i18n.js";
 import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
 import Assets from "./Assets.jsx";
@@ -121,54 +121,54 @@ function NewEngagement({ onCreated, mode }) {
   }
 
   if (!open)
-    return <button className="btn block" onClick={() => setOpen(true)}>+ Adicionar {T.unit}</button>;
+    return <button className="btn block" onClick={() => setOpen(true)}>{tr("+ Adicionar")} {T.unit}</button>;
 
   return (
     <form className="card" onSubmit={submit} autoComplete="off">
-      <h3>Novo engagement</h3>
+      <h3>{tr("Novo engagement")}</h3>
       {/* input isca invisivel: absorve o autofill do navegador */}
       <input type="text" name="fakeusernameremembered" style={{ display: "none" }} />
       <input placeholder={T.Unit} value={form.client_name} name="eng_client"
         autoComplete="off" autoCorrect="off" spellCheck="false"
         onChange={(e) => setForm({ ...form, client_name: e.target.value })} required />
-      <input placeholder="Nome do trabalho (ex: Externo Q4)" value={form.name} name="eng_name"
+      <input placeholder={tr("Nome do trabalho (ex: Externo Q4)")} value={form.name} name="eng_name"
         autoComplete="off"
         onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-      <label className="muted" style={{ fontSize: 12 }}>Modalidade</label>
+      <label className="muted" style={{ fontSize: 12 }}>{tr("Modalidade")}</label>
       <select value={form.engagement_type}
         onChange={(e) => setForm({ ...form, engagement_type: e.target.value })}>
         {ENGAGEMENT_TYPES.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
       </select>
-      <textarea placeholder="Escopo (um por linha): 10.0.0.0/24, example.com, 1.2.3.4"
+      <textarea placeholder={tr("Escopo (um por linha): 10.0.0.0/24, example.com, 1.2.3.4")}
         value={form.scope} rows={3} autoComplete="off"
         onChange={(e) => setForm({ ...form, scope: e.target.value })} />
-      <input placeholder="Autorizado por (email/nome)" value={form.authorized_by} name="eng_auth_by"
+      <input placeholder={tr("Autorizado por (email/nome)")} value={form.authorized_by} name="eng_auth_by"
         autoComplete="off"
         onChange={(e) => setForm({ ...form, authorized_by: e.target.value })} />
       <label className="check">
         <input type="checkbox" checked={form.authorized}
           onChange={(e) => setForm({ ...form, authorized: e.target.checked })} />
-        Autorizo o scan deste escopo (obrigatorio)
+        {tr("Autorizo o scan deste escopo (obrigatorio)")}
       </label>
       <label className="check">
         <input type="checkbox" checked={form.allow_intrusive}
           onChange={(e) => setForm({ ...form, allow_intrusive: e.target.checked })} />
-        Permitir sondas intrusivas (ativas, não-destrutivas) — opt-in
+        {tr("Permitir sondas intrusivas (ativas, não-destrutivas) — opt-in")}
       </label>
       <label className="check">
         <input type="checkbox" checked={form.allow_exploitation}
           onChange={(e) => setForm({ ...form, allow_exploitation: e.target.checked })} />
-        Permitir <b>exploração</b> — o operador confirma cada passo
+        {tr("Permitir")} <b>{tr("exploração")}</b> {tr("— o operador confirma cada passo")}
       </label>
       <label className="check">
         <input type="checkbox" checked={form.auto_recon}
           onChange={(e) => setForm({ ...form, auto_recon: e.target.checked })} />
-        <b>Recon automático</b> — varre sozinho os subdomínios descobertos
+        <b>{tr("Recon automático")}</b> {tr("— varre sozinho os subdomínios descobertos")}
       </label>
       {err && <div className="err">{err}</div>}
       <div className="row">
-        <button className="btn primary" type="submit">Criar</button>
-        <button className="btn" type="button" onClick={() => setOpen(false)}>Cancelar</button>
+        <button className="btn primary" type="submit">{tr("Criar")}</button>
+        <button className="btn" type="button" onClick={() => setOpen(false)}>{tr("Cancelar")}</button>
       </div>
     </form>
   );
@@ -204,13 +204,13 @@ function NewScan({ engagement, onStarted }) {
 
   return (
     <form className="card" onSubmit={submit}>
-      <h3>Novo scan</h3>
+      <h3>{tr("Novo scan")}</h3>
       {!engagement.authorized && (
-        <div className="err">Engagement nao autorizado — o scan sera bloqueado.</div>
+        <div className="err">{tr("Engagement nao autorizado — o scan sera bloqueado.")}</div>
       )}
-      <input placeholder="Alvos (separados por espaco/virgula)" value={form.targets}
+      <input placeholder={tr("Alvos (separados por espaco/virgula)")} value={form.targets}
         onChange={(e) => setForm({ ...form, targets: e.target.value })} required />
-      <input placeholder="Portas (vazio = padrao)" value={form.ports}
+      <input placeholder={tr("Portas (vazio = padrao)")} value={form.ports}
         onChange={(e) => setForm({ ...form, ports: e.target.value })} />
       <div className="row collectors">
         {["port_scan", "http_probe", "subdomain_enum", "wayback", "google_dorks"].map((c) => (
@@ -220,14 +220,14 @@ function NewScan({ engagement, onStarted }) {
             {c}
           </label>
         ))}
-        <span className="muted">(nenhum marcado = port_scan + http_probe)</span>
+        <span className="muted">{tr("(nenhum marcado = port_scan + http_probe)")}</span>
       </div>
       <p className="muted" style={{ marginTop: "-2px" }}>
-        Recon (subdomain_enum, wayback, google_dorks) usa o alvo como <b>domínio</b>
-        {" "}(ex.: example.com).
+        {tr("Recon (subdomain_enum, wayback, google_dorks) usa o alvo como")} <b>{tr("domínio")}</b>
+        {" "}{tr("(ex.: example.com).")}
       </p>
       {err && <div className="err">{err}</div>}
-      <button className="btn primary" type="submit">Disparar scan</button>
+      <button className="btn primary" type="submit">{tr("Disparar scan")}</button>
     </form>
   );
 }
@@ -311,22 +311,22 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
         <td>{f.target}{f.port ? `:${f.port}` : ""}</td>
         <td>{f.title}
           {(f.data?.kind === "coverage") && <span className="persist"
-            title="Relatório de cobertura: o que foi testado e o resultado. Não é uma vulnerabilidade."
+            title={tr("Relatório de cobertura: o que foi testado e o resultado. Não é uma vulnerabilidade.")}
             style={{ background: "#1c476b", color: "#dbeafe", borderColor: "#1c476b" }}>
-            ℹ cobertura</span>}
+            {tr("ℹ cobertura")}</span>}
           {(f.data?.kind === "api_surface") && <span className="persist"
-            title="Superfície exposta mapeada (informativo)"
+            title={tr("Superfície exposta mapeada (informativo)")}
             style={{ background: "#1c476b", color: "#dbeafe", borderColor: "#1c476b" }}>
-            ℹ superfície</span>}
-          {f.times_seen > 1 && <span className="persist" title="encontrado em múltiplos scans">
-            persiste ×{f.times_seen}</span>}
+            {tr("ℹ superfície")}</span>}
+          {f.times_seen > 1 && <span className="persist" title={tr("encontrado em múltiplos scans")}>
+            {tr("persiste ×")}{f.times_seen}</span>}
           {f.ai_assessment?.exploit_available && <span className="persist"
-            title="existe exploit público conhecido" style={{ background: "#7f1d1d", color: "#fecaca", borderColor: "#7f1d1d" }}>
-            exploit público</span>}
+            title={tr("existe exploit público conhecido")} style={{ background: "#7f1d1d", color: "#fecaca", borderColor: "#7f1d1d" }}>
+            {tr("exploit público")}</span>}
           {(f.data?.potential_cves?.length > 0) && <span className="persist"
-            title="CVEs conhecidos do produto — versão não confirmada"
+            title={tr("CVEs conhecidos do produto — versão não confirmada")}
             style={{ background: "#78350f", color: "#fde68a", borderColor: "#78350f" }}>
-            {f.data.potential_cves.length} CVE? potenciais</span>}
+            {f.data.potential_cves.length} {tr("CVE? potenciais")}</span>}
           {f.data?.exposure && (
             <span className="persist" title={f.data.exposure.reason}
               style={{ background: f.data.exposure.color, color: "#fff", borderColor: f.data.exposure.color }}>
@@ -345,34 +345,34 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
           <td colSpan={10}>
             <div className="card" style={{ margin: "0 0 10px", background: "var(--bg)" }}>
               <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                <b style={{ fontSize: 13 }}>Status:</b>
+                <b style={{ fontSize: 13 }}>{tr("Status:")}</b>
                 {FINDING_STATUS.map((s) => (
                   <button key={s.v} className={`chip ${f.status === s.v ? "active" : ""}`}
                     onClick={() => setStatus(s.v)}>{s.l}</button>
                 ))}
               </div>
               <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
-                <input placeholder="Responsável" value={assignee} style={{ maxWidth: 200 }}
+                <input placeholder={tr("Responsável")} value={assignee} style={{ maxWidth: 200 }}
                   onChange={(e) => setAssignee(e.target.value)} />
-                <input placeholder="Notas" value={notes}
+                <input placeholder={tr("Notas")} value={notes}
                   onChange={(e) => setNotes(e.target.value)} />
-                <button className="btn" onClick={saveMeta}>Salvar</button>
+                <button className="btn" onClick={saveMeta}>{tr("Salvar")}</button>
               </div>
             </div>
             <p className="muted">
-              Visto {f.times_seen || 1}x
+              {tr("Visto")} {f.times_seen || 1}{tr("x")}
               {f.last_seen && ` · última vez ${new Date(f.last_seen).toLocaleString()}`}
               {f.times_seen > 1 && " — a vulnerabilidade PERSISTE após rescan."}
             </p>
             {f.cve_ids?.length > 0 && (
-              <p><b>CVEs:</b>{" "}
+              <p><b>{tr("CVEs:")}</b>{" "}
                 {f.cve_ids.map((c, i) => (
                   <span key={c}>
                     {i > 0 && ", "}
                     <a href={`https://nvd.nist.gov/vuln/detail/${c}`} target="_blank" rel="noreferrer"
                       style={{ color: "var(--accent)" }}>{c}</a>
                     {f.data?.cve_rule === c && (
-                      <span className="pill" style={{ background: "#78350f", color: "#fde68a", fontSize: 9, marginLeft: 4 }} title={f.data?.cve_rule_reason || ""}>REGRA · versão não detectada</span>
+                      <span className="pill" style={{ background: "#78350f", color: "#fde68a", fontSize: 9, marginLeft: 4 }} title={f.data?.cve_rule_reason || ""}>{tr("REGRA · versão não detectada")}</span>
                     )}
                   </span>
                 ))}
@@ -380,33 +380,29 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
             )}
             {f.data?.cve_rule_reason && (
               <p className="warn" style={{ fontSize: 12 }}>
-                ⚠ <b>Associação por regra:</b> {f.data.cve_rule_reason}
+                ⚠ <b>{tr("Associação por regra:")}</b> {f.data.cve_rule_reason}
               </p>
             )}
             {f.data?.exposure && (
               <p style={{ fontSize: 12 }}>
                 <span className="pill" style={{ background: f.data.exposure.color, fontSize: 10 }}>
                   {f.data.exposure.level_pt}</span>{" "}
-                <b>Exposição (AEV):</b> {f.data.exposure.reason}
+                <b>{tr("Exposição (AEV):")}</b> {f.data.exposure.reason}
               </p>
             )}
             {f.data?.cve_lookup_error && (
               <p className="err" style={{ fontSize: 12 }}>
-                ⚠ Correlação de CVE indisponível para <b>{f.data.cve_lookup_error}</b> (NVD
-                inacessível ou limite de taxa) — pode haver CVE não detectado. Configure a
-                <b> NVD_API_KEY</b> em Administração e rode de novo.
+                {tr("⚠ Correlação de CVE indisponível para")} <b>{f.data.cve_lookup_error}</b> {tr("(NVD inacessível ou limite de taxa) — pode haver CVE não detectado. Configure a")}
+                <b> {tr("NVD_API_KEY")}</b> {tr("em Administração e rode de novo.")}
               </p>
             )}
             {f.data?.potential_cves?.length > 0 && (
               <div style={{ margin: "6px 0", padding: 8, border: "1px solid #78350f", borderRadius: 6 }}>
-                <b style={{ color: "#f59e0b" }}>CVEs possíveis do produto ({f.data.potential_cves.length})</b>
+                <b style={{ color: "#f59e0b" }}>{tr("CVEs possíveis do produto (")}{f.data.potential_cves.length})</b>
                 <div className="muted" style={{ fontSize: 11, margin: "2px 0 6px" }}>
-                  O serviço <b>não revelou a versão</b>. O CVE de menor severidade foi associado
-                  como linha de base (regra); estes são os <b>demais CVEs possíveis</b> do produto,
-                  que só se confirmam com a versão exata. Rode o perfil <b>Completo</b> (detecção de
-                  versão) para confirmar quais afetam este ativo.
+                  {tr("O serviço")} <b>{tr("não revelou a versão")}</b>{tr(". O CVE de menor severidade foi associado como linha de base (regra); estes são os")} <b>{tr("demais CVEs possíveis")}</b> {tr("do produto, que só se confirmam com a versão exata. Rode o perfil")} <b>{tr("Completo")}</b> {tr("(detecção de versão) para confirmar quais afetam este ativo.")}
                 </div>
-                <table className="t"><thead><tr><th>CVE</th><th>CVSS</th><th>Descrição</th></tr></thead>
+                <table className="t"><thead><tr><th>{tr("CVE")}</th><th>{tr("CVSS")}</th><th>{tr("Descrição")}</th></tr></thead>
                   <tbody>
                     {f.data.potential_cves.map((c) => (
                       <tr key={c.cve_id}>
@@ -439,7 +435,7 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
               if (!rows.length) return null;
               return (
                 <div style={{ margin: "6px 0" }}>
-                  <b style={{ fontSize: 13 }}>Detalhes técnicos</b>
+                  <b style={{ fontSize: 13 }}>{tr("Detalhes técnicos")}</b>
                   <table className="t" style={{ marginTop: 4 }}>
                     <tbody>
                       {rows.map(([k, v]) => (
@@ -451,13 +447,13 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
                 </div>
               );
             })()}
-            <p><b>Risco:</b> {a.risk_summary || "-"}</p>
-            <p><b>Explorabilidade:</b> {a.exploitability || "-"}</p>
-            <p><b>Recomendacao:</b> {a.recommendation || "-"}</p>
-            {a.remediation && <p><b>Remediação (NVD):</b> {a.remediation}</p>}
-            {a.cve_description && <p><b>Descrição do CVE:</b> {a.cve_description}</p>}
+            <p><b>{tr("Risco:")}</b> {a.risk_summary || "-"}</p>
+            <p><b>{tr("Explorabilidade:")}</b> {a.exploitability || "-"}</p>
+            <p><b>{tr("Recomendacao:")}</b> {a.recommendation || "-"}</p>
+            {a.remediation && <p><b>{tr("Remediação (NVD):")}</b> {a.remediation}</p>}
+            {a.cve_description && <p><b>{tr("Descrição do CVE:")}</b> {a.cve_description}</p>}
             {a.references?.length > 0 && (
-              <p><b>Referências / patch:</b><br />
+              <p><b>{tr("Referências / patch:")}</b><br />
                 {a.references.map((r) => (
                   <a key={r} href={r} target="_blank" rel="noreferrer"
                     style={{ color: "var(--accent)", display: "block", wordBreak: "break-all" }}>{r}</a>
@@ -466,7 +462,7 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
             )}
             {f.data?.exploits?.length > 0 && (
               <div style={{ margin: "6px 0" }}>
-                <b style={{ color: "#fca5a5" }}>⚠ Exploit(s) público(s) conhecido(s):</b>
+                <b style={{ color: "#fca5a5" }}>{tr("⚠ Exploit(s) público(s) conhecido(s):")}</b>
                 <ul style={{ margin: "4px 0", paddingLeft: 18 }}>
                   {f.data.exploits.map((ex, i) => (
                     <li key={i} style={{ fontSize: 12 }}>{ex.title}{ex.type ? ` (${ex.type})` : ""}</li>
@@ -474,18 +470,18 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
                 </ul>
               </div>
             )}
-            <p className="muted">Avaliação: {
+            <p className="muted">{tr("Avaliação:")} {
               a.model === "cobertura" ? "diagnóstico automático (cobertura do teste)"
               : a.model === "stub" || !a.model ? "heurística determinística (sem IA configurada)"
               : a.model}</p>
             {f.evidences?.map((ev) => (
               <div key={ev.id}>
-                <p className="muted">Evidência ({ev.kind}):</p>
+                <p className="muted">{tr("Evidência (")}{ev.kind}):</p>
                 {ev.kind === "screenshot" && ev.content?.startsWith("data:image")
                   ? (
-                    <button type="button" className="shotthumb" title="Clique para ampliar"
+                    <button type="button" className="shotthumb" title={tr("Clique para ampliar")}
                       onClick={() => setZoom(ev.content)}>
-                      <img src={ev.content} alt="screenshot" />
+                      <img src={ev.content} alt={tr("screenshot")} />
                       <span className="shotzoom">🔍</span>
                     </button>
                   )
@@ -497,8 +493,8 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
       )}
       {zoom && (
         <div className="lightbox" onClick={() => setZoom(null)} role="dialog" aria-label="Screenshot ampliada">
-          <button type="button" className="lightbox-x" onClick={() => setZoom(null)} title="Fechar (Esc)">✕</button>
-          <img src={zoom} alt="screenshot ampliada" onClick={(e) => e.stopPropagation()} />
+          <button type="button" className="lightbox-x" onClick={() => setZoom(null)} title={tr("Fechar (Esc)")}>✕</button>
+          <img src={zoom} alt={tr("screenshot ampliada")} onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </>
@@ -531,58 +527,56 @@ function ScopeEditor({ engagement, onSaved, onCancel }) {
 
   return (
     <div className="card">
-      <h3>Editar engagement</h3>
-      <label className="muted" style={{ fontSize: 12 }}>Modalidade</label>
+      <h3>{tr("Editar engagement")}</h3>
+      <label className="muted" style={{ fontSize: 12 }}>{tr("Modalidade")}</label>
       <select value={etype} onChange={(e) => setEtype(e.target.value)} style={{ marginBottom: 8 }}>
         {ENGAGEMENT_TYPES.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
       </select>
       <label className="check" style={{ marginBottom: 8 }}>
         <input type="checkbox" checked={expl} onChange={(e) => setExpl(e.target.checked)} />
-        Permitir exploração — o operador confirma cada ação
+        {tr("Permitir exploração — o operador confirma cada ação")}
       </label>
       <label className="check" style={{ marginBottom: 8 }}>
         <input type="checkbox" checked={autoRec} onChange={(e) => setAutoRec(e.target.checked)} />
-        Recon automático — varre os subdomínios descobertos
+        {tr("Recon automático — varre os subdomínios descobertos")}
       </label>
 
-      <h3 style={{ marginTop: 6 }}>Saída autorizada e origem do teste</h3>
-      <label className="muted" style={{ fontSize: 12 }}>Proxy de saída</label>
-      <input placeholder="http://host:porta   ou   socks5://host:porta" value={proxy}
+      <h3 style={{ marginTop: 6 }}>{tr("Saída autorizada e origem do teste")}</h3>
+      <label className="muted" style={{ fontSize: 12 }}>{tr("Proxy de saída")}</label>
+      <input placeholder={tr("http://host:porta   ou   socks5://host:porta")} value={proxy}
         onChange={(e) => setProxy(e.target.value)} />
       <div className="muted" style={{ fontSize: 11, marginTop: 2, marginBottom: 8 }}>
-        Roteia o tráfego dos scans por uma saída autorizada. Resolve bloqueio de IP
-        em teste legítimo. Deixe em branco para sair pelo IP do servidor.
+        {tr("Roteia o tráfego dos scans por uma saída autorizada. Resolve bloqueio de IP em teste legítimo. Deixe em branco para sair pelo IP do servidor.")}
       </div>
-      <label className="muted" style={{ fontSize: 12 }}>IP de origem do teste</label>
-      <input placeholder="ex.: 203.0.113.10, 203.0.113.11" value={srcIps}
+      <label className="muted" style={{ fontSize: 12 }}>{tr("IP de origem do teste")}</label>
+      <input placeholder={tr("ex.: 203.0.113.10, 203.0.113.11")} value={srcIps}
         onChange={(e) => setSrcIps(e.target.value)} />
       <div className="muted" style={{ fontSize: 11, marginTop: 2, marginBottom: 8 }}>
-        Informe ao cliente para liberar estes IPs no firewall/WAF antes do teste.
-        Evita que o alvo bloqueie o scanner.
+        {tr("Informe ao cliente para liberar estes IPs no firewall/WAF antes do teste. Evita que o alvo bloqueie o scanner.")}
       </div>
 
-      <h3 style={{ marginTop: 6 }}>Escopo — IPs, CIDRs, domínios e hosts</h3>
+      <h3 style={{ marginTop: 6 }}>{tr("Escopo — IPs, CIDRs, domínios e hosts")}</h3>
       <div className="scopeList">
         {list.map((s) => (
           <span key={s} className="chip">
             {s}
             <button type="button" className="chipx"
-              onClick={() => setList(list.filter((x) => x !== s))}>×</button>
+              onClick={() => setList(list.filter((x) => x !== s))}>{tr("×")}</button>
           </span>
         ))}
-        {list.length === 0 && <span className="muted">Escopo vazio.</span>}
+        {list.length === 0 && <span className="muted">{tr("Escopo vazio.")}</span>}
       </div>
       <div className="row">
-        <input placeholder="Adicionar (ex: 10.0.0.0/24, example.com, 1.2.3.4)"
+        <input placeholder={tr("Adicionar (ex: 10.0.0.0/24, example.com, 1.2.3.4)")}
           value={entry}
           onChange={(e) => setEntry(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
-        <button className="btn" type="button" onClick={add}>Adicionar</button>
+        <button className="btn" type="button" onClick={add}>{tr("Adicionar")}</button>
       </div>
       {err && <div className="err">{err}</div>}
       <div className="row">
-        <button className="btn primary" type="button" onClick={save}>Salvar escopo</button>
-        <button className="btn" type="button" onClick={onCancel}>Cancelar</button>
+        <button className="btn primary" type="button" onClick={save}>{tr("Salvar escopo")}</button>
+        <button className="btn" type="button" onClick={onCancel}>{tr("Cancelar")}</button>
       </div>
     </div>
   );
@@ -679,13 +673,13 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
               )}
               {ranAt && (
                 <span className="pill" style={{ background: "#0d9488", marginLeft: 6, fontSize: 11 }}>
-                  ✓ disparada {agoLabel(ranAt)}</span>
+                  {tr("✓ disparada")} {agoLabel(ranAt)}</span>
               )}
             </h3>
             <p style={{ margin: "0 0 6px" }}>{a.reason}</p>
             <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-              {agName ? <span className="green">Agente {agName}</span> : null}
-              {agName ? " · " : ""}Alvos ({a.targets.length}): {a.targets.slice(0, 6).join(", ")}
+              {agName ? <span className="green">{tr("Agente")} {agName}</span> : null}
+              {agName ? " · " : ""}{tr("Alvos (")}{a.targets.length}): {a.targets.slice(0, 6).join(", ")}
               {a.targets.length > 6 ? " …" : ""}
             </p>
           </div>
@@ -702,12 +696,9 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
     <div>
       <div className="head">
         <div>
-          <h2>Agente orquestrador</h2>
+          <h2>{tr("Agente orquestrador")}</h2>
           <p className="muted">
-            O agente prioriza os próximos passos a partir dos achados — por regras
-            de pentest; a IA resume a estratégia quando há chave configurada. Ao
-            aprovar, você revisa alvos, portas e etapas antes de executar. Nada roda
-            sozinho, nada fora do escopo, sem DoS nem exploração destrutiva.
+            {tr("O agente prioriza os próximos passos a partir dos achados — por regras de pentest; a IA resume a estratégia quando há chave configurada. Ao aprovar, você revisa alvos, portas e etapas antes de executar. Nada roda sozinho, nada fora do escopo, sem DoS nem exploração destrutiva.")}
           </p>
         </div>
         <div style={{ textAlign: "right" }}>
@@ -715,7 +706,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
             {loading ? "replanejando…" : "↻ Replanejar"}</button>
           {plannedAt && !loading && (
             <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
-              plano de {plannedAt.toLocaleTimeString("pt-BR")}
+              {tr("plano de")} {plannedAt.toLocaleTimeString("pt-BR")}
             </div>
           )}
         </div>
@@ -726,7 +717,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
         <div className="info" style={{ borderColor: "#86efac", background: "#f0fdf4",
           display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
           <span style={{ fontSize: 13 }}>✓ {flash}</span>
-          <button className="btn" style={{ padding: "2px 8px" }} onClick={() => setFlash("")}>OK</button>
+          <button className="btn" style={{ padding: "2px 8px" }} onClick={() => setFlash("")}>{tr("OK")}</button>
         </div>
       )}
 
@@ -747,17 +738,16 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
             )}
             {!engagement.allow_exploitation && (
               <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>
-                🔒 Exploração não autorizada neste engagement — passos ofensivos ficam
-                bloqueados. Habilite em “Editar escopo” para liberá-los.
+                {tr("🔒 Exploração não autorizada neste engagement — passos ofensivos ficam bloqueados. Habilite em “Editar escopo” para liberá-los.")}
               </p>
             )}
           </div>
 
           {plan.agents && plan.agents.length > 0 && (
             <div className="card" style={{ marginTop: 10 }}>
-              <b style={{ fontSize: 13 }}>Agentes especialistas</b>
+              <b style={{ fontSize: 13 }}>{tr("Agentes especialistas")}</b>
               <div className="muted" style={{ fontSize: 11, margin: "2px 0 10px" }}>
-                O orquestrador divide o trabalho entre agentes. Você aprova cada passo.
+                {tr("O orquestrador divide o trabalho entre agentes. Você aprova cada passo.")}
               </div>
               <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
                 {plan.agents.map((ag) => {
@@ -784,8 +774,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
 
           {allActions.length === 0 && (
             <div className="empty">
-              Nada a recomendar ainda. Rode uma varredura inicial de portas e rede para
-              os agentes terem o que planejar.
+              {tr("Nada a recomendar ainda. Rode uma varredura inicial de portas e rede para os agentes terem o que planejar.")}
             </div>
           )}
 
@@ -793,8 +782,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
 
           {allActions.length > 0 && pendActions.length === 0 && (
             <div className="empty">
-              Tudo que estava pendente já foi disparado. Acompanhe os resultados na aba
-              Achados e use <b>Replanejar</b> após a conclusão para ver os próximos passos.
+              {tr("Tudo que estava pendente já foi disparado. Acompanhe os resultados na aba Achados e use")} <b>{tr("Replanejar")}</b> {tr("após a conclusão para ver os próximos passos.")}
             </div>
           )}
 
@@ -802,20 +790,17 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
             <div style={{ marginTop: 10 }}>
               <button className="btn" style={{ padding: "4px 10px", fontSize: 12 }}
                 onClick={() => setShowDone((v) => !v)}>
-                {showDone ? "▲ Ocultar" : "▼ Mostrar"} já disparadas ({doneActions.length})
+                {showDone ? "▲ Ocultar" : "▼ Mostrar"} {tr("já disparadas (")}{doneActions.length})
               </button>
               {showDone && (
                 <div style={{ marginTop: 8 }}>
                   <p className="muted" style={{ fontSize: 12, margin: "0 0 8px" }}>
-                    Ações que você já aprovou e disparou (registro deste navegador). Elas
-                    seguem na lista do agente enquanto o alvo existir nos achados — por
-                    exemplo, uma página de login continua existindo mesmo depois do teste.
-                    Rode de novo se quiser repetir.
+                    {tr("Ações que você já aprovou e disparou (registro deste navegador). Elas seguem na lista do agente enquanto o alvo existir nos achados — por exemplo, uma página de login continua existindo mesmo depois do teste. Rode de novo se quiser repetir.")}
                   </p>
                   {doneActions.map(renderAction)}
                   <button className="btn" style={{ marginTop: 4, padding: "3px 10px", fontSize: 12 }}
                     onClick={() => { setLaunched({}); try { localStorage.removeItem(LKEY); } catch { /* ignore */ } }}>
-                    Limpar marcas de "disparada"
+                    {tr("Limpar marcas de \"disparada\"")}
                   </button>
                 </div>
               )}
@@ -1035,25 +1020,25 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
     <div>
       <div className="tabs">
         <button className={`tab ${tab === "dashboard" ? "active" : ""}`}
-          onClick={() => setTab("dashboard")}>Dashboard</button>
+          onClick={() => setTab("dashboard")}>{tr("Dashboard")}</button>
         <button className={`tab ${tab === "cycle" ? "active" : ""}`}
-          onClick={() => setTab("cycle")}>Ciclo</button>
+          onClick={() => setTab("cycle")}>{tr("Ciclo")}</button>
         <button className={`tab ${tab === "tools" ? "active" : ""}`}
-          onClick={() => setTab("tools")}>Nova varredura</button>
+          onClick={() => setTab("tools")}>{tr("Nova varredura")}</button>
         <button className={`tab ${tab === "agent" ? "active" : ""}`}
-          onClick={() => setTab("agent")}>Agente</button>
+          onClick={() => setTab("agent")}>{tr("Agente")}</button>
         <button className={`tab ${tab === "assets" ? "active" : ""}`}
-          onClick={() => setTab("assets")}>Ativos</button>
+          onClick={() => setTab("assets")}>{tr("Ativos")}</button>
         <button className={`tab ${tab === "ops" ? "active" : ""}`}
-          onClick={() => setTab("ops")}>Achados</button>
+          onClick={() => setTab("ops")}>{tr("Achados")}</button>
         <button className={`tab ${tab === "remed" ? "active" : ""}`}
-          onClick={() => setTab("remed")}>Remediação</button>
+          onClick={() => setTab("remed")}>{tr("Remediação")}</button>
         <button className={`tab ${tab === "rootcause" ? "active" : ""}`}
-          onClick={() => setTab("rootcause")}>Causa-raiz</button>
+          onClick={() => setTab("rootcause")}>{tr("Causa-raiz")}</button>
         <button className={`tab ${tab === "topo" ? "active" : ""}`}
-          onClick={() => setTab("topo")}>Topologia</button>
+          onClick={() => setTab("topo")}>{tr("Topologia")}</button>
         <button className={`tab ${tab === "docs" ? "active" : ""}`}
-          onClick={() => setTab("docs")}>Documentos</button>
+          onClick={() => setTab("docs")}>{tr("Documentos")}</button>
       </div>
 
       {tab === "dashboard" && <Dashboard engagement={engagement} />}
@@ -1077,10 +1062,10 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
               {ENG_TYPE_LABEL[engagement.engagement_type] || "Análise de Vulnerabilidades"}
             </span>
             {engagement.allow_exploitation && (
-              <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>exploração habilitada</span>
+              <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>{tr("exploração habilitada")}</span>
             )}
             {engagement.auto_recon && (
-              <span className="pill" style={{ background: "#1c476b", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>recon auto</span>
+              <span className="pill" style={{ background: "#1c476b", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>{tr("recon auto")}</span>
             )}
           </h2>
           <p className="muted">{engagement.client_name} · {engagement.scope.join(", ") || "sem escopo"}</p>
@@ -1089,14 +1074,14 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           <label className="muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}
             title={`Valor de negócio do ativo (Prioritize — Assign value). Pondera a priorização ${T.prioritizeAmong}.`}>
             <span className="vbadge" style={{ background: bvMeta(engagement.business_value).c }}>
-              ◈ Valor</span>
+              {tr("◈ Valor")}</span>
             <select value={engagement.business_value || "medium"}
               onChange={(e) => api.updateEngagement(engagement.id, { business_value: e.target.value }).then(onUpdated)}
               style={{ padding: "4px 8px", fontSize: 13 }}>
               {BUSINESS_VALUE.map((v) => <option key={v.k} value={v.k}>{v.l}</option>)}
             </select>
           </label>
-          <button className="btn" onClick={() => setEditingScope(!editingScope)}>Editar escopo</button>
+          <button className="btn" onClick={() => setEditingScope(!editingScope)}>{tr("Editar escopo")}</button>
         </div>
       </div>
 
@@ -1119,13 +1104,13 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
             <tr>
               <td>
                 <span className={`status ${s.status}`}>{STATUS_PT[s.status] || s.status}</span>
-                <div><button className="btn" title="Ver execução ao vivo (terminal)"
+                <div><button className="btn" title={tr("Ver execução ao vivo (terminal)")}
                   style={{ padding: "1px 8px", marginTop: 5, fontSize: 12 }}
                   onClick={() => toggleConsole(s.id)}>{consoleOpen ? "− log" : "+ log"}</button></div>
               </td>
               <td className="muted" style={{ fontSize: 12 }}>
                 {scanTypeLabel(s.collectors)}
-                {s.auto_level > 0 && <span className="persist" style={{ background: "#1c476b", color: "#dbeafe", borderColor: "#1c476b" }}>auto</span>}
+                {s.auto_level > 0 && <span className="persist" style={{ background: "#1c476b", color: "#dbeafe", borderColor: "#1c476b" }}>{tr("auto")}</span>}
                 <div style={{ fontSize: 10, opacity: 0.8 }}>{s.profile === "basic" ? "básico" : "completo"}</div>
               </td>
               <td>
@@ -1149,13 +1134,13 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                   );
                 })() : s.status === "failed" ? (
                     <div>
-                      <span style={{ color: "#f87171", fontWeight: 600 }}>falhou</span>
+                      <span style={{ color: "#f87171", fontWeight: 600 }}>{tr("falhou")}</span>
                       {s.error && <div style={{ fontSize: 11, color: "#f87171", marginTop: 2, wordBreak: "break-word" }}>⚠ {s.error}</div>}
                     </div>
-                  ) : s.status === "cancelled" ? <span className="muted">cancelado</span>
+                  ) : s.status === "cancelled" ? <span className="muted">{tr("cancelado")}</span>
                   : (
                     <div>
-                      <span className="muted">concluído</span>
+                      <span className="muted">{tr("concluído")}</span>
                       {s.error && <div style={{ fontSize: 11, color: "#f59e0b", marginTop: 2, wordBreak: "break-word" }}>⚠ {s.error}</div>}
                     </div>
                   )}
@@ -1188,18 +1173,18 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                 <div className="row" style={{ gap: 4, justifyContent: "flex-end", flexWrap: "nowrap" }}>
                   {running && <button className="btn" style={{ padding: "3px 10px" }}
                     disabled={busyScan.has(s.id)}
-                    title="Pausa e preserva os achados; dá para retomar depois"
-                    onClick={() => pauseScan(s.id)}><Icon name="pause" size={13} /> Pausar</button>}
+                    title={tr("Pausa e preserva os achados; dá para retomar depois")}
+                    onClick={() => pauseScan(s.id)}><Icon name="pause" size={13} /> {tr("Pausar")}</button>}
                   {paused && <button className="btn primary" style={{ padding: "3px 10px" }}
                     disabled={busyScan.has(s.id)}
-                    title="Continua as fases pendentes (sem duplicar achados)"
-                    onClick={() => resumeScan(s.id)}>▶ Retomar</button>}
+                    title={tr("Continua as fases pendentes (sem duplicar achados)")}
+                    onClick={() => resumeScan(s.id)}>{tr("▶ Retomar")}</button>}
                   {!running && !paused && <button className="btn" style={{ padding: "3px 10px" }}
-                    disabled={busyScan.has(s.id)} title="Excluir scan do histórico (mantém achados)"
+                    disabled={busyScan.has(s.id)} title={tr("Excluir scan do histórico (mantém achados)")}
                     onClick={() => deleteScan(s.id)}><Icon name="trash" size={14} /></button>}
                   {(running || paused) && <button className="btn danger" style={{ padding: "3px 10px" }}
                     disabled={busyScan.has(s.id)}
-                    onClick={() => cancelScan(s.id)}>{busyScan.has(s.id) ? "Cancelando…" : <><Icon name="stop" size={13} /> Cancelar</>}</button>}
+                    onClick={() => cancelScan(s.id)}>{busyScan.has(s.id) ? "Cancelando…" : <><Icon name="stop" size={13} /> {tr("Cancelar")}</>}</button>}
                 </div>
               </td>
             </tr>
@@ -1215,7 +1200,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
         return (
         <>
           <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ margin: 0 }}>Scans em andamento</h3>
+            <h3 style={{ margin: 0 }}>{tr("Scans em andamento")}</h3>
             {worker && (
               <span className="pill" title={
                 worker.alive
@@ -1228,33 +1213,32 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           </div>
           {worker && !worker.alive && queued && (
             <div className="err" style={{ marginTop: 6 }}>
-              ⚠ Há scan <b>na fila</b>, mas o <b>motor (worker) está inativo</b> — ele não vai
-              iniciar. Na VM: <code>docker compose ps</code> (o serviço <b>worker</b> deve estar
-              <i> Up</i>) e <code>docker compose logs --tail=50 worker</code>. Se estiver parado:
-              <code>docker compose up -d worker</code>.
+              {tr("⚠ Há scan")} <b>{tr("na fila")}</b>{tr(", mas o")} <b>{tr("motor (worker) está inativo")}</b> {tr("— ele não vai iniciar. Na VM:")} <code>{tr("docker compose ps")}</code> {tr("(o serviço")} <b>{tr("worker")}</b> {tr("deve estar")}
+              <i> {tr("Up")}</i>{tr(") e")} <code>{tr("docker compose logs --tail=50 worker")}</code>{tr(". Se estiver parado:")}
+              <code>{tr("docker compose up -d worker")}</code>.
             </div>
           )}
           {worker && !worker.alive && !queued && (
             <p className="muted small" style={{ marginTop: 4 }}>
-              Motor inativo no momento. Novos scans só iniciam com o serviço <b>worker</b> de pé.
+              {tr("Motor inativo no momento. Novos scans só iniciam com o serviço")} <b>{tr("worker")}</b> {tr("de pé.")}
             </p>
           )}
           <table className="t">
-            <thead><tr><th>Status</th><th>Tipo</th><th style={{ width: "24%" }}>Progresso</th><th>Alvos</th><th>Data/hora</th><th>Resumo</th><th></th></tr></thead>
+            <thead><tr><th>{tr("Status")}</th><th>{tr("Tipo")}</th><th style={{ width: "24%" }}>{tr("Progresso")}</th><th>{tr("Alvos")}</th><th>{tr("Data/hora")}</th><th>{tr("Resumo")}</th><th></th></tr></thead>
             <tbody>
               {active.map(Row)}
-              {active.length === 0 && <tr><td colSpan={7} className="muted">Nenhum scan em andamento.</td></tr>}
+              {active.length === 0 && <tr><td colSpan={7} className="muted">{tr("Nenhum scan em andamento.")}</td></tr>}
             </tbody>
           </table>
 
           {history.length > 0 && (
             <div style={{ marginTop: 10 }}>
               <button className="btn" onClick={() => setShowHistory(!showHistory)}>
-                {showHistory ? "▾" : "▸"} Histórico de scans ({history.length})
+                {showHistory ? "▾" : "▸"} {tr("Histórico de scans (")}{history.length})
               </button>
               {showHistory && (
                 <table className="t">
-                  <thead><tr><th>Status</th><th>Tipo</th><th style={{ width: "24%" }}>Progresso</th><th>Alvos</th><th>Data/hora</th><th>Resumo</th><th></th></tr></thead>
+                  <thead><tr><th>{tr("Status")}</th><th>{tr("Tipo")}</th><th style={{ width: "24%" }}>{tr("Progresso")}</th><th>{tr("Alvos")}</th><th>{tr("Data/hora")}</th><th>{tr("Resumo")}</th><th></th></tr></thead>
                   <tbody>{history.map(Row)}</tbody>
                 </table>
               )}
@@ -1265,7 +1249,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       })()}
 
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center", marginTop: 8, flexWrap: "wrap" }}>
-        <h3 style={{ margin: 0 }}>Achados ({findings.length})</h3>
+        <h3 style={{ margin: 0 }}>{tr("Achados (")}{findings.length})</h3>
         <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
           {["", "critical", "high", "medium", "low", "info"].map((s) => (
             <button key={s || "all"}
@@ -1273,38 +1257,38 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
               onClick={() => setSevFilter(s)}>{s ? s.toUpperCase() : "TODOS"}</button>
           ))}
           <button className={`chip ${groupByType ? "active" : ""}`}
-            title="Agrupar os achados por tipo (e-mails, tecnologias, portas…)"
-            onClick={() => setGroupByType((v) => !v)}>⊞ Por tipo</button>
+            title={tr("Agrupar os achados por tipo (e-mails, tecnologias, portas…)")}
+            onClick={() => setGroupByType((v) => !v)}>{tr("⊞ Por tipo")}</button>
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}
-            style={{ width: "auto", padding: "4px 8px", fontSize: 13 }} title="Ordenar por">
-            <option value="sev">Ordenar: criticidade</option>
-            <option value="exposure">Ordenar: exposição (AEV)</option>
-            <option value="date">Ordenar: data (recente)</option>
-            <option value="cvss">Ordenar: CVSS</option>
-            <option value="target">Ordenar: alvo (A-Z)</option>
+            style={{ width: "auto", padding: "4px 8px", fontSize: 13 }} title={tr("Ordenar por")}>
+            <option value="sev">{tr("Ordenar: criticidade")}</option>
+            <option value="exposure">{tr("Ordenar: exposição (AEV)")}</option>
+            <option value="date">{tr("Ordenar: data (recente)")}</option>
+            <option value="cvss">{tr("Ordenar: CVSS")}</option>
+            <option value="target">{tr("Ordenar: alvo (A-Z)")}</option>
           </select>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
-            title="Associa CVEs da base local aos achados existentes (produto/versão já detectados), sem re-escanear"
+            title={tr("Associa CVEs da base local aos achados existentes (produto/versão já detectados), sem re-escanear")}
             onClick={reenrichCves}>{reenriching ? "Associando…" : "⟳ Re-associar CVEs"}</button>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
-            title="AEV: recalcula o nível de exposição (confirmado/exposto/mitigado/inferido) para priorizar o que está realmente explorável"
-            onClick={revalidateExposure}>{reenriching ? "…" : <><Icon name="target" size={14} /> Validar exposição</>}</button>
+            title={tr("AEV: recalcula o nível de exposição (confirmado/exposto/mitigado/inferido) para priorizar o que está realmente explorável")}
+            onClick={revalidateExposure}>{reenriching ? "…" : <><Icon name="target" size={14} /> {tr("Validar exposição")}</>}</button>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
-            title="Re-testa as explorações confirmadas com as sondas atuais (endurecidas); as que não reproduzem viram falso-positivo. Limpa falsos-positivos antigos."
-            onClick={recheckExploits}>{reenriching ? "…" : <><Icon name="refresh" size={14} /> Revalidar explorações</>}</button>
-          <button className="btn" style={{ padding: "4px 10px" }} title="Exportar achados (CSV)"
-            onClick={() => exportFindings()}><Icon name="download" size={14} /> CSV</button>
+            title={tr("Re-testa as explorações confirmadas com as sondas atuais (endurecidas); as que não reproduzem viram falso-positivo. Limpa falsos-positivos antigos.")}
+            onClick={recheckExploits}>{reenriching ? "…" : <><Icon name="refresh" size={14} /> {tr("Revalidar explorações")}</>}</button>
+          <button className="btn" style={{ padding: "4px 10px" }} title={tr("Exportar achados (CSV)")}
+            onClick={() => exportFindings()}><Icon name="download" size={14} /> {tr("CSV")}</button>
         </div>
       </div>
 
       {sel.size > 0 && (
         <div className="selbar">
-          <span>{sel.size} selecionado(s)</span>
+          <span>{sel.size} {tr("selecionado(s)")}</span>
           <div className="row">
-            <button className="btn" onClick={() => setSel(new Set())}>Limpar</button>
-            <button className="btn danger" onClick={deleteSelectedFindings}>Excluir selecionados</button>
+            <button className="btn" onClick={() => setSel(new Set())}>{tr("Limpar")}</button>
+            <button className="btn danger" onClick={deleteSelectedFindings}>{tr("Excluir selecionados")}</button>
             <button className="btn primary" onClick={() => { setPickedTool(null); setPickOpen(true); }}>
-              Escanear selecionados
+              {tr("Escanear selecionados")}
             </button>
           </div>
         </div>
@@ -1326,7 +1310,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           <table className="t">
             <thead><tr>
               <th>{headChk}</th>
-              <th>Sev</th><th>Status</th><th>Alvo</th><th>Achado</th><th>CVSS</th><th>EPSS</th><th>KEV</th><th>Conf.</th><th>Data</th>
+              <th>{tr("Sev")}</th><th>{tr("Status")}</th><th>{tr("Alvo")}</th><th>{tr("Achado")}</th><th>{tr("CVSS")}</th><th>{tr("EPSS")}</th><th>{tr("KEV")}</th><th>{tr("Conf.")}</th><th>{tr("Data")}</th>
             </tr></thead>
             <tbody>
               {rows.map((f) => <FindingRow key={f.id} f={f}
@@ -1337,11 +1321,11 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
 
         if (findings.length === 0) {
           return <div className="muted" style={{ padding: 12 }}>
-            Sem achados ainda. Vá em <b>Nova varredura</b> e rode uma ferramenta.</div>;
+            {tr("Sem achados ainda. Vá em")} <b>{tr("Nova varredura")}</b> {tr("e rode uma ferramenta.")}</div>;
         }
         if (filtered.length === 0) {
           return <div className="muted" style={{ padding: 12 }}>
-            Nenhum achado nesta severidade.</div>;
+            {tr("Nenhum achado nesta severidade.")}</div>;
         }
 
         if (!groupByType) {
@@ -1378,7 +1362,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                   </div>
                   {open && renderTable(rows,
                     <input type="checkbox" checked={gAll} onChange={toggleG}
-                      onClick={(e) => e.stopPropagation()} title="Selecionar todos deste tipo" />)}
+                      onClick={(e) => e.stopPropagation()} title={tr("Selecionar todos deste tipo")} />)}
                 </div>
               );
             })}
@@ -1391,10 +1375,10 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
         <div className="modalOverlay" onClick={() => setPickOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modalHead">
-              <h2 style={{ margin: 0 }}>Escanear selecionados</h2>
+              <h2 style={{ margin: 0 }}>{tr("Escanear selecionados")}</h2>
               <button className="btn" onClick={() => setPickOpen(false)}>✕</button>
             </div>
-            <p className="muted">Escolha a ferramenta:</p>
+            <p className="muted">{tr("Escolha a ferramenta:")}</p>
             <div className="toolGrid">
               {FLAT_TOOLS.filter((t) => !(t.needsIntrusive && !engagement.allow_intrusive)).map((t) => (
                 <button key={t.name} className="toolCard" onClick={() => setPickedTool(t)}>
@@ -1477,7 +1461,7 @@ export default function App() {
     setView("overview");
   }
 
-  if (!authChecked) return <div className="empty">Carregando…</div>;
+  if (!authChecked) return <div className="empty">{tr("Carregando…")}</div>;
   // Reseta a navegação ao entrar: evita que a tela do usuário anterior (ex.:
   // Administração de um admin) persista para quem logar depois.
   if (!user) return <Login onLogin={(u) => { setView("overview"); setSelected(null); setUser(u); }} />;
@@ -1524,7 +1508,7 @@ export default function App() {
           <div className="eclient muted">{e.client_name}{e.authorized ? "" : " · não autorizado"}</div>
         </span>
       </button>
-      <button className="engdel" title="Excluir cliente"
+      <button className="engdel" title={tr("Excluir cliente")}
         onClick={async () => {
           if (!window.confirm(`Excluir o cliente "${e.client_name}" e TODOS os seus scans, achados e evidências?\n\nEsta ação não pode ser desfeita.`)) return;
           try {
@@ -1539,7 +1523,7 @@ export default function App() {
   // Consultoria: admin agrupa por consultor (dono); consultor vê lista plana.
   // Empresa (Fase 7): tenant único — lista plana compartilhada para todos.
   function renderClients() {
-    if (engagements.length === 0) return <p className="muted">Nenhum cliente.</p>;
+    if (engagements.length === 0) return <p className="muted">{tr("Nenhum cliente.")}</p>;
     const list = orderedEngagements();
     if (isEmpresa || user.role !== "admin") return list.map(clientRow);
     const groups = {};
@@ -1559,13 +1543,13 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <div className="topbrand">
-          <button className="brandlink brandname" title="Ir para a tela inicial"
+          <button className="brandlink brandname" title={tr("Ir para a tela inicial")}
             onClick={() => { setView("overview"); setSelected(null); setMenuOpen(false); }}>
             {branding.appName}
           </button>
         </div>
         <div className="topright">
-          <button className="brandlink logolink" title="Ir para a tela inicial"
+          <button className="brandlink logolink" title={tr("Ir para a tela inicial")}
             onClick={() => { setView("overview"); setSelected(null); setMenuOpen(false); }}>
             <img src={branding.logo} alt={branding.appName} className="brandLogo" />
           </button>
@@ -1584,8 +1568,8 @@ export default function App() {
                   <div className="uname">{user.name || user.email}</div>
                   <div className="muted" style={{ fontSize: 11, marginBottom: 8 }}>{user.email} · {roleLabel}</div>
                   <button className="btn block" style={{ marginBottom: 6 }}
-                    onClick={() => { setProfileOpen(true); setMenuOpen(false); }}>Meu perfil</button>
-                  <button className="btn block" onClick={logout}>Sair</button>
+                    onClick={() => { setProfileOpen(true); setMenuOpen(false); }}>{tr("Meu perfil")}</button>
+                  <button className="btn block" onClick={logout}>{tr("Sair")}</button>
                 </div>
               </>
             )}
@@ -1616,7 +1600,7 @@ export default function App() {
           {renderClients()}
         </div>
         {navCollapsed ? (
-          <button className="navbtn addmini" title="Novo cliente — expandir menu" onClick={() => setNavCollapsed(false)}>
+          <button className="navbtn addmini" title={tr("Novo cliente — expandir menu")} onClick={() => setNavCollapsed(false)}>
             <span className="ni">＋</span>
           </button>
         ) : (
@@ -1638,7 +1622,7 @@ export default function App() {
             onDeleted={() => { setSelected(null); setView("overview"); load(); }}
             onUpdated={(e) => { setSelected(e); load(); }} />
         )}
-        {curView === "client" && !selected && <div className="empty">Selecione {isEmpresa ? "uma unidade de negócio" : "um cliente"}.</div>}
+        {curView === "client" && !selected && <div className="empty">{tr("Selecione")} {isEmpresa ? "uma unidade de negócio" : "um cliente"}.</div>}
       </main>
       </div>
 
@@ -1646,18 +1630,18 @@ export default function App() {
         <div className="modalOverlay" onClick={() => setHelpOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modalHead">
-              <h2 style={{ margin: 0 }}>Ajuda</h2>
+              <h2 style={{ margin: 0 }}>{tr("Ajuda")}</h2>
               <button className="btn" onClick={() => setHelpOpen(false)}>✕</button>
             </div>
-            <p className="muted">{branding.appName} — plataforma de análise de vulnerabilidades.</p>
+            <p className="muted">{branding.appName} {tr("— plataforma de análise de vulnerabilidades.")}</p>
             <ul style={{ fontSize: 13, lineHeight: 1.7, paddingLeft: 18 }}>
-              <li><b>Visão geral</b>: consolidação de risco e benchmarking de {T.unitsAll}.</li>
-              <li><b>{T.Units}</b> (lista à esquerda): Dashboard, Ciclo, Nova varredura, Ativos e Achados.</li>
-              <li><b>⚙ Administração</b> (admin): usuários, base de CVEs, identidade visual e fuso horário.</li>
-              <li>Varreduras rodam em background — acompanhe o progresso e o batimento em <b>Achados</b>.</li>
+              <li><b>{tr("Visão geral")}</b>{tr(": consolidação de risco e benchmarking de")} {T.unitsAll}.</li>
+              <li><b>{T.Units}</b> {tr("(lista à esquerda): Dashboard, Ciclo, Nova varredura, Ativos e Achados.")}</li>
+              <li><b>{tr("⚙ Administração")}</b> {tr("(admin): usuários, base de CVEs, identidade visual e fuso horário.")}</li>
+              <li>{tr("Varreduras rodam em background — acompanhe o progresso e o batimento em")} <b>{tr("Achados")}</b>.</li>
             </ul>
             <div className="modalFoot">
-              <button className="btn primary" onClick={() => setHelpOpen(false)}>Entendi</button>
+              <button className="btn primary" onClick={() => setHelpOpen(false)}>{tr("Entendi")}</button>
             </div>
           </div>
         </div>

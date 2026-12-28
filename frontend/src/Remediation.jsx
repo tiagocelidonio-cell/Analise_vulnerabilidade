@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 
@@ -121,19 +122,19 @@ export default function Remediation({ engagement }) {
   const bulkStatus = (status) => { apply(Array.from(sel), { status }); };
   const bulkAssign = () => { apply(Array.from(sel), { assignee: bulkAssignee }); setBulkAssignee(""); };
 
-  if (loading) return <div className="muted">Carregando fila de remediação…</div>;
+  if (loading) return <div className="muted">{tr("Carregando fila de remediação…")}</div>;
   if (err) return <div className="err">{err}</div>;
 
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
         <div>
-          <h2 style={{ margin: 0 }}>Fila de remediação</h2>
+          <h2 style={{ margin: 0 }}>{tr("Fila de remediação")}</h2>
           <p className="muted" style={{ margin: "3px 0 0", fontSize: 13 }}>
-            Ciclo de vida de cada achado — atribua responsável, mova o status e priorize a correção.
+            {tr("Ciclo de vida de cada achado — atribua responsável, mova o status e priorize a correção.")}
           </p>
         </div>
-        <button className="btn" onClick={load}>Atualizar</button>
+        <button className="btn" onClick={load}>{tr("Atualizar")}</button>
       </div>
 
       {/* Resumo por status (clicável = filtra) */}
@@ -149,7 +150,7 @@ export default function Remediation({ engagement }) {
         <button className="kcard" style={{ cursor: "pointer", textAlign: "left",
           borderColor: fAssignee === "__none__" ? "#c2410c" : "var(--line)" }}
           onClick={() => setFAssignee((v) => v === "__none__" ? "" : "__none__")}>
-          <div className="kl" style={{ color: "#c2410c" }}>Sem responsável</div>
+          <div className="kl" style={{ color: "#c2410c" }}>{tr("Sem responsável")}</div>
           <div className="kn" style={{ fontSize: 22 }}>{unassigned}</div>
         </button>
       </div>
@@ -161,13 +162,13 @@ export default function Remediation({ engagement }) {
           {slaOverdue > 0 && (
             <button className="btn" style={{ padding: "3px 10px", borderColor: "#dc2626", color: "#b91c1c" }}
               onClick={() => { setFSla("overdue"); setFStatus(""); }}>
-              <Icon name="target" size={13} /> {slaOverdue} com SLA vencido</button>
+              <Icon name="target" size={13} /> {slaOverdue} {tr("com SLA vencido")}</button>
           )}
-          {slaSoon > 0 && <span className="muted" style={{ fontSize: 13 }}>· {slaSoon} vencendo em breve</span>}
+          {slaSoon > 0 && <span className="muted" style={{ fontSize: 13 }}>· {slaSoon} {tr("vencendo em breve")}</span>}
           {acceptExpired > 0 && (
             <button className="btn" style={{ padding: "3px 10px", borderColor: "#d97706", color: "#b45309" }}
               onClick={() => { setFSla("expired"); setFStatus(""); }}>
-              <Icon name="refresh" size={13} /> {acceptExpired} aceite(s) de risco a revisar</button>
+              <Icon name="refresh" size={13} /> {acceptExpired} {tr("aceite(s) de risco a revisar")}</button>
           )}
         </div>
       )}
@@ -176,46 +177,46 @@ export default function Remediation({ engagement }) {
       <div className="card2" style={{ marginTop: 12, padding: "12px 14px" }}>
         <div className="row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} style={{ width: "auto", padding: "5px 9px", fontSize: 13 }}>
-            <option value="">Status: todos</option>
+            <option value="">{tr("Status: todos")}</option>
             {STATUS.map((s) => <option key={s.k} value={s.k}>{s.l}</option>)}
           </select>
           <select value={fSev} onChange={(e) => setFSev(e.target.value)} style={{ width: "auto", padding: "5px 9px", fontSize: 13 }}>
-            <option value="">Severidade: todas</option>
+            <option value="">{tr("Severidade: todas")}</option>
             {SEV.map((s) => <option key={s.k} value={s.k}>{s.l}</option>)}
           </select>
           <select value={fAssignee} onChange={(e) => setFAssignee(e.target.value)} style={{ width: "auto", padding: "5px 9px", fontSize: 13 }}>
-            <option value="">Responsável: todos</option>
-            <option value="__none__">— sem responsável —</option>
+            <option value="">{tr("Responsável: todos")}</option>
+            <option value="__none__">{tr("— sem responsável —")}</option>
             {assignees.map((a) => <option key={a} value={a}>{a}</option>)}
           </select>
           <select value={fSla} onChange={(e) => setFSla(e.target.value)} style={{ width: "auto", padding: "5px 9px", fontSize: 13 }}>
-            <option value="">SLA: todos</option>
-            <option value="overdue">Vencidos</option>
-            <option value="soon">Vencendo</option>
-            <option value="expired">Aceites a revisar</option>
+            <option value="">{tr("SLA: todos")}</option>
+            <option value="overdue">{tr("Vencidos")}</option>
+            <option value="soon">{tr("Vencendo")}</option>
+            <option value="expired">{tr("Aceites a revisar")}</option>
           </select>
-          <input placeholder="Buscar risco, alvo ou CVE…" value={q} onChange={(e) => setQ(e.target.value)}
+          <input placeholder={tr("Buscar risco, alvo ou CVE…")} value={q} onChange={(e) => setQ(e.target.value)}
             style={{ flex: 1, minWidth: 180, padding: "5px 9px", fontSize: 13 }} />
-          <span className="muted" style={{ fontSize: 12 }}>{filtered.length} de {findings.length}</span>
+          <span className="muted" style={{ fontSize: 12 }}>{filtered.length} {tr("de")} {findings.length}</span>
         </div>
       </div>
 
       {/* Ações em lote */}
       {sel.size > 0 && (
         <div className="selbar" style={{ marginTop: 10 }}>
-          <span><b>{sel.size}</b> selecionado(s)</span>
+          <span><b>{sel.size}</b> {tr("selecionado(s)")}</span>
           <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-            <span className="muted" style={{ fontSize: 12 }}>Mover para:</span>
+            <span className="muted" style={{ fontSize: 12 }}>{tr("Mover para:")}</span>
             {STATUS.map((s) => (
               <button key={s.k} className="btn" disabled={busy} style={{ padding: "3px 10px" }}
                 onClick={() => bulkStatus(s.k)}>{s.l}</button>
             ))}
             <span style={{ width: 1, height: 20, background: "var(--line)" }} />
-            <input placeholder="Responsável" value={bulkAssignee} onChange={(e) => setBulkAssignee(e.target.value)}
+            <input placeholder={tr("Responsável")} value={bulkAssignee} onChange={(e) => setBulkAssignee(e.target.value)}
               style={{ maxWidth: 160, padding: "4px 8px", fontSize: 13 }} />
-            <button className="btn" disabled={busy} onClick={bulkAssign}>Atribuir</button>
-            <button className="btn" disabled={busy} onClick={() => apply(Array.from(sel), { assignee: "" })}>Limpar dono</button>
-            <button className="btn" onClick={() => setSel(new Set())}>Limpar seleção</button>
+            <button className="btn" disabled={busy} onClick={bulkAssign}>{tr("Atribuir")}</button>
+            <button className="btn" disabled={busy} onClick={() => apply(Array.from(sel), { assignee: "" })}>{tr("Limpar dono")}</button>
+            <button className="btn" onClick={() => setSel(new Set())}>{tr("Limpar seleção")}</button>
           </div>
         </div>
       )}
@@ -225,8 +226,8 @@ export default function Remediation({ engagement }) {
         <table className="t">
           <thead><tr>
             <th style={{ width: 28 }}><input type="checkbox" checked={allSel} onChange={toggleAll} /></th>
-            <th>#</th><th>Risco</th><th>Alvo</th><th>Sev</th><th>CVSS</th><th>EPSS</th><th>KEV</th>
-            <th>Status</th><th>Responsável</th><th>SLA / prazo</th>
+            <th>#</th><th>{tr("Risco")}</th><th>{tr("Alvo")}</th><th>{tr("Sev")}</th><th>{tr("CVSS")}</th><th>{tr("EPSS")}</th><th>{tr("KEV")}</th>
+            <th>{tr("Status")}</th><th>{tr("Responsável")}</th><th>{tr("SLA / prazo")}</th>
           </tr></thead>
           <tbody>
             {filtered.map((f, i) => (
@@ -244,7 +245,7 @@ export default function Remediation({ engagement }) {
                 <td><span className="sevpill" style={{ background: (SEVC[f.severity] || {}).c || "#64748b", fontSize: 10 }}>{(SEVC[f.severity] || {}).l || f.severity}</span></td>
                 <td className="mono">{f.cvss != null ? f.cvss.toFixed(1) : "—"}</td>
                 <td className="mono">{f.epss != null ? f.epss.toFixed(2) : "—"}</td>
-                <td>{f.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> KEV</span> : <span className="muted">—</span>}</td>
+                <td>{f.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> {tr("KEV")}</span> : <span className="muted">—</span>}</td>
                 <td>
                   <select value={f.status || "open"} disabled={busy}
                     onChange={(e) => setRowStatus(f, e.target.value)}
@@ -265,31 +266,31 @@ export default function Remediation({ engagement }) {
                       <div className="row" style={{ gap: 6, alignItems: "center", flexWrap: "wrap" }}>
                         <input type="date" key={f.id + (f.accepted_until || "")}
                           defaultValue={f.accepted_until ? f.accepted_until.slice(0, 10) : ""}
-                          title="Data de revisão do aceite de risco"
+                          title={tr("Data de revisão do aceite de risco")}
                           onChange={(e) => apply([f.id], { accepted_until: e.target.value ? new Date(e.target.value + "T12:00:00").toISOString() : null })}
                           style={{ padding: "2px 6px", fontSize: 12 }} />
-                        {s.k === "expired" && <span className="sevpill" style={{ background: "#b45309", fontSize: 10 }}>revisar</span>}
+                        {s.k === "expired" && <span className="sevpill" style={{ background: "#b45309", fontSize: 10 }}>{tr("revisar")}</span>}
                       </div>
                     );
                   }
                   if ((f.status || "") === "mitigated") {
                     return (
-                      <input defaultValue={f.mitigation || ""} placeholder="Controle compensatório…"
+                      <input defaultValue={f.mitigation || ""} placeholder={tr("Controle compensatório…")}
                         key={f.id + "mit" + (f.mitigation || "")}
-                        title="Controle compensatório (WAF, segmentação, autenticação…)"
+                        title={tr("Controle compensatório (WAF, segmentação, autenticação…)")}
                         onBlur={(e) => { const v = e.target.value.trim(); if (v !== (f.mitigation || "")) apply([f.id], { mitigation: v }); }}
                         onKeyDown={(e) => { if (e.key === "Enter") e.target.blur(); }}
                         style={{ width: "100%", minWidth: 150, padding: "3px 7px", fontSize: 12 }} />
                     );
                   }
-                  if (s.k === "overdue") return <span className="sevpill" style={{ background: "#dc2626", fontSize: 10 }}>vencido há {s.d}d</span>;
-                  if (s.k === "soon") return <span className="sevpill" style={{ background: "#d97706", fontSize: 10 }}>vence em {s.d}d</span>;
-                  if (s.k === "ok") return <span className="muted" style={{ fontSize: 12 }}>{s.d}d restantes</span>;
+                  if (s.k === "overdue") return <span className="sevpill" style={{ background: "#dc2626", fontSize: 10 }}>{tr("vencido há")} {s.d}{tr("d")}</span>;
+                  if (s.k === "soon") return <span className="sevpill" style={{ background: "#d97706", fontSize: 10 }}>{tr("vence em")} {s.d}{tr("d")}</span>;
+                  if (s.k === "ok") return <span className="muted" style={{ fontSize: 12 }}>{s.d}{tr("d restantes")}</span>;
                   return <span className="muted">—</span>;
                 })()}</td>
               </tr>
             ))}
-            {filtered.length === 0 && <tr><td colSpan={11} className="muted">Nenhum achado com esses filtros.</td></tr>}
+            {filtered.length === 0 && <tr><td colSpan={11} className="muted">{tr("Nenhum achado com esses filtros.")}</td></tr>}
           </tbody>
         </table>
       </div>

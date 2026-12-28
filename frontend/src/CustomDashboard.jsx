@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { tr } from "./i18n.js";
 
 // Dashboard customizável: arraste os cartões para reordenar, oculte/mostre, e a
 // disposição fica salva no navegador. Sem libs externas (HTML5 drag-and-drop).
@@ -63,14 +64,14 @@ export default function CustomDashboard({ storageKey, widgets, actions, title, s
 
       {edit && (
         <div className="info" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <span>Arraste os cartões para reordenar. Oculte no ✕. </span>
-          {hiddenList.length > 0 && <span>Mostrar:</span>}
+          <span>{tr("Arraste os cartões para reordenar. Oculte no ✕.")} </span>
+          {hiddenList.length > 0 && <span>{tr("Mostrar:")}</span>}
           {hiddenList.map((id) => (
             <button key={id} className="btn" style={{ padding: "2px 8px" }} onClick={() => show(id)}>
               + {byId[id].title}
             </button>
           ))}
-          <button className="btn" style={{ padding: "2px 8px", marginLeft: "auto" }} onClick={reset}>Restaurar padrão</button>
+          <button className="btn" style={{ padding: "2px 8px", marginLeft: "auto" }} onClick={reset}>{tr("Restaurar padrão")}</button>
         </div>
       )}
 
@@ -87,7 +88,7 @@ export default function CustomDashboard({ storageKey, widgets, actions, title, s
               onDrop={(e) => { if (edit && drag) { e.preventDefault(); move(drag, id); setDrag(null); } }}>
               <div className="widgethead">
                 <h3 style={{ margin: 0 }}>{edit && <span className="draghandle">⠿ </span>}{w.title}</h3>
-                {edit && <button className="whide" title="Ocultar" onClick={() => hide(id)}>✕</button>}
+                {edit && <button className="whide" title={tr("Ocultar")} onClick={() => hide(id)}>✕</button>}
               </div>
               {w.node}
             </div>

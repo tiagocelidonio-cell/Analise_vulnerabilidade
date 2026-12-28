@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 
 // Causa-raiz (etapa Improve): agrupa achados pela mesma origem para corrigir
@@ -19,7 +20,7 @@ export default function RootCause({ engagement, onOpen }) {
   const toggle = (k) => setOpen((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
   if (err) return <div className="err" style={{ margin: "12px 0" }}>{err}</div>;
-  if (!d) return <p className="muted" style={{ marginTop: 16 }}>Agrupando por causa-raiz…</p>;
+  if (!d) return <p className="muted" style={{ marginTop: 16 }}>{tr("Agrupando por causa-raiz…")}</p>;
 
   const maxF = Math.max(1, ...d.groups.map((g) => g.findings));
 
@@ -27,15 +28,15 @@ export default function RootCause({ engagement, onOpen }) {
     <div style={{ marginTop: 6 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 19 }}>Causa-raiz</h2>
+          <h2 style={{ margin: 0, fontSize: 19 }}>{tr("Causa-raiz")}</h2>
           <div className="muted" style={{ fontSize: 13, marginTop: 3 }}>
-            Corrija uma vez, resolva vários — {d.total_findings} achados em <b>{d.total_groups}</b> causa(s).
+            {tr("Corrija uma vez, resolva vários —")} {d.total_findings} {tr("achados em")} <b>{d.total_groups}</b> {tr("causa(s).")}
           </div>
         </div>
-        <button className="btn" onClick={load}>Atualizar</button>
+        <button className="btn" onClick={load}>{tr("Atualizar")}</button>
       </div>
 
-      {d.groups.length === 0 && <p className="muted">Sem achados para agrupar ainda.</p>}
+      {d.groups.length === 0 && <p className="muted">{tr("Sem achados para agrupar ainda.")}</p>}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {d.groups.map((g) => {
@@ -55,10 +56,10 @@ export default function RootCause({ engagement, onOpen }) {
                 </div>
                 <div style={{ textAlign: "right", minWidth: 150 }}>
                   <div className="mono" style={{ fontSize: 20, fontWeight: 800 }}>
-                    {g.findings} <span className="muted" style={{ fontSize: 12, fontWeight: 400 }}>achados</span>
+                    {g.findings} <span className="muted" style={{ fontSize: 12, fontWeight: 400 }}>{tr("achados")}</span>
                   </div>
                   <div className="muted" style={{ fontSize: 12 }}>
-                    {g.assets} ativo(s) · {g.open > 0 ? <b style={{ color: "#c2410c" }}>{g.open} aberto(s)</b> : "0 abertos"}
+                    {g.assets} {tr("ativo(s) ·")} {g.open > 0 ? <b style={{ color: "#c2410c" }}>{g.open} {tr("aberto(s)")}</b> : "0 abertos"}
                   </div>
                   <div className="bartrack" style={{ marginTop: 6, width: 150, marginLeft: "auto" }}>
                     <div className="barfill" style={{ width: `${(g.findings / maxF) * 100}%`, background: sv[1] }} />
@@ -71,7 +72,7 @@ export default function RootCause({ engagement, onOpen }) {
                 </button>
                 {onOpen && (
                   <button className="btn" style={{ padding: "4px 10px", fontSize: 12 }} onClick={() => onOpen("remed")}>
-                    Abrir na Remediação →
+                    {tr("Abrir na Remediação →")}
                   </button>
                 )}
               </div>

@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 
 const SEV_COLOR = { critical: "#7f1d1d", high: "#b91c1c", medium: "#c2410c", low: "#a16207", info: "#334155" };
@@ -40,34 +41,34 @@ export default function CveBrowser() {
   return (
     <div>
       <p className="muted" style={{ marginTop: 0 }}>
-        Consulte todos os CVEs baixados. Filtre por texto, severidade, produto/tecnologia e data de publicação.
+        {tr("Consulte todos os CVEs baixados. Filtre por texto, severidade, produto/tecnologia e data de publicação.")}
       </p>
       <form onSubmit={onSubmit}>
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div style={{ flex: "2 1 220px" }}>
-            <label className="muted" style={{ fontSize: 11 }}>Texto (CVE-ID ou descrição)</label>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ex.: CVE-2021-41773, path traversal…" />
+            <label className="muted" style={{ fontSize: 11 }}>{tr("Texto (CVE-ID ou descrição)")}</label>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("ex.: CVE-2021-41773, path traversal…")} />
           </div>
           <div style={{ flex: "1 1 140px" }}>
-            <label className="muted" style={{ fontSize: 11 }}>Produto / tecnologia</label>
-            <input value={product} onChange={(e) => setProduct(e.target.value)} placeholder="ex.: apache, openssh, mysql" />
+            <label className="muted" style={{ fontSize: 11 }}>{tr("Produto / tecnologia")}</label>
+            <input value={product} onChange={(e) => setProduct(e.target.value)} placeholder={tr("ex.: apache, openssh, mysql")} />
           </div>
           <div>
-            <label className="muted" style={{ fontSize: 11, display: "block" }}>Severidade</label>
+            <label className="muted" style={{ fontSize: 11, display: "block" }}>{tr("Severidade")}</label>
             <select value={severity} onChange={(e) => setSeverity(e.target.value)} style={{ width: "auto" }}>
-              <option value="">Todas</option>
-              <option value="critical">Crítico</option>
-              <option value="high">Alto</option>
-              <option value="medium">Médio</option>
-              <option value="low">Baixo</option>
+              <option value="">{tr("Todas")}</option>
+              <option value="critical">{tr("Crítico")}</option>
+              <option value="high">{tr("Alto")}</option>
+              <option value="medium">{tr("Médio")}</option>
+              <option value="low">{tr("Baixo")}</option>
             </select>
           </div>
           <div>
-            <label className="muted" style={{ fontSize: 11, display: "block" }}>Publicado de</label>
+            <label className="muted" style={{ fontSize: 11, display: "block" }}>{tr("Publicado de")}</label>
             <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} style={{ width: "auto" }} />
           </div>
           <div>
-            <label className="muted" style={{ fontSize: 11, display: "block" }}>até</label>
+            <label className="muted" style={{ fontSize: 11, display: "block" }}>{tr("até")}</label>
             <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} style={{ width: "auto" }} />
           </div>
           <button className="btn primary" type="submit" disabled={busy}>{busy ? "Buscando…" : "Buscar"}</button>
@@ -77,10 +78,10 @@ export default function CveBrowser() {
       {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
 
       <div className="muted" style={{ fontSize: 12, margin: "10px 0 4px" }}>
-        {total.toLocaleString("pt-BR")} resultado(s){total > 0 && ` · mostrando ${offset + 1}–${Math.min(offset + PAGE, total)}`}
+        {total.toLocaleString("pt-BR")} {tr("resultado(s)")}{total > 0 && ` · mostrando ${offset + 1}–${Math.min(offset + PAGE, total)}`}
       </div>
       <table className="t">
-        <thead><tr><th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th><th>Produtos</th><th>Descrição</th></tr></thead>
+        <thead><tr><th>{tr("Publicado")}</th><th>{tr("CVE")}</th><th>{tr("Sev")}</th><th>{tr("CVSS")}</th><th>{tr("Produtos")}</th><th>{tr("Descrição")}</th></tr></thead>
         <tbody>
           {items.map((c) => (
             <tr key={c.cve_id}>
@@ -92,15 +93,15 @@ export default function CveBrowser() {
               <td style={{ fontSize: 12 }}>{(c.description || "").slice(0, 160)}{(c.description || "").length > 160 ? "…" : ""}</td>
             </tr>
           ))}
-          {items.length === 0 && !busy && <tr><td colSpan={6} className="muted">Nenhum CVE encontrado com esses filtros.</td></tr>}
+          {items.length === 0 && !busy && <tr><td colSpan={6} className="muted">{tr("Nenhum CVE encontrado com esses filtros.")}</td></tr>}
         </tbody>
       </table>
 
       {total > PAGE && (
         <div className="row" style={{ gap: 8, marginTop: 8, justifyContent: "center" }}>
-          <button className="btn" disabled={offset === 0 || busy} onClick={() => search(Math.max(0, offset - PAGE))}>← Anterior</button>
-          <span className="muted" style={{ fontSize: 12, alignSelf: "center" }}>página {Math.floor(offset / PAGE) + 1} de {Math.ceil(total / PAGE)}</span>
-          <button className="btn" disabled={offset + PAGE >= total || busy} onClick={() => search(offset + PAGE)}>Próxima →</button>
+          <button className="btn" disabled={offset === 0 || busy} onClick={() => search(Math.max(0, offset - PAGE))}>{tr("← Anterior")}</button>
+          <span className="muted" style={{ fontSize: 12, alignSelf: "center" }}>{tr("página")} {Math.floor(offset / PAGE) + 1} {tr("de")} {Math.ceil(total / PAGE)}</span>
+          <button className="btn" disabled={offset + PAGE >= total || busy} onClick={() => search(offset + PAGE)}>{tr("Próxima →")}</button>
         </div>
       )}
     </div>

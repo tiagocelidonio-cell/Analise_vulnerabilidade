@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
@@ -42,7 +43,7 @@ function SevDonut({ dist, total }) {
   return (
     <div className="donutwrap">
       <div className="donut" style={{ background: bg }}>
-        <div className="ctr"><b>{total}</b><span>Achados</span></div>
+        <div className="ctr"><b>{total}</b><span>{tr("Achados")}</span></div>
       </div>
       <div className="leg">
         {SEV.map((s) => {
@@ -83,7 +84,7 @@ export default function Overview({ mode, onReport }) {
   useEffect(() => { load(); loadCve(); }, [load, loadCve]);
 
   if (err) return <div className="err">{err}</div>;
-  if (!d) return <div className="muted">Carregando visão geral…</div>;
+  if (!d) return <div className="muted">{tr("Carregando visão geral…")}</div>;
 
   const critHigh = (d.severity_dist.critical || 0) + (d.severity_dist.high || 0);
   const maxBench = Math.max(1, ...d.benchmark.map((b) => b.clients));
@@ -100,12 +101,12 @@ export default function Overview({ mode, onReport }) {
       {/* Cabeçalho */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 24 }}>Visão geral — {T.unitsAll}</h1>
-          <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Consolidação de risco e benchmarking da base</div>
+          <h1 style={{ margin: 0, fontSize: 24 }}>{tr("Visão geral —")} {T.unitsAll}</h1>
+          <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{tr("Consolidação de risco e benchmarking da base")}</div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          {onReport && <button className="btn primary" onClick={onReport}><Icon name="report" size={15} /> Gerar relatório</button>}
-          <button className="btn" onClick={() => { load(); loadCve(); }}>Atualizar</button>
+          {onReport && <button className="btn primary" onClick={onReport}><Icon name="report" size={15} /> {tr("Gerar relatório")}</button>}
+          <button className="btn" onClick={() => { load(); loadCve(); }}>{tr("Atualizar")}</button>
         </div>
       </div>
 
@@ -127,7 +128,7 @@ export default function Overview({ mode, onReport }) {
         { id: "insights", title: "Insights", wide: true, node: (
           d.insights.length > 0
             ? d.insights.map((t, i) => <p key={i} style={{ margin: "5px 0", fontSize: 14 }}>• {t}</p>)
-            : <p className="muted">Sem insights ainda.</p>
+            : <p className="muted">{tr("Sem insights ainda.")}</p>
         ) },
         { id: "sev", title: "Severidade na base", node: (
           <SevDonut dist={d.severity_dist} total={d.total_findings} />
@@ -135,10 +136,10 @@ export default function Overview({ mode, onReport }) {
         { id: "topunits", title: T.topUnits, node: (
           <>
             <div className="muted" style={{ fontSize: 12, marginTop: -2, marginBottom: 8 }}>
-              Ordenado por risco ponderado pelo valor de negócio {T.empresa ? "da unidade" : "do cliente"} (Prioritize).
+              {tr("Ordenado por risco ponderado pelo valor de negócio")} {T.empresa ? "da unidade" : "do cliente"} {tr("(Prioritize).")}
             </div>
             <table className="t">
-              <thead><tr><th>{T.Unit}</th><th>Valor</th><th>Achados</th><th>Crít/Alto</th><th>Score</th><th>Ponderado</th></tr></thead>
+              <thead><tr><th>{T.Unit}</th><th>{tr("Valor")}</th><th>{tr("Achados")}</th><th>{tr("Crít/Alto")}</th><th>{tr("Score")}</th><th>{tr("Ponderado")}</th></tr></thead>
               <tbody>
                 {d.top_clients.map((c, i) => {
                   const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
@@ -154,25 +155,24 @@ export default function Overview({ mode, onReport }) {
                     </tr>
                   );
                 })}
-                {d.top_clients.length === 0 && <tr><td colSpan={6} className="muted">Sem dados.</td></tr>}
+                {d.top_clients.length === 0 && <tr><td colSpan={6} className="muted">{tr("Sem dados.")}</td></tr>}
               </tbody>
             </table>
           </>
         ) },
         { id: "relev", title: "Relevantes para a sua carteira", wide: true, node: (
-          !rel ? <p className="muted">Carregando…</p>
+          !rel ? <p className="muted">{tr("Carregando…")}</p>
             : rel.matches.length === 0 ? (
               <p className="muted">
-                Nenhum CVE recente casou com as tecnologias detectadas
+                {tr("Nenhum CVE recente casou com as tecnologias detectadas")}
                 {rel.counts?.technologies ? ` — ${rel.counts.technologies} tecnologias mapeadas` : ""}.
-                {" "}Rode varreduras com <b>Tecnologias</b> e baixe a <b>base completa de CVEs</b> para ativar os alertas.
+                {" "}{tr("Rode varreduras com")} <b>{tr("Tecnologias")}</b> {tr("e baixe a")} <b>{tr("base completa de CVEs")}</b> {tr("para ativar os alertas.")}
               </p>
             ) : (
               <>
                 <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>
-                  <b>Exposição potencial</b> — {rel.counts.matches} CVE(s) recente(s) afetam
-                  uma tecnologia detectada em <b>{rel.counts.clients}</b> {T.unitParen}.
-                  <b> Não é achado confirmado</b>: confirme a <b>versão</b> do ativo.
+                  <b>{tr("Exposição potencial")}</b> — {rel.counts.matches} {tr("CVE(s) recente(s) afetam uma tecnologia detectada em")} <b>{rel.counts.clients}</b> {T.unitParen}.
+                  <b> {tr("Não é achado confirmado")}</b>{tr(": confirme a")} <b>{tr("versão")}</b> {tr("do ativo.")}
                 </div>
                 <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
                   {SEV.filter((s) => relCounts[s.key]).map((s) => (
@@ -183,8 +183,8 @@ export default function Overview({ mode, onReport }) {
                 </div>
                 <table className="t">
                   <thead><tr>
-                    <th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th>
-                    <th>{T.unitsShort}</th><th>Tecnologia</th><th>Match</th>
+                    <th>{tr("Publicado")}</th><th>{tr("CVE")}</th><th>{tr("Sev")}</th><th>{tr("CVSS")}</th>
+                    <th>{T.unitsShort}</th><th>{tr("Tecnologia")}</th><th>{tr("Match")}</th>
                   </tr></thead>
                   <tbody>
                     {relShown.map((m) => (
@@ -207,15 +207,14 @@ export default function Overview({ mode, onReport }) {
                   </button>
                 )}
                 <p className="muted" style={{ fontSize: 11, marginTop: 6 }}>
-                  <b>produto</b> = o produto afetado bate com o CPE do CVE · <b>descrição</b> =
-                  citado só na descrição. Ordenado por força do match e CVSS.
+                  <b>{tr("produto")}</b> {tr("= o produto afetado bate com o CPE do CVE ·")} <b>{tr("descrição")}</b> {tr("= citado só na descrição. Ordenado por força do match e CVSS.")}
                 </p>
               </>
             )
         ) },
         { id: "bench", title: "Vulnerabilidades mais comuns · benchmarking", node: (
           <table className="t">
-            <thead><tr><th>Categoria</th><th>{T.unitsShort}</th><th>Prev.</th><th>Ocorr.</th><th>Pior</th></tr></thead>
+            <thead><tr><th>{tr("Categoria")}</th><th>{T.unitsShort}</th><th>{tr("Prev.")}</th><th>{tr("Ocorr.")}</th><th>{tr("Pior")}</th></tr></thead>
             <tbody>
               {d.benchmark.slice(0, 12).map((b, i) => (
                 <tr key={i}>
@@ -228,19 +227,18 @@ export default function Overview({ mode, onReport }) {
                   <td><span className="sevpill" style={{ background: SEV_COLOR[b.worst_severity] }}>{b.worst_severity.toUpperCase()}</span></td>
                 </tr>
               ))}
-              {d.benchmark.length === 0 && <tr><td colSpan={5} className="muted">Sem dados ainda.</td></tr>}
+              {d.benchmark.length === 0 && <tr><td colSpan={5} className="muted">{tr("Sem dados ainda.")}</td></tr>}
             </tbody>
           </table>
         ) },
         { id: "cvebase", title: "Base de CVEs · mais relevantes", node: (
           <>
             <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
-              {cve.distinct} CVEs · {cve.kev} em KEV · {cve.high_epss} com EPSS ≥ 50% ·
-              base local: <b>{cveSt?.count ?? "—"}</b>
+              {cve.distinct} {tr("CVEs ·")} {cve.kev} {tr("em KEV ·")} {cve.high_epss} {tr("com EPSS ≥ 50% · base local:")} <b>{cveSt?.count ?? "—"}</b>
               {cveSt?.last_updated && ` · atualizada ${fmtDateTime(cveSt.last_updated)}`}
             </div>
             <table className="t">
-              <thead><tr><th>CVE</th><th>{T.unitsShort}</th><th>Prev.</th><th>CVSS</th><th>EPSS</th><th>KEV</th></tr></thead>
+              <thead><tr><th>{tr("CVE")}</th><th>{T.unitsShort}</th><th>{tr("Prev.")}</th><th>{tr("CVSS")}</th><th>{tr("EPSS")}</th><th>{tr("KEV")}</th></tr></thead>
               <tbody>
                 {cve.top.map((c) => (
                   <tr key={c.cve_id}>
@@ -249,21 +247,21 @@ export default function Overview({ mode, onReport }) {
                     <td className="mono">{c.clients}</td><td className="mono">{c.prevalence}%</td>
                     <td className="mono">{c.cvss != null ? c.cvss.toFixed(1) : "—"}</td>
                     <td className="mono">{fmtPct(c.epss)}</td>
-                    <td>{c.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> KEV</span> : <span className="muted">—</span>}</td>
+                    <td>{c.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> {tr("KEV")}</span> : <span className="muted">—</span>}</td>
                   </tr>
                 ))}
-                {cve.top.length === 0 && <tr><td colSpan={6} className="muted">Nenhum CVE detectado ainda.</td></tr>}
+                {cve.top.length === 0 && <tr><td colSpan={6} className="muted">{tr("Nenhum CVE detectado ainda.")}</td></tr>}
               </tbody>
             </table>
           </>
         ) },
         { id: "recent", title: "CVEs recentes · feed de notícias", wide: true, node: (
           recent.length === 0
-            ? <p className="muted">Sem CVEs recentes. Baixe a base completa em <b>Administração › Base de CVEs</b>.</p>
+            ? <p className="muted">{tr("Sem CVEs recentes. Baixe a base completa em")} <b>{tr("Administração › Base de CVEs")}</b>.</p>
             : (
               <>
                 <table className="t">
-                  <thead><tr><th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th><th>Descrição</th></tr></thead>
+                  <thead><tr><th>{tr("Publicado")}</th><th>{tr("CVE")}</th><th>{tr("Sev")}</th><th>{tr("CVSS")}</th><th>{tr("Descrição")}</th></tr></thead>
                   <tbody>
                     {recentShown.map((c) => (
                       <tr key={c.cve_id}>

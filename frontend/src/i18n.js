@@ -1,6 +1,7 @@
 // i18n leve (sem dependência): estado global de idioma + t() + dicionários.
 // Mesmo padrão de store/subscribe do branding.js. Idioma persiste no navegador.
 import { useEffect, useState } from "react";
+import EN from "./locales/en.json";
 
 const LS_KEY = "lang_v1";
 
@@ -33,6 +34,14 @@ export function useLang() {
   const [, force] = useState(0);
   useEffect(() => onLangChange(() => force((x) => x + 1)), []);
   return lang;
+}
+
+// tr("Texto em português") — tradução por TEXTO-FONTE (o próprio pt é a chave).
+// Em inglês, usa o dicionário locales/en.json; sem entrada, cai no português.
+// Em português, devolve o texto como está. Nunca quebra a tela.
+export function tr(s) {
+  if (lang === "en") { const v = EN[s]; return v !== undefined ? v : s; }
+  return s;
 }
 
 // t("chave", {var: valor}) — cai no português se faltar tradução, e na própria

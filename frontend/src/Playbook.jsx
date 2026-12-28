@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 
 const RECON = ["subdomain_enum", "wayback", "google_dorks"];
@@ -135,24 +136,24 @@ export default function Playbook({ engagement }) {
     <div>
       <div className="head">
         <div>
-          <h2>Playbook</h2>
-          <p className="muted">{donePhases} de 6 fases concluídas · {findingsN} achados</p>
+          <h2>{tr("Playbook")}</h2>
+          <p className="muted">{donePhases} {tr("de 6 fases concluídas ·")} {findingsN} {tr("achados")}</p>
         </div>
       </div>
 
       <div className="card">
-        <label className="muted" style={{ fontSize: 12 }}>Alvos (domínios/IPs/hosts)</label>
+        <label className="muted" style={{ fontSize: 12 }}>{tr("Alvos (domínios/IPs/hosts)")}</label>
         <input value={targets} onChange={(e) => setTargets(e.target.value)}
-          placeholder="ex: cliente.com.br 10.0.0.0/24" />
-        {!engagement.authorized && <div className="err">Engagement não autorizado — scans serão bloqueados.</div>}
+          placeholder={tr("ex: cliente.com.br 10.0.0.0/24")} />
+        {!engagement.authorized && <div className="err">{tr("Engagement não autorizado — scans serão bloqueados.")}</div>}
         {msg && <div className="err">{msg}</div>}
       </div>
 
       {activity && (
-        <div className="running"><span className="spin" /> Executando: {activity}…</div>
+        <div className="running"><span className="spin" /> {tr("Executando:")} {activity}…</div>
       )}
 
-      <Phase n="1" title="Reconhecimento" status={reconStatus}
+      <Phase n="1" title={tr("Reconhecimento")} status={reconStatus}
         desc="OSINT, subdomínios e IPs associados">
         <button className="btn primary" disabled={busy === "recon"}
           onClick={() => runScan(RECON, "recon")}>
@@ -160,13 +161,13 @@ export default function Playbook({ engagement }) {
         </button>
         {discovered.length > 0 && (
           <p style={{ marginTop: 8 }}>
-            <b>{discovered.length}</b> subdomínio(s)/host(s) vivo(s) descoberto(s).{" "}
-            <button className="btn" onClick={addDiscovered}>Adicionar aos alvos</button>
+            <b>{discovered.length}</b> {tr("subdomínio(s)/host(s) vivo(s) descoberto(s).")}{" "}
+            <button className="btn" onClick={addDiscovered}>{tr("Adicionar aos alvos")}</button>
           </p>
         )}
       </Phase>
 
-      <Phase n="2" title="Varredura e Enumeração" status={scanStatus}
+      <Phase n="2" title={tr("Varredura e Enumeração")} status={scanStatus}
         desc="Portas, serviços, web e automação/OT (IoT)">
         <button className="btn primary" disabled={busy === "scan"}
           onClick={() => runScan(SCAN, "scan")}>
@@ -174,7 +175,7 @@ export default function Playbook({ engagement }) {
         </button>
       </Phase>
 
-      <Phase n="3" title="Exploração" status={exploitDone ? "concluido" : "pendente"}
+      <Phase n="3" title={tr("Exploração")} status={exploitDone ? "concluido" : "pendente"}
         desc="Prova as falhas, sem DoS">
         <div className="row">
           <button className="btn primary" disabled={busy === "exploit"}
@@ -183,24 +184,23 @@ export default function Playbook({ engagement }) {
           </button>
           {engagement.allow_intrusive && (
             <button className="btn danger" disabled={busy === "exploit"}
-              onClick={() => runValidate(true)}>Exploração avançada</button>
+              onClick={() => runValidate(true)}>{tr("Exploração avançada")}</button>
           )}
         </div>
         {exploitResult && exploitResult.tested_targets === 0 && (
           <div className="info" style={{ marginTop: 8 }}>
-            Nenhum alvo web para validar. Rode a <b>Varredura</b> (fase 2) primeiro —
-            a exploração atua sobre os serviços web encontrados lá.
+            {tr("Nenhum alvo web para validar. Rode a")} <b>{tr("Varredura")}</b> {tr("(fase 2) primeiro — a exploração atua sobre os serviços web encontrados lá.")}
           </div>
         )}
         {exploitResult && exploitResult.tested_targets > 0 && (
           <p style={{ marginTop: 8 }}>
-            <b>{exploitResult.confirmed}</b> falha(s) confirmada(s) em{" "}
-            {exploitResult.tested_targets} alvo(s).
+            <b>{exploitResult.confirmed}</b> {tr("falha(s) confirmada(s) em")}{" "}
+            {exploitResult.tested_targets} {tr("alvo(s).")}
           </p>
         )}
         {exploitLog && exploitLog.length > 0 && (
           <div style={{ marginTop: 10 }}>
-            <h3 style={{ fontSize: 13 }}>Evidências (o que foi executado)</h3>
+            <h3 style={{ fontSize: 13 }}>{tr("Evidências (o que foi executado)")}</h3>
             {exploitLog.map((e, i) => (
               <div key={i} className="probe">
                 <div><span className="pill" style={{ background: e.tier === "intrusive" ? "#c2410c" : "#15803d" }}>
@@ -214,7 +214,7 @@ export default function Playbook({ engagement }) {
         )}
       </Phase>
 
-      <Phase n="4" title="Pós-Exploração" status={post ? "concluido" : "pendente"}
+      <Phase n="4" title={tr("Pós-Exploração")} status={post ? "concluido" : "pendente"}
         desc="Mapa de impacto e movimentação lateral (guiado)">
         <button className="btn primary" disabled={busy === "post"} onClick={runPost}>
           {busy === "post" ? "Analisando…" : "Gerar mapa de impacto"}
@@ -222,13 +222,13 @@ export default function Playbook({ engagement }) {
         {post && (
           <div style={{ marginTop: 10 }}>
             <div className="row" style={{ gap: 18, flexWrap: "wrap" }}>
-              <span>Confirmados: <b>{post.summary.confirmed}</b></span>
-              <span>Segredos: <b>{post.summary.secrets}</b></span>
-              <span>Alvos de alto valor: <b>{post.summary.high_value}</b></span>
+              <span>{tr("Confirmados:")} <b>{post.summary.confirmed}</b></span>
+              <span>{tr("Segredos:")} <b>{post.summary.secrets}</b></span>
+              <span>{tr("Alvos de alto valor:")} <b>{post.summary.high_value}</b></span>
               <span style={{ color: post.summary.ot ? "#b91c1c" : "inherit" }}>
-                OT/IoT: <b>{post.summary.ot}</b></span>
+                {tr("OT/IoT:")} <b>{post.summary.ot}</b></span>
             </div>
-            <h3 style={{ marginTop: 10 }}>Checklist</h3>
+            <h3 style={{ marginTop: 10 }}>{tr("Checklist")}</h3>
             <ul className="checklist">
               {post.checklist.map((c, i) => <li key={i}>{c}</li>)}
             </ul>
@@ -236,24 +236,24 @@ export default function Playbook({ engagement }) {
         )}
       </Phase>
 
-      <Phase n="5" title="Relatório e Mitigação" status={findingsN ? "concluido" : "pendente"}
+      <Phase n="5" title={tr("Relatório e Mitigação")} status={findingsN ? "concluido" : "pendente"}
         desc="PDF executivo e técnico">
         <div className="row">
-          <a className="btn" href={api.reportHtmlUrl(engagement.id)} target="_blank" rel="noreferrer">Preview</a>
-          <a className="btn primary" href={api.reportPdfUrl(engagement.id)}>Baixar PDF</a>
+          <a className="btn" href={api.reportHtmlUrl(engagement.id)} target="_blank" rel="noreferrer">{tr("Preview")}</a>
+          <a className="btn primary" href={api.reportPdfUrl(engagement.id)}>{tr("Baixar PDF")}</a>
         </div>
       </Phase>
 
-      <Phase n="6" title="Reteste" status={retestDone ? "concluido" : "pendente"}
+      <Phase n="6" title={tr("Reteste")} status={retestDone ? "concluido" : "pendente"}
         desc="Confirma o que foi corrigido">
         <button className="btn primary" disabled={busy === "retest"} onClick={runRetest}>
           {busy === "retest" ? "Retestando…" : "Executar"}
         </button>
         {retest && (
           <p style={{ marginTop: 8 }}>
-            ✅ Corrigidas: <b>{retest.corrigido}</b> &nbsp;·&nbsp;
+            {tr("✅ Corrigidas:")} <b>{retest.corrigido}</b> &nbsp;·&nbsp;
             ❌ Ainda abertas: <b style={{ color: "#b91c1c" }}>{retest.aberto}</b>
-            &nbsp;(de {retest.tested} confirmadas)
+            &nbsp;(de {retest.tested} {tr("confirmadas)")}
           </p>
         )}
       </Phase>

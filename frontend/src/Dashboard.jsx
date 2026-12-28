@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { captureTopologyPng } from "./topoImage.js";
@@ -44,7 +45,7 @@ function RiskMatrix({ matrix }) {
   const impacts = [1, 2, 3, 4, 5];
   return (
     <div className="matrixWrap">
-      <div className="axisY">Probabilidade →</div>
+      <div className="axisY">{tr("Probabilidade →")}</div>
       <table className="matrix">
         <tbody>
           {probs.map((p) => (
@@ -68,7 +69,7 @@ function RiskMatrix({ matrix }) {
           </tr>
         </tbody>
       </table>
-      <div className="axisX">Impacto →</div>
+      <div className="axisX">{tr("Impacto →")}</div>
     </div>
   );
 }
@@ -106,7 +107,7 @@ function Donut({ byLevel, total }) {
   return (
     <div className="donutwrap">
       <div className="donut" style={{ background: bg }}>
-        <div className="ctr"><b>{total}</b><span>Achados</span></div>
+        <div className="ctr"><b>{total}</b><span>{tr("Achados")}</span></div>
       </div>
       <div className="leg">
         {LEVELS.map((l) => {
@@ -197,10 +198,10 @@ function ReportConfig({ engagement, onClose }) {
     <div className="modalOverlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHead">
-          <h2 style={{ margin: 0 }}>Configurar relatório</h2>
+          <h2 style={{ margin: 0 }}>{tr("Configurar relatório")}</h2>
           <button className="btn" onClick={onClose}>✕</button>
         </div>
-        <label className="muted" style={{ fontSize: 12 }}>Severidade mínima a incluir</label>
+        <label className="muted" style={{ fontSize: 12 }}>{tr("Severidade mínima a incluir")}</label>
         <select value={opt.min_sev} onChange={(e) => set("min_sev", e.target.value)}>
           {SEV_OPTS.map((s) => <option key={s.v} value={s.v}>{s.l}</option>)}
         </select>
@@ -248,7 +249,7 @@ export default function Dashboard({ engagement }) {
 
   useEffect(() => { load(); }, [load]);
 
-  if (!data) return <div className="muted">Carregando risco…</div>;
+  if (!data) return <div className="muted">{tr("Carregando risco…")}</div>;
 
   const critAlto = (data.by_level.critico || 0) + (data.by_level.alto || 0);
   const sc = surf?.counts || {};
@@ -279,19 +280,19 @@ export default function Dashboard({ engagement }) {
       {/* Cabeçalho */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 24 }}>Painel de risco — {data.engagement.client_name}</h1>
+          <h1 style={{ margin: 0, fontSize: 24 }}>{tr("Painel de risco —")} {data.engagement.client_name}</h1>
           <div className="muted" style={{ fontSize: 13, marginTop: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <span>{data.engagement.name}{mon.enabled ? " · monitoramento contínuo ativo" : ""}</span>
             {(() => {
               const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
               const [lbl, col] = BV[data.engagement.business_value] || BV.medium;
-              return <span className="vbadge" style={{ background: col }} title="Valor de negócio do ativo (Prioritize — Assign value)">◈ Valor: {lbl}</span>;
+              return <span className="vbadge" style={{ background: col }} title={tr("Valor de negócio do ativo (Prioritize — Assign value)")}>{tr("◈ Valor:")} {lbl}</span>;
             })()}
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          <button className="btn" onClick={load}>Atualizar</button>
-          <button className="btn primary" onClick={() => setCfgOpen(true)}><Icon name="report" size={15} /> Gerar relatório</button>
+          <button className="btn" onClick={load}>{tr("Atualizar")}</button>
+          <button className="btn primary" onClick={() => setCfgOpen(true)}><Icon name="report" size={15} /> {tr("Gerar relatório")}</button>
         </div>
       </div>
 
@@ -313,10 +314,10 @@ export default function Dashboard({ engagement }) {
       {(data.sla_overdue > 0 || data.accept_expired > 0) && (
         <div className="info" style={{ marginTop: 12, borderColor: "#fca5a5", background: "#fef2f2",
           display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
-          {data.sla_overdue > 0 && <span style={{ color: "#b91c1c", fontWeight: 700 }}>⏰ {data.sla_overdue} achado(s) com SLA vencido</span>}
-          {data.sla_soon > 0 && <span className="muted">· {data.sla_soon} vencendo em breve</span>}
-          {data.accept_expired > 0 && <span style={{ color: "#b45309", fontWeight: 700 }}>🔁 {data.accept_expired} aceite(s) de risco a revisar</span>}
-          <span className="muted" style={{ fontSize: 12 }}>— veja a aba Remediação</span>
+          {data.sla_overdue > 0 && <span style={{ color: "#b91c1c", fontWeight: 700 }}>⏰ {data.sla_overdue} {tr("achado(s) com SLA vencido")}</span>}
+          {data.sla_soon > 0 && <span className="muted">· {data.sla_soon} {tr("vencendo em breve")}</span>}
+          {data.accept_expired > 0 && <span style={{ color: "#b45309", fontWeight: 700 }}>🔁 {data.accept_expired} {tr("aceite(s) de risco a revisar")}</span>}
+          <span className="muted" style={{ fontSize: 12 }}>{tr("— veja a aba Remediação")}</span>
         </div>
       )}
 
@@ -330,33 +331,33 @@ export default function Dashboard({ engagement }) {
             <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 4 }}>
               <label className="check" style={{ fontSize: 12 }}>
                 <input type="checkbox" checked={!!mon.enabled} onChange={(e) => setMon({ enabled: e.target.checked })} />
-                Monitoramento
+                {tr("Monitoramento")}
               </label>
               <select value={mon.interval_hours} onChange={(e) => setMon({ interval_hours: parseInt(e.target.value, 10) })}
                 style={{ width: "auto", padding: "4px 8px", fontSize: 12 }}>
-                <option value={24}>24 h</option><option value={72}>3 dias</option>
-                <option value={168}>7 dias</option><option value={720}>30 dias</option>
+                <option value={24}>{tr("24 h")}</option><option value={72}>{tr("3 dias")}</option>
+                <option value={168}>{tr("7 dias")}</option><option value={720}>{tr("30 dias")}</option>
               </select>
             </div>
             {ch && !ch.first && (
               <div className="row" style={{ gap: 16, marginTop: 6, flexWrap: "wrap", fontSize: 13 }}>
-                <span>Exposto/confirmado: {delta(ch.expostos_criticos)}</span>
-                <span>Críticos: {delta(ch.criticos)}</span>
-                <span>Total: {delta(ch.total)}</span>
-                <span className="muted" style={{ fontSize: 11 }}>desde o ciclo anterior</span>
+                <span>{tr("Exposto/confirmado:")} {delta(ch.expostos_criticos)}</span>
+                <span>{tr("Críticos:")} {delta(ch.criticos)}</span>
+                <span>{tr("Total:")} {delta(ch.total)}</span>
+                <span className="muted" style={{ fontSize: 11 }}>{tr("desde o ciclo anterior")}</span>
               </div>
             )}
             {trendPts.length >= 2 ? (
               <div style={{ marginTop: 12 }}>
                 <TrendArea points={trendPts} />
                 <div className="row" style={{ justifyContent: "space-between", fontSize: 11 }} >
-                  <span className="muted">há {trendPts.length} ciclos</span>
-                  <span className="muted">agora</span>
+                  <span className="muted">{tr("há")} {trendPts.length} {tr("ciclos")}</span>
+                  <span className="muted">{tr("agora")}</span>
                 </div>
               </div>
             ) : (
               <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>
-                A tendência aparece após o segundo ciclo. Ligue o monitoramento para acompanhar a exposição no tempo.
+                {tr("A tendência aparece após o segundo ciclo. Ligue o monitoramento para acompanhar a exposição no tempo.")}
               </p>
             )}
           </>
@@ -385,11 +386,11 @@ export default function Dashboard({ engagement }) {
         ) },
         { id: "fila", title: "Fila de remediação priorizada", wide: true, node: (
           <>
-            <p className="muted" style={{ margin: "0 0 8px", fontWeight: 400, fontSize: 12 }}>Ordenada por risco — probabilidade × impacto.</p>
+            <p className="muted" style={{ margin: "0 0 8px", fontWeight: 400, fontSize: 12 }}>{tr("Ordenada por risco — probabilidade × impacto.")}</p>
             <table className="t">
               <thead><tr>
-                <th>#</th><th>Risco</th><th>Alvo</th><th>CVE</th><th>CVSS</th><th>EPSS</th>
-                <th>Explorado</th><th>Status</th><th>Nível</th>
+                <th>#</th><th>{tr("Risco")}</th><th>{tr("Alvo")}</th><th>{tr("CVE")}</th><th>{tr("CVSS")}</th><th>{tr("EPSS")}</th>
+                <th>{tr("Explorado")}</th><th>{tr("Status")}</th><th>{tr("Nível")}</th>
               </tr></thead>
               <tbody>
                 {data.top_risks.slice(0, 10).map((r, idx) => {
@@ -405,13 +406,13 @@ export default function Dashboard({ engagement }) {
                         : <span className="muted">—</span>}</td>
                       <td className="mono">{r.cvss != null ? r.cvss.toFixed(1) : "—"}</td>
                       <td className="mono">{r.epss != null ? r.epss.toFixed(2) : "—"}</td>
-                      <td>{r.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> KEV</span> : <span className="muted">—</span>}</td>
+                      <td>{r.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> {tr("KEV")}</span> : <span className="muted">—</span>}</td>
                       <td><span className="sevpill" style={{ background: st.c }}>{st.l}</span></td>
                       <td><span className="sevpill" style={{ background: scoreColor(r.score) }}>{r.level[0].toUpperCase() + r.level.slice(1)}</span></td>
                     </tr>
                   );
                 })}
-                {data.top_risks.length === 0 && <tr><td colSpan={9} className="muted">Sem achados ainda.</td></tr>}
+                {data.top_risks.length === 0 && <tr><td colSpan={9} className="muted">{tr("Sem achados ainda.")}</td></tr>}
               </tbody>
             </table>
           </>
@@ -428,10 +429,10 @@ export default function Dashboard({ engagement }) {
         ) },
         { id: "tech", title: "Mapa de tecnologias", node: (
           (surf?.tech_map || []).length === 0
-            ? <p className="muted">Sem tecnologias ainda. Rode uma <b>Varredura Web</b> ou <b>Reconhecimento Web</b>.</p>
+            ? <p className="muted">{tr("Sem tecnologias ainda. Rode uma")} <b>{tr("Varredura Web")}</b> {tr("ou")} <b>{tr("Reconhecimento Web")}</b>.</p>
             : (
               <table className="t">
-                <thead><tr><th>Categoria</th><th>Tecnologias</th><th>Hosts</th></tr></thead>
+                <thead><tr><th>{tr("Categoria")}</th><th>{tr("Tecnologias")}</th><th>{tr("Hosts")}</th></tr></thead>
                 <tbody>
                   {surf.tech_map.map((c) => (
                     <tr key={c.category}>
@@ -445,20 +446,19 @@ export default function Dashboard({ engagement }) {
             )
         ) },
         { id: "cves", title: "CVEs potenciais · por tecnologia", node: (
-          !rel ? <p className="muted">Carregando…</p>
+          !rel ? <p className="muted">{tr("Carregando…")}</p>
             : (rel.matches || []).length === 0 ? (
               <p className="muted">
-                Nenhum CVE recente casou com as tecnologias detectadas deste cliente.
-                {" "}Baixe a base completa de CVEs e rode <b>Tecnologias</b>.
+                {tr("Nenhum CVE recente casou com as tecnologias detectadas deste cliente.")}
+                {" "}{tr("Baixe a base completa de CVEs e rode")} <b>{tr("Tecnologias")}</b>.
               </p>
             ) : (
               <>
                 <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>
-                  <b>Exposição potencial</b> — {rel.matches.length} CVE(s) recente(s) afetam uma
-                  tecnologia deste cliente. <b>Não é achado confirmado</b>: falta confirmar a <b>versão</b> do ativo.
+                  <b>{tr("Exposição potencial")}</b> — {rel.matches.length} {tr("CVE(s) recente(s) afetam uma tecnologia deste cliente.")} <b>{tr("Não é achado confirmado")}</b>{tr(": falta confirmar a")} <b>{tr("versão")}</b> {tr("do ativo.")}
                 </div>
                 <table className="t">
-                  <thead><tr><th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th><th>Tecnologia</th></tr></thead>
+                  <thead><tr><th>{tr("Publicado")}</th><th>{tr("CVE")}</th><th>{tr("Sev")}</th><th>{tr("CVSS")}</th><th>{tr("Tecnologia")}</th></tr></thead>
                   <tbody>
                     {rel.matches.slice(0, 12).map((m) => {
                       const col = { critical: "#7f1d1d", high: "#b91c1c", medium: "#c2410c", low: "#a16207", info: "#334155" }[m.severity] || "#334155";
@@ -475,7 +475,7 @@ export default function Dashboard({ engagement }) {
                   </tbody>
                 </table>
                 {rel.matches.length > 12 && (
-                  <p className="muted" style={{ fontSize: 11, marginTop: 4 }}>+{rel.matches.length - 12} outros.</p>
+                  <p className="muted" style={{ fontSize: 11, marginTop: 4 }}>+{rel.matches.length - 12} {tr("outros.")}</p>
                 )}
               </>
             )

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
 
@@ -47,16 +48,16 @@ export default function Documents({ engagement }) {
   return (
     <div>
       <div className="head"><div>
-        <h2>Documentos do engagement</h2>
-        <p className="muted">NDA, autorização e anexos — para auditoria e relatório. Opcionais.</p>
+        <h2>{tr("Documentos do engagement")}</h2>
+        <p className="muted">{tr("NDA, autorização e anexos — para auditoria e relatório. Opcionais.")}</p>
       </div></div>
 
       {/* Checklist de governança */}
       <div className="card">
-        <h3>Governança</h3>
+        <h3>{tr("Governança")}</h3>
         <div className="row" style={{ gap: 16, flexWrap: "wrap" }}>
-          <span>{has("nda") ? "✅" : "⚠️"} NDA</span>
-          <span>{has("authorization") ? "✅" : "⚠️"} Autorização</span>
+          <span>{has("nda") ? "✅" : "⚠️"} {tr("NDA")}</span>
+          <span>{has("authorization") ? "✅" : "⚠️"} {tr("Autorização")}</span>
           <span className="muted" style={{ fontSize: 12 }}>
             {engagement.allow_exploitation
               ? "Exploração habilitada — recomenda-se NDA + autorização anexados."
@@ -66,7 +67,7 @@ export default function Documents({ engagement }) {
       </div>
 
       <div className="card">
-        <h3>Enviar documento</h3>
+        <h3>{tr("Enviar documento")}</h3>
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <select value={kind} onChange={(e) => setKind(e.target.value)} style={{ width: "auto" }}>
             {KINDS.map((k) => <option key={k.v} value={k.v}>{k.l}</option>)}
@@ -80,7 +81,7 @@ export default function Documents({ engagement }) {
       </div>
 
       <table className="t">
-        <thead><tr><th>Tipo</th><th>Arquivo</th><th>Tamanho</th><th>Enviado por</th><th>Data</th><th></th></tr></thead>
+        <thead><tr><th>{tr("Tipo")}</th><th>{tr("Arquivo")}</th><th>{tr("Tamanho")}</th><th>{tr("Enviado por")}</th><th>{tr("Data")}</th><th></th></tr></thead>
         <tbody>
           {(docs || []).map((d) => (
             <tr key={d.id}>
@@ -90,12 +91,12 @@ export default function Documents({ engagement }) {
               <td className="muted">{d.uploaded_by || "—"}</td>
               <td className="muted" style={{ fontSize: 12 }}>{fmtDateTime(d.uploaded_at)}</td>
               <td className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
-                <a className="btn" href={api.documentUrl(d.id)} target="_blank" rel="noreferrer">Abrir</a>
-                <button className="btn danger" onClick={() => remove(d)}>Excluir</button>
+                <a className="btn" href={api.documentUrl(d.id)} target="_blank" rel="noreferrer">{tr("Abrir")}</a>
+                <button className="btn danger" onClick={() => remove(d)}>{tr("Excluir")}</button>
               </td>
             </tr>
           ))}
-          {docs && docs.length === 0 && <tr><td colSpan={6} className="muted">Nenhum documento anexado.</td></tr>}
+          {docs && docs.length === 0 && <tr><td colSpan={6} className="muted">{tr("Nenhum documento anexado.")}</td></tr>}
         </tbody>
       </table>
     </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import cytoscape from "cytoscape";
 import fcose from "cytoscape-fcose";
@@ -400,12 +401,12 @@ export default function Topology({ engagement, onScanStarted }) {
   return (
     <div>
       <div className="head"><div>
-        <h2>Topologia do ambiente</h2>
-        <p className="muted">Nós coloridos por risco; tamanho = nº de achados. Clique para detalhes ·
-          <b> clique direito para agir no alvo</b> (iniciar scan/exploração).</p>
+        <h2>{tr("Topologia do ambiente")}</h2>
+        <p className="muted">{tr("Nós coloridos por risco; tamanho = nº de achados. Clique para detalhes ·")}
+          <b> {tr("clique direito para agir no alvo")}</b> {tr("(iniciar scan/exploração).")}</p>
       </div>
         <div className="row">
-          <button className="btn" onClick={load}>Atualizar</button>
+          <button className="btn" onClick={load}>{tr("Atualizar")}</button>
         </div>
       </div>
 
@@ -446,7 +447,7 @@ export default function Topology({ engagement, onScanStarted }) {
               boxShadow: "0 10px 30px rgba(0,0,0,.5)", fontSize: 12.5 }}>
               <div style={{ padding: "8px 11px", borderBottom: "1px solid #233046",
                 background: "linear-gradient(90deg,#0f1b2e,#0b1220)" }}>
-                <div style={{ fontSize: 10, letterSpacing: 1, color: "#ef4444", fontWeight: 700 }}>⌖ ALVO TRAVADO</div>
+                <div style={{ fontSize: 10, letterSpacing: 1, color: "#ef4444", fontWeight: 700 }}>{tr("⌖ ALVO TRAVADO")}</div>
                 <div style={{ fontWeight: 700, overflowWrap: "anywhere", color: "#fff" }}>{menu.title}</div>
                 <div style={{ fontSize: 10, color: "#7c8aa3" }}>{menu.sub}</div>
               </div>
@@ -477,18 +478,18 @@ export default function Topology({ engagement, onScanStarted }) {
         )}
         {/* Barra de ferramentas flutuante sobre o grafo (tela preta). */}
         <div className="topoTools">
-          <button title="Aproximar" onClick={() => zoomBy(1.3)}>＋</button>
-          <button title="Afastar" onClick={() => zoomBy(1 / 1.3)}>－</button>
-          <button title="Ajustar à tela" onClick={() => cyRef.current && cyRef.current.fit(undefined, 30)}>⤢</button>
+          <button title={tr("Aproximar")} onClick={() => zoomBy(1.3)}>＋</button>
+          <button title={tr("Afastar")} onClick={() => zoomBy(1 / 1.3)}>－</button>
+          <button title={tr("Ajustar à tela")} onClick={() => cyRef.current && cyRef.current.fit(undefined, 30)}>⤢</button>
           <button title={fs ? "Sair da tela cheia" : "Tela cheia"} onClick={toggleFs}>{fs ? <Icon name="close" size={15} /> : <Icon name="expand" size={15} />}</button>
           <span className="sep" />
-          <button title="Realçar a cadeia de ataque (achados confirmados/expostos)"
+          <button title={tr("Realçar a cadeia de ataque (achados confirmados/expostos)")}
             onClick={toggleChain} style={chain ? { background: "#fee2e2", borderColor: "#dc2626" } : undefined}>
-            <Icon name="zap" size={14} /> Cadeia</button>
+            <Icon name="zap" size={14} /> {tr("Cadeia")}</button>
           <span className="sep" />
-          <button title="Exportar imagem PNG" onClick={exportPng}><Icon name="image" size={14} /> PNG</button>
-          <button title="Exportar PowerPoint editável (.pptx)" onClick={exportPpt} disabled={busy === "ppt"}>
-            {busy === "ppt" ? "…" : <><Icon name="chart" size={14} /> PPT</>}</button>
+          <button title={tr("Exportar imagem PNG")} onClick={exportPng}><Icon name="image" size={14} /> {tr("PNG")}</button>
+          <button title={tr("Exportar PowerPoint editável (.pptx)")} onClick={exportPpt} disabled={busy === "ppt"}>
+            {busy === "ppt" ? "…" : <><Icon name="chart" size={14} /> {tr("PPT")}</>}</button>
         </div>
         {/* Legenda sobre a tela preta (canto inferior esquerdo). */}
         {data && data.nodes.length > 0 && (
@@ -497,21 +498,21 @@ export default function Topology({ engagement, onScanStarted }) {
               {Object.entries(RISK_COLOR).map(([k, c]) => (
                 <span key={k}><i style={{ background: c }} />{k}</span>
               ))}
-              <span><i style={{ background: "#fbbf24", border: "2px dashed #d97706" }} />sem conexão</span>
-              <span><i style={{ background: "#16a34a", border: "2px solid #166534" }} />proteção</span>
+              <span><i style={{ background: "#fbbf24", border: "2px dashed #d97706" }} />{tr("sem conexão")}</span>
+              <span><i style={{ background: "#16a34a", border: "2px solid #166534" }} />{tr("proteção")}</span>
             </div>
-            <div className="sh">◆ IP · ⬡ serviço · ▭ domínio · ○ host · ▷ proteção</div>
+            <div className="sh">{tr("◆ IP · ⬡ serviço · ▭ domínio · ○ host · ▷ proteção")}</div>
             <div className="st">
-              {stats.nodes} ativo(s) · {stats.edges} conexão(ões)
-              {stats.orphans > 0 && <span style={{ color: "#f59e0b", fontWeight: 700 }}>{" "}· ⚠ {stats.orphans} sem conexão</span>}
-              {" "}· clique num nó para isolar
+              {stats.nodes} {tr("ativo(s) ·")} {stats.edges} {tr("conexão(ões)")}
+              {stats.orphans > 0 && <span style={{ color: "#f59e0b", fontWeight: 700 }}>{" "}· ⚠ {stats.orphans} {tr("sem conexão")}</span>}
+              {" "}{tr("· clique num nó para isolar")}
             </div>
           </div>
         )}
       </div>
-      {!data && <div className="muted" style={{ marginTop: 8 }}>Carregando…</div>}
+      {!data && <div className="muted" style={{ marginTop: 8 }}>{tr("Carregando…")}</div>}
       {data && data.nodes.length === 0 && <p className="muted" style={{ marginTop: 8 }}>
-        Sem dados para o grafo. Rode varreduras (portas, subdomínios, web).</p>}
+        {tr("Sem dados para o grafo. Rode varreduras (portas, subdomínios, web).")}</p>}
 
       {data && (data.attack_paths || []).length > 0 && (
         <div className="card" style={{ marginTop: 10 }}>
@@ -519,7 +520,7 @@ export default function Topology({ engagement, onScanStarted }) {
             cursor: "pointer" }} onClick={() => setChainsOpen((v) => !v)}>
             <h3 style={{ margin: 0 }}>
               <span style={{ display: "inline-block", width: 16 }}>{chainsOpen ? "▾" : "▸"}</span>
-              <Icon name="zap" size={14} /> Cadeias de ataque ({data.attack_paths.length})
+              <Icon name="zap" size={14} /> {tr("Cadeias de ataque (")}{data.attack_paths.length})
             </h3>
             <span className="muted" style={{ fontSize: 12 }}>
               {chainsOpen ? "caminhos provados (CONFIRMADO) ou alcançáveis (EXPOSTO)"
@@ -527,7 +528,7 @@ export default function Topology({ engagement, onScanStarted }) {
           </div>
           {chainsOpen && (
             <table className="t" style={{ marginTop: 6 }}>
-              <thead><tr><th>Exposição</th><th>Caminho (ativo → serviço → vulnerabilidade)</th><th>Impacto</th></tr></thead>
+              <thead><tr><th>{tr("Exposição")}</th><th>{tr("Caminho (ativo → serviço → vulnerabilidade)")}</th><th>{tr("Impacto")}</th></tr></thead>
               <tbody>
                 {data.attack_paths.map((p, i) => (
                   <tr key={i}>
@@ -552,9 +553,9 @@ export default function Topology({ engagement, onScanStarted }) {
               <span className="muted" style={{ fontSize: 12 }}> · {sel.type}</span>
               {" "}<span className="pill" style={{ background: RISK_COLOR[sel.risk], fontSize: 10 }}>{(sel.risk || "info").toUpperCase()}</span>
               {sel.orphan && (
-                <span className="pill" style={{ background: "#3b2f0a", color: "#fde68a", border: "1px dashed #f59e0b", fontSize: 10, marginLeft: 6 }}>⚠ SEM CONEXÃO</span>
+                <span className="pill" style={{ background: "#3b2f0a", color: "#fde68a", border: "1px dashed #f59e0b", fontSize: 10, marginLeft: 6 }}>{tr("⚠ SEM CONEXÃO")}</span>
               )}
-              <span className="muted" style={{ fontSize: 12 }}> · {sel.findings || 0} achado(s)</span>
+              <span className="muted" style={{ fontSize: 12 }}> · {sel.findings || 0} {tr("achado(s)")}</span>
             </div>
             <button className="btn" style={{ padding: "2px 10px" }} onClick={() => setSel(null)}>✕</button>
           </div>
@@ -570,7 +571,7 @@ export default function Topology({ engagement, onScanStarted }) {
 
           {sel.techs?.length > 0 && (
             <div style={{ marginTop: 8 }}>
-              <b style={{ fontSize: 12 }}>Tecnologias</b>
+              <b style={{ fontSize: 12 }}>{tr("Tecnologias")}</b>
               <div className="row" style={{ gap: 4, flexWrap: "wrap", marginTop: 4 }}>
                 {sel.techs.map((t, i) => (
                   <span key={i} className="pill" style={{ background: "#1c476b", fontSize: 10 }}>{t}</span>
@@ -580,12 +581,12 @@ export default function Topology({ engagement, onScanStarted }) {
           )}
 
           <div style={{ marginTop: 10 }}>
-            <b style={{ fontSize: 12 }}>Riscos / achados ({sel.items?.length || 0})</b>
+            <b style={{ fontSize: 12 }}>{tr("Riscos / achados (")}{sel.items?.length || 0})</b>
             {(sel.items || []).length === 0 ? (
-              <p className="muted" style={{ fontSize: 12, margin: "4px 0" }}>Sem achados neste item.</p>
+              <p className="muted" style={{ fontSize: 12, margin: "4px 0" }}>{tr("Sem achados neste item.")}</p>
             ) : (
               <table className="t" style={{ marginTop: 4 }}>
-                <thead><tr><th>Sev</th><th>Exposição</th><th>Achado</th><th>CVSS</th><th>CVEs</th></tr></thead>
+                <thead><tr><th>{tr("Sev")}</th><th>{tr("Exposição")}</th><th>{tr("Achado")}</th><th>{tr("CVSS")}</th><th>{tr("CVEs")}</th></tr></thead>
                 <tbody>
                   {[...sel.items].sort((a, b) => {
                     const o = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };

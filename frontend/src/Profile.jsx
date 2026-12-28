@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 
 // Modal de perfil: dados pessoais + troca de senha (qualquer usuário).
@@ -37,34 +38,34 @@ export default function Profile({ user, onClose, onSaved }) {
     <div className="modalOverlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHead">
-          <h2 style={{ margin: 0 }}>Meu perfil</h2>
+          <h2 style={{ margin: 0 }}>{tr("Meu perfil")}</h2>
           <button className="btn" onClick={onClose}>✕</button>
         </div>
 
-        <h3>Dados pessoais</h3>
-        <label className="muted" style={{ fontSize: 12 }}>Nome</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />
-        <label className="muted" style={{ fontSize: 12, marginTop: 8 }}>E-mail (login)</label>
+        <h3>{tr("Dados pessoais")}</h3>
+        <label className="muted" style={{ fontSize: 12 }}>{tr("Nome")}</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("Seu nome")} />
+        <label className="muted" style={{ fontSize: 12, marginTop: 8 }}>{tr("E-mail (login)")}</label>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <div className="row" style={{ marginTop: 10 }}>
-          <button className="btn primary" disabled={busy} onClick={saveInfo}>Salvar dados</button>
+          <button className="btn primary" disabled={busy} onClick={saveInfo}>{tr("Salvar dados")}</button>
         </div>
 
-        <h3 style={{ marginTop: 18 }}>Alterar senha</h3>
-        <label className="muted" style={{ fontSize: 12 }}>Senha atual</label>
+        <h3 style={{ marginTop: 18 }}>{tr("Alterar senha")}</h3>
+        <label className="muted" style={{ fontSize: 12 }}>{tr("Senha atual")}</label>
         <input type="password" value={cur} onChange={(e) => setCur(e.target.value)} autoComplete="current-password" />
         <div className="row" style={{ gap: 8, marginTop: 8 }}>
           <div style={{ flex: 1 }}>
-            <label className="muted" style={{ fontSize: 12 }}>Nova senha</label>
+            <label className="muted" style={{ fontSize: 12 }}>{tr("Nova senha")}</label>
             <input type="password" value={pw1} onChange={(e) => setPw1(e.target.value)} autoComplete="new-password" />
           </div>
           <div style={{ flex: 1 }}>
-            <label className="muted" style={{ fontSize: 12 }}>Confirmar</label>
+            <label className="muted" style={{ fontSize: 12 }}>{tr("Confirmar")}</label>
             <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
           </div>
         </div>
         <div className="row" style={{ marginTop: 10 }}>
-          <button className="btn primary" disabled={busy || !cur || !pw1} onClick={savePassword}>Alterar senha</button>
+          <button className="btn primary" disabled={busy || !cur || !pw1} onClick={savePassword}>{tr("Alterar senha")}</button>
         </div>
 
         {msg && <div className="info" style={{ marginTop: 10 }}>{msg}</div>}

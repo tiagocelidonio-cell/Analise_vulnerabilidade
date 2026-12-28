@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 
@@ -90,13 +91,12 @@ export default function Integrations() {
   }
 
   if (err && !items) return <div className="err">{err}</div>;
-  if (!items) return <div className="muted">Carregando…</div>;
+  if (!items) return <div className="muted">{tr("Carregando…")}</div>;
 
   return (
     <div onClick={() => setOpenMenu(null)}>
       <p className="muted" style={{ marginTop: 0 }}>
-        Chaves de API das integrações. Todas são <b>opcionais</b> — o sistema funciona
-        sem elas (com recursos reduzidos). O valor nunca é exibido depois de salvo.
+        {tr("Chaves de API das integrações. Todas são")} <b>{tr("opcionais")}</b> {tr("— o sistema funciona sem elas (com recursos reduzidos). O valor nunca é exibido depois de salvo.")}
       </p>
 
       {msg && <div className="info">{msg}</div>}
@@ -104,8 +104,8 @@ export default function Integrations() {
 
       <table className="t tusers">
         <thead><tr>
-          <th>Integração</th><th>Status</th>
-          <th style={{ textAlign: "right", width: 60 }}>Ações</th>
+          <th>{tr("Integração")}</th><th>{tr("Status")}</th>
+          <th style={{ textAlign: "right", width: 60 }}>{tr("Ações")}</th>
         </tr></thead>
         <tbody>
           {items.map((it) => (
@@ -116,21 +116,21 @@ export default function Integrations() {
               </td>
               <td><StatusCell ok={it.configured} /></td>
               <td style={{ textAlign: "right", position: "relative" }}>
-                <button className="kebab" title="Ações"
+                <button className="kebab" title={tr("Ações")}
                   onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === it.id ? null : it.id); }}>
                   <Icon name="kebab" size={18} />
                 </button>
                 {openMenu === it.id && (
                   <div className="kmenu" onClick={(e) => e.stopPropagation()}>
                     <button onClick={() => { setOpenMenu(null); openEdit(it); }}>
-                      <Icon name="key" size={15} /> Editar chave{it.fields.length > 1 ? "s" : ""}</button>
+                      <Icon name="key" size={15} /> {tr("Editar chave")}{it.fields.length > 1 ? "s" : ""}</button>
                     {it.link && (
                       <button onClick={() => { setOpenMenu(null); window.open(it.link, "_blank", "noreferrer"); }}>
-                        <Icon name="info" size={15} /> Como obter</button>
+                        <Icon name="info" size={15} /> {tr("Como obter")}</button>
                     )}
                     {it.configured && (
                       <button className="danger" onClick={() => { setOpenMenu(null); removeAll(it); }}>
-                        <Icon name="trash" size={15} /> Remover</button>
+                        <Icon name="trash" size={15} /> {tr("Remover")}</button>
                     )}
                   </div>
                 )}
@@ -154,7 +154,7 @@ export default function Integrations() {
             {editIt.fields.map((f) => (
               <div key={f.name} style={{ marginTop: 12 }}>
                 <label className="fieldlbl">
-                  {f.label}{f.configured && <span style={{ color: "#15803d" }}> • configurada</span>}
+                  {f.label}{f.configured && <span style={{ color: "#15803d" }}> {tr("• configurada")}</span>}
                 </label>
                 <div className="row" style={{ gap: 8 }}>
                   <SecretInput name={`sec-${f.name}`}
@@ -162,7 +162,7 @@ export default function Integrations() {
                     value={vals[f.name] ?? ""}
                     onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))} />
                   {f.configured && (
-                    <button className="btn" onClick={() => clearField(f.name, f.label)}>Remover</button>
+                    <button className="btn" onClick={() => clearField(f.name, f.label)}>{tr("Remover")}</button>
                   )}
                 </div>
               </div>
@@ -171,13 +171,13 @@ export default function Integrations() {
             {editIt.help && (
               <div style={{ marginTop: 14 }}>
                 <button className="btn" style={{ fontSize: 12 }} onClick={() => setHelpShow((s) => !s)}>
-                  <Icon name="info" size={14} /> Como obter a chave</button>
+                  <Icon name="info" size={14} /> {tr("Como obter a chave")}</button>
                 {helpShow && (
                   <div className="info" style={{ fontSize: 13, marginTop: 8 }}>
                     {editIt.help}
                     {editIt.link && <div style={{ marginTop: 6 }}>
                       <a href={editIt.link} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>
-                        Obter chave / instruções ↗</a>
+                        {tr("Obter chave / instruções ↗")}</a>
                     </div>}
                   </div>
                 )}
@@ -185,9 +185,9 @@ export default function Integrations() {
             )}
 
             <div className="modalFoot">
-              <button className="btn" onClick={() => setEditIt(null)}>Cancelar</button>
+              <button className="btn" onClick={() => setEditIt(null)}>{tr("Cancelar")}</button>
               <button className="btn primary" onClick={saveEdit}>
-                <Icon name="check" size={15} /> Salvar</button>
+                <Icon name="check" size={15} /> {tr("Salvar")}</button>
             </div>
           </div>
         </div>
@@ -263,22 +263,22 @@ function CustomSection({ custom, onReload }) {
       onClick={() => setOpenMenu(null)}>
       <div className="admtoolbar">
         <div>
-          <h3 style={{ margin: 0 }}>Integrações personalizadas</h3>
+          <h3 style={{ margin: 0 }}>{tr("Integrações personalizadas")}</h3>
           <p className="muted" style={{ margin: "3px 0 0" }}>
-            Conecte qualquer serviço com chave própria. É <b>aditivo</b> — não afeta as integrações acima.
+            {tr("Conecte qualquer serviço com chave própria. É")} <b>{tr("aditivo")}</b> {tr("— não afeta as integrações acima.")}
           </p>
         </div>
         <button className="btn primary" onClick={startNew}>
-          <Icon name="plus" size={15} /> Nova integração</button>
+          <Icon name="plus" size={15} /> {tr("Nova integração")}</button>
       </div>
 
       {custom.length === 0 ? (
-        <div className="muted" style={{ padding: "10px 2px" }}>Nenhuma integração personalizada ainda.</div>
+        <div className="muted" style={{ padding: "10px 2px" }}>{tr("Nenhuma integração personalizada ainda.")}</div>
       ) : (
         <table className="t tusers">
           <thead><tr>
-            <th>Integração</th><th>Conexão</th><th>Status</th>
-            <th style={{ textAlign: "right", width: 60 }}>Ações</th>
+            <th>{tr("Integração")}</th><th>{tr("Conexão")}</th><th>{tr("Status")}</th>
+            <th style={{ textAlign: "right", width: 60 }}>{tr("Ações")}</th>
           </tr></thead>
           <tbody>
             {custom.map((ci) => (
@@ -293,18 +293,18 @@ function CustomSection({ custom, onReload }) {
                 </td>
                 <td><StatusCell ok={ci.configured} labelOff="Sem chave" /></td>
                 <td style={{ textAlign: "right", position: "relative" }}>
-                  <button className="kebab" title="Ações"
+                  <button className="kebab" title={tr("Ações")}
                     onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === ci.id ? null : ci.id); }}>
                     <Icon name="kebab" size={18} />
                   </button>
                   {openMenu === ci.id && (
                     <div className="kmenu" onClick={(e) => e.stopPropagation()}>
                       <button disabled={busy} onClick={() => { setOpenMenu(null); testSaved(ci); }}>
-                        <Icon name="flask" size={15} /> Testar conexão</button>
+                        <Icon name="flask" size={15} /> {tr("Testar conexão")}</button>
                       <button onClick={() => { setOpenMenu(null); startEdit(ci); }}>
-                        <Icon name="settings" size={15} /> Editar</button>
+                        <Icon name="settings" size={15} /> {tr("Editar")}</button>
                       <button className="danger" onClick={() => { setOpenMenu(null); remove(ci); }}>
-                        <Icon name="trash" size={15} /> Excluir</button>
+                        <Icon name="trash" size={15} /> {tr("Excluir")}</button>
                     </div>
                   )}
                 </td>
@@ -325,23 +325,23 @@ function CustomSection({ custom, onReload }) {
               <button className="btn" onClick={reset}><Icon name="close" size={16} /></button>
             </div>
             <div style={{ marginTop: 10 }}>
-              <label className="fieldlbl">Nome *</label>
-              <input placeholder="Ex.: Shodan, VirusTotal, API interna" value={form.name} style={{ width: "100%" }}
+              <label className="fieldlbl">{tr("Nome *")}</label>
+              <input placeholder={tr("Ex.: Shodan, VirusTotal, API interna")} value={form.name} style={{ width: "100%" }}
                 onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
             </div>
             <div style={{ marginTop: 8 }}>
-              <label className="fieldlbl">Descrição</label>
-              <input placeholder="Para que serve (opcional)" value={form.description} style={{ width: "100%" }}
+              <label className="fieldlbl">{tr("Descrição")}</label>
+              <input placeholder={tr("Para que serve (opcional)")} value={form.description} style={{ width: "100%" }}
                 onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
             <div style={{ marginTop: 8 }}>
-              <label className="fieldlbl">URL base *</label>
-              <input placeholder="https://api.servico.com/v1/endpoint" value={form.base_url} style={{ width: "100%" }}
+              <label className="fieldlbl">{tr("URL base *")}</label>
+              <input placeholder={tr("https://api.servico.com/v1/endpoint")} value={form.base_url} style={{ width: "100%" }}
                 onChange={(e) => setForm({ ...form, base_url: e.target.value })} />
             </div>
             <div className="row" style={{ marginTop: 8, gap: 8 }}>
               <div style={{ flex: 1, minWidth: 200 }}>
-                <label className="fieldlbl">Autenticação</label>
+                <label className="fieldlbl">{tr("Autenticação")}</label>
                 <select value={form.auth_type} style={{ width: "100%" }}
                   onChange={(e) => setForm({ ...form, auth_type: e.target.value })}>
                   {Object.entries(AUTH_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -357,7 +357,7 @@ function CustomSection({ custom, onReload }) {
             </div>
             <div style={{ marginTop: 8 }}>
               <label className="fieldlbl">
-                {secretLabel}{editId && <span> — deixe em branco para manter a atual</span>}
+                {secretLabel}{editId && <span> {tr("— deixe em branco para manter a atual")}</span>}
               </label>
               <SecretInput name="sec-custom"
                 placeholder={form.auth_type === "basic" ? "usuario:senha" : "colar a chave"}
@@ -371,9 +371,9 @@ function CustomSection({ custom, onReload }) {
             )}
 
             <div className="modalFoot">
-              <button className="btn" onClick={reset}>Cancelar</button>
+              <button className="btn" onClick={reset}>{tr("Cancelar")}</button>
               <button className="btn" disabled={busy} onClick={runTest}>
-                <Icon name="flask" size={15} /> Testar conexão</button>
+                <Icon name="flask" size={15} /> {tr("Testar conexão")}</button>
               <button className="btn primary" disabled={busy} onClick={save}>
                 {editId ? "Salvar alterações" : "Criar integração"}
               </button>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 import { applyConfig, branding, fmtDateTime, SKINS } from "./branding.js";
 import Icon from "./Icon.jsx";
@@ -37,26 +38,26 @@ function Audit() {
   }
 
   if (err) return <div className="err">{err}</div>;
-  if (!rows) return <div className="muted">Carregando…</div>;
+  if (!rows) return <div className="muted">{tr("Carregando…")}</div>;
   return (
     <div>
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
         <p className="muted" style={{ marginTop: 0 }}>
-          Últimas ações de alteração no sistema.
-          {cfg && <> · estado: <b style={{ color: cfg.enabled ? "#15803d" : "#b91c1c" }}>
+          {tr("Últimas ações de alteração no sistema.")}
+          {cfg && <> {tr("· estado:")} <b style={{ color: cfg.enabled ? "#15803d" : "#b91c1c" }}>
             {cfg.enabled ? "habilitada" : "desabilitada"}</b>
             {typeof cfg.count === "number" && ` · ${cfg.count} registro(s)`}</>}
         </p>
         <div className="row" style={{ gap: 6 }}>
           {cfg && <button className={`btn ${cfg.enabled ? "" : "primary"}`} onClick={toggle}>
             {cfg.enabled ? "Desabilitar auditoria" : "Habilitar auditoria"}</button>}
-          <button className="btn danger" onClick={purge}>Expurgar log</button>
-          <button className="btn" onClick={load}>Atualizar</button>
+          <button className="btn danger" onClick={purge}>{tr("Expurgar log")}</button>
+          <button className="btn" onClick={load}>{tr("Atualizar")}</button>
         </div>
       </div>
       {msg && <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>{msg}</div>}
       <table className="t">
-        <thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Recurso</th><th>Resultado</th></tr></thead>
+        <thead><tr><th>{tr("Quando")}</th><th>{tr("Usuário")}</th><th>{tr("Ação")}</th><th>{tr("Recurso")}</th><th>{tr("Resultado")}</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
@@ -69,7 +70,7 @@ function Audit() {
               <td>{r.status}</td>
             </tr>
           ))}
-          {rows.length === 0 && <tr><td colSpan={5} className="muted">Sem registros.</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={5} className="muted">{tr("Sem registros.")}</td></tr>}
         </tbody>
       </table>
     </div>
@@ -167,7 +168,7 @@ function Users({ me, appMode }) {
   return (
     <div onClick={() => setOpenMenu(null)}>
       <div className="head"><div>
-        <h3 style={{ margin: 0 }}>Usuários e acesso</h3>
+        <h3 style={{ margin: 0 }}>{tr("Usuários e acesso")}</h3>
         <p className="muted" style={{ margin: "3px 0 0" }}>{roleHelp}</p>
       </div></div>
 
@@ -177,23 +178,23 @@ function Users({ me, appMode }) {
       <div className="admtoolbar">
         <div className="searchwrap">
           <Icon name="search" size={15} className="si" />
-          <input placeholder="Buscar por nome ou e-mail…" value={q}
+          <input placeholder={tr("Buscar por nome ou e-mail…")} value={q}
             onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="toolbarright">
           <span className="muted" style={{ fontSize: 13 }}>
-            <b>{filtered.length}</b> de {users.length} usuário(s)</span>
+            <b>{filtered.length}</b> {tr("de")} {users.length} {tr("usuário(s)")}</span>
           <button className="btn primary" onClick={() => {
             setForm({ email: "", name: "", password: "", role: "analyst" });
             setErr(""); setShowCreate(true);
-          }}><Icon name="useradd" size={15} /> Criar usuário</button>
+          }}><Icon name="useradd" size={15} /> {tr("Criar usuário")}</button>
         </div>
       </div>
 
       <table className="t tusers">
         <thead><tr>
-          <th>Usuário</th><th>Papel</th><th>Status</th>
-          <th style={{ textAlign: "right", width: 60 }}>Ações</th>
+          <th>{tr("Usuário")}</th><th>{tr("Papel")}</th><th>{tr("Status")}</th>
+          <th style={{ textAlign: "right", width: 60 }}>{tr("Ações")}</th>
         </tr></thead>
         <tbody>
           {filtered.map((u) => {
@@ -206,7 +207,7 @@ function Users({ me, appMode }) {
                     <span className="uav">{initials(u)}</span>
                     <span className="ustk">
                       <div className="un">{u.name || u.email.split("@")[0]}
-                        {self && <span className="muted" style={{ fontWeight: 400 }}> · você</span>}</div>
+                        {self && <span className="muted" style={{ fontWeight: 400 }}> {tr("· você")}</span>}</div>
                       <div className="ue">{u.email}</div>
                     </span>
                   </div>
@@ -221,7 +222,7 @@ function Users({ me, appMode }) {
                 </td>
                 <td><span className={`sdot ${u.is_active ? "on" : ""}`}>{u.is_active ? "Ativo" : "Inativo"}</span></td>
                 <td style={{ textAlign: "right", position: "relative" }}>
-                  <button className="kebab" title="Ações" aria-haspopup="true"
+                  <button className="kebab" title={tr("Ações")} aria-haspopup="true"
                     aria-expanded={openMenu === u.id}
                     onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === u.id ? null : u.id); }}>
                     <Icon name="kebab" size={18} />
@@ -229,14 +230,14 @@ function Users({ me, appMode }) {
                   {openMenu === u.id && (
                     <div className="kmenu" onClick={(e) => e.stopPropagation()}>
                       <button onClick={() => { setOpenMenu(null); resetPw(u); }}>
-                        <Icon name="key" size={15} /> Resetar senha</button>
+                        <Icon name="key" size={15} /> {tr("Resetar senha")}</button>
                       {!self && (
                         <button onClick={() => { setOpenMenu(null); toggleRole(u); }}>
-                          <Icon name="userrole" size={15} /> Tornar {roleName(target).toLowerCase()}</button>
+                          <Icon name="userrole" size={15} /> {tr("Tornar")} {roleName(target).toLowerCase()}</button>
                       )}
                       {!self && (
                         <button className="danger" onClick={() => { setOpenMenu(null); remove(u); }}>
-                          <Icon name="trash" size={15} /> Excluir</button>
+                          <Icon name="trash" size={15} /> {tr("Excluir")}</button>
                       )}
                     </div>
                   )}
@@ -246,7 +247,7 @@ function Users({ me, appMode }) {
           })}
           {!filtered.length && (
             <tr><td colSpan={4} className="muted" style={{ textAlign: "center", padding: 24 }}>
-              Nenhum usuário encontrado.</td></tr>
+              {tr("Nenhum usuário encontrado.")}</td></tr>
           )}
         </tbody>
       </table>
@@ -256,27 +257,27 @@ function Users({ me, appMode }) {
           <form className="modal" style={{ maxWidth: 440 }}
             onClick={(e) => e.stopPropagation()} onSubmit={create}>
             <div className="modalHead">
-              <h3 style={{ margin: 0 }}>Criar usuário</h3>
+              <h3 style={{ margin: 0 }}>{tr("Criar usuário")}</h3>
               <button type="button" className="btn" onClick={() => setShowCreate(false)}>
                 <Icon name="close" size={16} /></button>
             </div>
             <div style={{ marginTop: 14 }}>
-              <label className="fieldlbl">E-mail de acesso</label>
-              <input placeholder="nome@empresa.com" type="email" value={form.email} style={{ width: "100%" }}
+              <label className="fieldlbl">{tr("E-mail de acesso")}</label>
+              <input placeholder={tr("nome@empresa.com")} type="email" value={form.email} style={{ width: "100%" }}
                 onChange={(e) => setForm({ ...form, email: e.target.value })} required autoFocus />
             </div>
             <div style={{ marginTop: 10 }}>
-              <label className="fieldlbl">Nome</label>
-              <input placeholder="Nome e sobrenome" value={form.name} style={{ width: "100%" }}
+              <label className="fieldlbl">{tr("Nome")}</label>
+              <input placeholder={tr("Nome e sobrenome")} value={form.name} style={{ width: "100%" }}
                 onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div style={{ marginTop: 10 }}>
-              <label className="fieldlbl">Senha inicial</label>
-              <input placeholder="mínimo 6 caracteres" type="password" value={form.password} style={{ width: "100%" }}
+              <label className="fieldlbl">{tr("Senha inicial")}</label>
+              <input placeholder={tr("mínimo 6 caracteres")} type="password" value={form.password} style={{ width: "100%" }}
                 onChange={(e) => setForm({ ...form, password: e.target.value })} required />
             </div>
             <div style={{ marginTop: 10 }}>
-              <label className="fieldlbl">Papel</label>
+              <label className="fieldlbl">{tr("Papel")}</label>
               <select value={form.role} style={{ width: "100%" }}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}>
                 <option value="analyst">{roleName("analyst")}</option>
@@ -285,9 +286,9 @@ function Users({ me, appMode }) {
             </div>
             {err && <div className="err">{err}</div>}
             <div className="modalFoot">
-              <button type="button" className="btn" onClick={() => setShowCreate(false)}>Cancelar</button>
+              <button type="button" className="btn" onClick={() => setShowCreate(false)}>{tr("Cancelar")}</button>
               <button className="btn primary" type="submit">
-                <Icon name="useradd" size={15} /> Criar usuário</button>
+                <Icon name="useradd" size={15} /> {tr("Criar usuário")}</button>
             </div>
           </form>
         </div>
@@ -321,27 +322,25 @@ const SLA_SEV = [
 ];
 function Sla() {
   const { cfg, setCfg, save, msg, err } = useConfig();
-  if (!cfg) return <div className="muted">Carregando…</div>;
+  if (!cfg) return <div className="muted">{tr("Carregando…")}</div>;
   const pol = cfg.sla_days || {};
   const setDay = (k, v) => setCfg({ ...cfg, sla_days: { ...pol, [k]: Math.max(0, parseInt(v, 10) || 0) } });
   return (
     <div className="card" style={{ maxWidth: 560 }}>
-      <h3>Política de SLA</h3>
+      <h3>{tr("Política de SLA")}</h3>
       <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
-        Prazo de correção por severidade, em dias. O prazo de cada achado nasce da data em
-        que foi encontrado. Use <b>0</b> para a severidade sem prazo. A fila de Remediação
-        sinaliza o que está vencido ou vencendo.
+        {tr("Prazo de correção por severidade, em dias. O prazo de cada achado nasce da data em que foi encontrado. Use")} <b>0</b> {tr("para a severidade sem prazo. A fila de Remediação sinaliza o que está vencido ou vencendo.")}
       </p>
       {SLA_SEV.map((s) => (
         <div key={s.k} className="row" style={{ alignItems: "center", gap: 10, marginBottom: 8 }}>
           <span style={{ width: 90 }}>{s.l}</span>
           <input type="number" min="0" value={pol[s.k] ?? ""} onChange={(e) => setDay(s.k, e.target.value)}
             style={{ width: 90, padding: "5px 8px" }} />
-          <span className="muted" style={{ fontSize: 12 }}>dias</span>
+          <span className="muted" style={{ fontSize: 12 }}>{tr("dias")}</span>
         </div>
       ))}
       <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn primary" onClick={() => save({ sla_days: cfg.sla_days })}>Salvar</button>
+        <button className="btn primary" onClick={() => save({ sla_days: cfg.sla_days })}>{tr("Salvar")}</button>
       </div>
       {msg && <div className="info">{msg}</div>}
       {err && <div className="err">{err}</div>}
@@ -352,7 +351,7 @@ function Sla() {
 /* ---------------- Plataforma (nome + logo) ---------------- */
 function Platform() {
   const { cfg, setCfg, save, msg, err } = useConfig();
-  if (!cfg) return <div className="muted">Carregando…</div>;
+  if (!cfg) return <div className="muted">{tr("Carregando…")}</div>;
   function onLogo(e) {
     const f = e.target.files?.[0]; if (!f) return;
     if (f.size > 500 * 1024) { alert("Logo muito grande (máx. 500 KB)."); return; }
@@ -362,24 +361,24 @@ function Platform() {
   }
   return (
     <div className="card" style={{ maxWidth: 560 }}>
-      <h3>Nome e logotipo</h3>
-      <label className="muted" style={{ fontSize: 12 }}>Nome da plataforma</label>
+      <h3>{tr("Nome e logotipo")}</h3>
+      <label className="muted" style={{ fontSize: 12 }}>{tr("Nome da plataforma")}</label>
       <input value={cfg.platform_name || ""} onChange={(e) => setCfg({ ...cfg, platform_name: e.target.value })} />
-      <label className="muted" style={{ fontSize: 12, marginTop: 10 }}>Logotipo</label>
+      <label className="muted" style={{ fontSize: 12, marginTop: 10 }}>{tr("Logotipo")}</label>
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
         <div style={{ width: 280, height: 64, background: "var(--panel)", border: "1px solid var(--line)",
           borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", padding: 6 }}>
-          <img src={cfg.logo || "/logo.svg"} alt="logo"
+          <img src={cfg.logo || "/logo.svg"} alt={tr("logo")}
             style={{ height: "100%", width: "auto", maxWidth: "100%", objectFit: "contain" }} />
         </div>
         <label className="btn" style={{ cursor: "pointer" }}>
-          Enviar logo (PNG/SVG)
+          {tr("Enviar logo (PNG/SVG)")}
           <input type="file" accept="image/*" style={{ display: "none" }} onChange={onLogo} />
         </label>
-        {cfg.logo && <button className="btn" onClick={() => setCfg({ ...cfg, logo: "" })}>Remover</button>}
+        {cfg.logo && <button className="btn" onClick={() => setCfg({ ...cfg, logo: "" })}>{tr("Remover")}</button>}
       </div>
       <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn primary" onClick={() => save({ platform_name: cfg.platform_name, logo: cfg.logo || "" })}>Salvar</button>
+        <button className="btn primary" onClick={() => save({ platform_name: cfg.platform_name, logo: cfg.logo || "" })}>{tr("Salvar")}</button>
       </div>
       {msg && <div className="info">{msg}</div>}
       {err && <div className="err">{err}</div>}
@@ -390,7 +389,7 @@ function Platform() {
 /* ---------------- Identidade visual (cores + fontes) ---------------- */
 function Identity() {
   const { cfg, setCfg, save, msg, err } = useConfig();
-  if (!cfg) return <div className="muted">Carregando…</div>;
+  if (!cfg) return <div className="muted">{tr("Carregando…")}</div>;
   const colors = { ...branding.colors, ...(cfg.colors || {}) };
   const setColor = (k, v) => setCfg({ ...cfg, colors: { ...(cfg.colors || {}), [k]: v } });
   // Pre-visualiza ao vivo.
@@ -402,9 +401,9 @@ function Identity() {
   };
   return (
     <div className="card" style={{ maxWidth: 640 }}>
-      <h3>Tema (skin)</h3>
+      <h3>{tr("Tema (skin)")}</h3>
       <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>
-        Escolha um tema pronto (contraste texto/fundo garantido) e, se quiser, ajuste as cores abaixo.
+        {tr("Escolha um tema pronto (contraste texto/fundo garantido) e, se quiser, ajuste as cores abaixo.")}
       </p>
       <div className="row" style={{ gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
         {Object.entries(SKINS).map(([k, sk]) => (
@@ -419,7 +418,7 @@ function Identity() {
           </button>
         ))}
       </div>
-      <h3>Cores</h3>
+      <h3>{tr("Cores")}</h3>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {COLOR_FIELDS.map(([k, label]) => (
           <div key={k} className="row" style={{ gap: 8, alignItems: "center" }}>
@@ -432,19 +431,19 @@ function Identity() {
         ))}
       </div>
 
-      <h3 style={{ marginTop: 16 }}>Fontes</h3>
-      <label className="muted" style={{ fontSize: 12 }}>Fonte do corpo</label>
+      <h3 style={{ marginTop: 16 }}>{tr("Fontes")}</h3>
+      <label className="muted" style={{ fontSize: 12 }}>{tr("Fonte do corpo")}</label>
       <input list="fonts" value={cfg.font || ""} onChange={(e) => setCfg({ ...cfg, font: e.target.value })} />
       <datalist id="fonts">{FONT_SUGGESTIONS.map((f) => <option key={f} value={f} />)}</datalist>
-      <label className="muted" style={{ fontSize: 12, marginTop: 8 }}>Fonte dos títulos</label>
+      <label className="muted" style={{ fontSize: 12, marginTop: 8 }}>{tr("Fonte dos títulos")}</label>
       <input list="hfonts" value={cfg.heading_font || ""} onChange={(e) => setCfg({ ...cfg, heading_font: e.target.value })} />
       <datalist id="hfonts">{HEADING_SUGGESTIONS.map((f) => <option key={f} value={f} />)}</datalist>
 
       <div className="row" style={{ marginTop: 14, gap: 8 }}>
-        <button className="btn" onClick={preview}>Pré-visualizar</button>
-        <button className="btn primary" onClick={() => save({ colors, font: cfg.font || "", heading_font: cfg.heading_font || "" })}>Salvar</button>
+        <button className="btn" onClick={preview}>{tr("Pré-visualizar")}</button>
+        <button className="btn primary" onClick={() => save({ colors, font: cfg.font || "", heading_font: cfg.heading_font || "" })}>{tr("Salvar")}</button>
       </div>
-      <p className="muted" style={{ fontSize: 11 }}>As fontes precisam estar disponíveis (sistema ou carregadas). Dica: comece pelo "Destaque" (cor dos botões de ação).</p>
+      <p className="muted" style={{ fontSize: 11 }}>{tr("As fontes precisam estar disponíveis (sistema ou carregadas). Dica: comece pelo \"Destaque\" (cor dos botões de ação).")}</p>
       {msg && <div className="info">{msg}</div>}
       {err && <div className="err">{err}</div>}
     </div>
@@ -456,18 +455,18 @@ function Clock() {
   const { cfg, setCfg, save, msg, err } = useConfig();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  if (!cfg) return <div className="muted">Carregando…</div>;
+  if (!cfg) return <div className="muted">{tr("Carregando…")}</div>;
   let preview = "-";
   try { preview = new Date(now).toLocaleString("pt-BR", { timeZone: cfg.timezone }); } catch { /* */ }
   return (
     <div className="card" style={{ maxWidth: 520 }}>
-      <h3>Data, hora e fuso horário</h3>
-      <label className="muted" style={{ fontSize: 12 }}>Fuso horário (todas as datas do sistema usam este fuso)</label>
+      <h3>{tr("Data, hora e fuso horário")}</h3>
+      <label className="muted" style={{ fontSize: 12 }}>{tr("Fuso horário (todas as datas do sistema usam este fuso)")}</label>
       <input list="tzs" value={cfg.timezone || ""} onChange={(e) => setCfg({ ...cfg, timezone: e.target.value })} />
       <datalist id="tzs">{TIMEZONES.map((t) => <option key={t} value={t} />)}</datalist>
-      <p style={{ marginTop: 10 }}>Agora, nesse fuso: <b>{preview}</b></p>
+      <p style={{ marginTop: 10 }}>{tr("Agora, nesse fuso:")} <b>{preview}</b></p>
       <div className="row" style={{ marginTop: 8 }}>
-        <button className="btn primary" onClick={() => save({ timezone: cfg.timezone })}>Salvar</button>
+        <button className="btn primary" onClick={() => save({ timezone: cfg.timezone })}>{tr("Salvar")}</button>
       </div>
       {msg && <div className="info">{msg}</div>}
       {err && <div className="err">{err}</div>}
@@ -503,11 +502,11 @@ function Governance() {
   const [err, setErr] = useState("");
   useEffect(() => { api.governance().then(setG).catch((e) => setErr(e.message)); }, []);
   if (err) return <div className="err">{err}</div>;
-  if (!g) return <div className="muted">Carregando…</div>;
+  if (!g) return <div className="muted">{tr("Carregando…")}</div>;
   return (
     <div>
       <div className="card" style={{ borderLeft: "3px solid #0fdb2b" }}>
-        <h3 style={{ margin: 0 }}>Nível de autonomia</h3>
+        <h3 style={{ margin: 0 }}>{tr("Nível de autonomia")}</h3>
         <div className="row" style={{ gap: 10, marginTop: 8, alignItems: "center" }}>
           <span className="pill" style={{ background: "#14532d" }}>{g.nivel_autonomia.atual}</span>
           <span className="muted">→</span>
@@ -516,8 +515,7 @@ function Governance() {
         <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>{g.nivel_autonomia.resumo}</p>
       </div>
       <p className="muted" style={{ fontSize: 12, margin: "12px 0 6px" }}>
-        Alinhamento ao OWASP Autonomous Penetration Testing Standard. Cada controle
-        aponta para um mecanismo real da plataforma.
+        {tr("Alinhamento ao OWASP Autonomous Penetration Testing Standard. Cada controle aponta para um mecanismo real da plataforma.")}
       </p>
       {g.dominios.map((d) => (
         <div key={d.dominio} className="card">
@@ -560,10 +558,9 @@ function Diagnostics() {
     <div className="card">
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h3 style={{ margin: 0 }}>Diagnóstico do motor</h3>
+          <h3 style={{ margin: 0 }}>{tr("Diagnóstico do motor")}</h3>
           <p className="muted" style={{ margin: "4px 0 0", fontSize: 12 }}>
-            Testa cada ferramenta de verdade (presença + execução + versão). Rode após
-            cada deploy para garantir que os scans vão produzir resultado.
+            {tr("Testa cada ferramenta de verdade (presença + execução + versão). Rode após cada deploy para garantir que os scans vão produzir resultado.")}
           </p>
         </div>
         <button className="btn" onClick={run} disabled={loading}>{loading ? "testando…" : "↻ Re-testar"}</button>
@@ -573,8 +570,8 @@ function Diagnostics() {
 
       <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: "wrap" }}>
         <span className="pill" style={{ background: "#334155" }}
-          title="Endereço que o painel usa para falar com a API. Se não for /api, o navegador está tentando a porta 8000 direto — causa clássica de 'Failed to fetch'.">
-          Painel → API: {api.base}
+          title={tr("Endereço que o painel usa para falar com a API. Se não for /api, o navegador está tentando a porta 8000 direto — causa clássica de 'Failed to fetch'.")}>
+          {tr("Painel → API:")} {api.base}
         </span>
         {worker && (
           <span className="pill" style={{ background: worker.alive ? "#14532d" : "#7f1d1d" }}>
@@ -586,16 +583,16 @@ function Diagnostics() {
             {s.motor_pronto ? "✓ Ferramentas essenciais OK" : `⚠ Falta essencial: ${s.essenciais_com_falha.join(", ")}`}
           </span>
         )}
-        {s && <span className="pill" style={{ background: "#334155" }}>{s.ok}/{s.total} presentes · opcionais ausentes não bloqueiam</span>}
+        {s && <span className="pill" style={{ background: "#334155" }}>{s.ok}/{s.total} {tr("presentes · opcionais ausentes não bloqueiam")}</span>}
       </div>
 
       {data && (
         <table className="t" style={{ marginTop: 10 }}>
-          <thead><tr><th>Ferramenta (capacidade)</th><th>Status</th><th>Versão / detalhe</th><th>Se faltar</th></tr></thead>
+          <thead><tr><th>{tr("Ferramenta (capacidade)")}</th><th>{tr("Status")}</th><th>{tr("Versão / detalhe")}</th><th>{tr("Se faltar")}</th></tr></thead>
           <tbody>
             {data.tools.map((t) => (
               <tr key={t.key}>
-                <td>{t.label}{t.essential && <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>essencial</span>}</td>
+                <td>{t.label}{t.essential && <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>{tr("essencial")}</span>}</td>
                 <td><span className="pill" style={{ background: t.ok ? "#14532d" : (t.essential ? "#7f1d1d" : "#475569"), fontSize: 10 }}>
                   {t.ok ? "✓ OK" : (t.essential ? "✗ FALHA" : "opcional")}</span></td>
                 <td style={{ fontSize: 11 }}>{t.version}{t.path ? <div className="muted" style={{ fontSize: 10 }}>{t.path}</div> : null}</td>
@@ -606,9 +603,7 @@ function Diagnostics() {
         </table>
       )}
       <p className="muted small" style={{ marginTop: 8 }}>
-        Se uma ferramenta <b>essencial</b> estiver em FALHA na VM, reconstrua a imagem
-        com <code>docker compose build --no-cache</code> e <code>up -d</code>. Ela é instalada no
-        Dockerfile do backend. Ferramentas opcionais ausentes não impedem o scan.
+        {tr("Se uma ferramenta")} <b>{tr("essencial")}</b> {tr("estiver em FALHA na VM, reconstrua a imagem com")} <code>{tr("docker compose build --no-cache")}</code> {tr("e")} <code>{tr("up -d")}</code>{tr(". Ela é instalada no Dockerfile do backend. Ferramentas opcionais ausentes não impedem o scan.")}
       </p>
 
       <FunctionalTests />
@@ -638,10 +633,9 @@ function FunctionalTests() {
     <div style={{ marginTop: 18, borderTop: "1px solid var(--line)", paddingTop: 14 }}>
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h3 style={{ margin: 0 }}>Teste funcional por ferramenta</h3>
+          <h3 style={{ margin: 0 }}>{tr("Teste funcional por ferramenta")}</h3>
           <p className="muted" style={{ margin: "4px 0 0", fontSize: 12 }}>
-            Roda cada motor contra um alvo local controlado e confirma que ele
-            produz o resultado esperado. Mais lento — leva alguns segundos.
+            {tr("Roda cada motor contra um alvo local controlado e confirma que ele produz o resultado esperado. Mais lento — leva alguns segundos.")}
           </p>
         </div>
         <button className="btn primary" onClick={run} disabled={loading}>
@@ -655,13 +649,13 @@ function FunctionalTests() {
           <span className="pill" style={{ background: s.tudo_ok ? "#14532d" : "#7f1d1d" }}>
             {s.tudo_ok ? "✓ Todos os motores operacionais" : `⚠ Com problema: ${s.com_problema.join(", ")}`}
           </span>
-          <span className="pill" style={{ background: "#334155" }}>{s.operacionais}/{s.total} operacionais</span>
+          <span className="pill" style={{ background: "#334155" }}>{s.operacionais}/{s.total} {tr("operacionais")}</span>
         </div>
       )}
 
       {data && (
         <table className="t" style={{ marginTop: 10 }}>
-          <thead><tr><th>Ferramenta</th><th>Status</th><th>Detalhe</th></tr></thead>
+          <thead><tr><th>{tr("Ferramenta")}</th><th>{tr("Status")}</th><th>{tr("Detalhe")}</th></tr></thead>
           <tbody>
             {data.tools.map((t) => {
               const [bg, txt] = BADGE[t.status] || ["#475569", t.status];
@@ -699,11 +693,11 @@ export default function Admin({ me, appMode }) {
   return (
     <div>
       <div className="head"><div>
-        <h2>Administração do sistema</h2>
+        <h2>{tr("Administração do sistema")}</h2>
         <p className="muted">
-          Fuso atual: {branding.timezone} · {fmtDateTime(new Date().toISOString())}
-          {" · "}Modo: <b>{appMode === "empresa" ? "Empresa" : "Consultoria"}</b>
-          <span className="muted"> — definido no deploy em APP_MODE</span>
+          {tr("Fuso atual:")} {branding.timezone} · {fmtDateTime(new Date().toISOString())}
+          {" · "}{tr("Modo:")} <b>{appMode === "empresa" ? "Empresa" : "Consultoria"}</b>
+          <span className="muted"> {tr("— definido no deploy em APP_MODE")}</span>
         </p>
       </div></div>
 

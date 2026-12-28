@@ -1,4 +1,5 @@
 import React from "react";
+import { tr } from "./i18n.js";
 
 // Ficha técnica de uma capacidade: resumo, como funciona, fluxo visual, motor e
 // limites. Transparência — o operador consulta no próprio botão da ferramenta.
@@ -34,14 +35,14 @@ export function FichaConteudo({ tool }) {
 
       {d.como && (
         <>
-          <h4 style={{ margin: "14px 0 4px" }}>Como funciona</h4>
+          <h4 style={{ margin: "14px 0 4px" }}>{tr("Como funciona")}</h4>
           <p style={{ margin: 0 }}>{d.como}</p>
         </>
       )}
 
       {d.fluxo && (
         <>
-          <h4 style={{ margin: "14px 0 4px" }}>Fluxo</h4>
+          <h4 style={{ margin: "14px 0 4px" }}>{tr("Fluxo")}</h4>
           <FlowDiagram steps={d.fluxo} />
         </>
       )}
@@ -49,13 +50,13 @@ export function FichaConteudo({ tool }) {
       <div className="row" style={{ gap: 18, flexWrap: "wrap", marginTop: 14 }}>
         {d.motor && (
           <div style={{ flex: "1 1 220px" }}>
-            <h4 style={{ margin: "0 0 4px" }}>Motor e técnica</h4>
+            <h4 style={{ margin: "0 0 4px" }}>{tr("Motor e técnica")}</h4>
             <p className="muted" style={{ margin: 0, fontSize: 13 }}>{d.motor}</p>
           </div>
         )}
         {d.limites && (
           <div style={{ flex: "1 1 220px" }}>
-            <h4 style={{ margin: "0 0 4px" }}>Limites</h4>
+            <h4 style={{ margin: "0 0 4px" }}>{tr("Limites")}</h4>
             <p className="muted" style={{ margin: 0, fontSize: 13 }}>{d.limites}</p>
           </div>
         )}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { downloadCsv } from "./csv.js";
@@ -22,7 +23,7 @@ export default function Reports({ me, onBack }) {
   useEffect(() => { load(); }, [load]);
 
   if (err) return <div className="err">{err}</div>;
-  if (!d) return <div className="muted">Carregando…</div>;
+  if (!d) return <div className="muted">{tr("Carregando…")}</div>;
 
   function exportClients() {
     downloadCsv("clientes_resumo.csv", d.top_clients || [], [
@@ -87,10 +88,10 @@ export default function Reports({ me, onBack }) {
     <div>
       <div className="head">
         <div>
-          {onBack && <button className="btn" style={{ marginBottom: 8, padding: "3px 10px" }} onClick={onBack}>← Visão geral</button>}
-          <h2>Relatórios</h2>
+          {onBack && <button className="btn" style={{ marginBottom: 8, padding: "3px 10px" }} onClick={onBack}>{tr("← Visão geral")}</button>}
+          <h2>{tr("Relatórios")}</h2>
           <p className="muted">
-            Consolidação e exportação de dados — {isAdmin
+            {tr("Consolidação e exportação de dados —")} {isAdmin
               ? "de todos os clientes da plataforma."
               : "dos clientes que você cadastrou."}
           </p>
@@ -98,26 +99,26 @@ export default function Reports({ me, onBack }) {
       </div>
 
       <div className="card" style={{ maxWidth: 680 }}>
-        <h3>Relatório consolidado ({scopeLabel})</h3>
+        <h3>{tr("Relatório consolidado (")}{scopeLabel})</h3>
         <p className="muted" style={{ fontSize: 13 }}>
-          Consolidação anônima de risco e benchmarking — sem expor nomes de clientes.
+          {tr("Consolidação anônima de risco e benchmarking — sem expor nomes de clientes.")}
         </p>
         <div className="row" style={{ gap: 8 }}>
-          <a className="btn" href={api.overviewReportHtmlUrl()} target="_blank" rel="noreferrer"><Icon name="eye" size={14} /> Preview</a>
-          <a className="btn primary" href={api.overviewReportPdfUrl()}><Icon name="report" size={14} /> Relatório PDF</a>
+          <a className="btn" href={api.overviewReportHtmlUrl()} target="_blank" rel="noreferrer"><Icon name="eye" size={14} /> {tr("Preview")}</a>
+          <a className="btn primary" href={api.overviewReportPdfUrl()}><Icon name="report" size={14} /> {tr("Relatório PDF")}</a>
         </div>
       </div>
 
       <div className="card" style={{ maxWidth: 680 }}>
-        <h3>Exportar dados (CSV)</h3>
-        <p className="muted" style={{ fontSize: 13 }}>Baixe os dados para planilha (abre no Excel).</p>
+        <h3>{tr("Exportar dados (CSV)")}</h3>
+        <p className="muted" style={{ fontSize: 13 }}>{tr("Baixe os dados para planilha (abre no Excel).")}</p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <button className="btn primary" onClick={exportAllFindings} disabled={!!busy}>
-            <Icon name="download" size={14} /> Achados ({scopeLabel})
+            <Icon name="download" size={14} /> {tr("Achados (")}{scopeLabel})
           </button>
-          <button className="btn" onClick={exportClients}><Icon name="download" size={14} /> Clientes (resumo)</button>
-          <button className="btn" onClick={exportBenchmark}><Icon name="download" size={14} /> Benchmarking</button>
-          <button className="btn" onClick={exportCves}><Icon name="download" size={14} /> Base de CVEs</button>
+          <button className="btn" onClick={exportClients}><Icon name="download" size={14} /> {tr("Clientes (resumo)")}</button>
+          <button className="btn" onClick={exportBenchmark}><Icon name="download" size={14} /> {tr("Benchmarking")}</button>
+          <button className="btn" onClick={exportCves}><Icon name="download" size={14} /> {tr("Base de CVEs")}</button>
         </div>
         {busy && <div className="info" style={{ marginTop: 8 }}>{busy}</div>}
       </div>

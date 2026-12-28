@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 
 // Terminal ao vivo do scan: mostra EXATAMENTE o que está sendo executado
@@ -47,10 +48,10 @@ export default function ScanConsole({ scanId }) {
       fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: 12,
     }}>
       <div style={{ color: "#4b5563", marginBottom: 4, fontSize: 11 }}>
-        ● execução ao vivo — scan {scanId.slice(0, 8)}
+        {tr("● execução ao vivo — scan")} {scanId.slice(0, 8)}
       </div>
-      {err && <div style={{ color: "#f87171" }}>erro ao ler log: {err}</div>}
-      {log.length === 0 && !err && <div style={{ color: "#6b7280" }}>aguardando saída…</div>}
+      {err && <div style={{ color: "#f87171" }}>{tr("erro ao ler log:")} {err}</div>}
+      {log.length === 0 && !err && <div style={{ color: "#6b7280" }}>{tr("aguardando saída…")}</div>}
       {log.map((l, i) => (
         <div key={i} style={{
           color: LEVEL_COLOR[l.level] || "#d1d5db",

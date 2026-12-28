@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { FichaConteudo } from "./FichaTecnica.jsx";
@@ -128,7 +129,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
     const it = reach[`${host}:${port}`];
     if (!it) return null;
     const [bg, txt] = REACH_BADGE[it.status] || ["#475569", it.status];
-    return <span className="pill" style={{ background: bg, fontSize: 9, marginLeft: 6 }}>{txt} ({it.ms}ms)</span>;
+    return <span className="pill" style={{ background: bg, fontSize: 9, marginLeft: 6 }}>{txt} ({it.ms}{tr("ms)")}</span>;
   }
   function _portFromUrl(u) {
     const m = (u || "").match(/^https?:\/\/[^/:]+:(\d+)/);
@@ -346,7 +347,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
           /* ---- Validação (SAFE / avançada) — item 8 ---- */
           <>
             <div className={tool.exploit ? "warn" : "info"}>
-              <b>O que será feito</b> {tool.exploit
+              <b>{tr("O que será feito")}</b> {tool.exploit
                 ? "— validação avançada, intrusiva porém NÃO-destrutiva (opt-in do cliente):"
                 : "— validação segura, apenas confirmação não-intrusiva:"}
               <ul className="checklist">
@@ -354,27 +355,27 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                   <li key={a}><span className="ck">☑</span> {a}</li>
                 ))}
               </ul>
-              <span style={{ fontSize: 12 }}>Sem ataques de disponibilidade (DoS), sem alterar dados.</span>
+              <span style={{ fontSize: 12 }}>{tr("Sem ataques de disponibilidade (DoS), sem alterar dados.")}</span>
             </div>
 
             <label className="muted" style={{ fontSize: 12, marginTop: 10, display: "block" }}>
-              Selecione os ativos a validar (não precisa ser todos):
+              {tr("Selecione os ativos a validar (não precisa ser todos):")}
             </label>
             {candidates === null ? (
-              <div className="muted">Carregando ativos…</div>
+              <div className="muted">{tr("Carregando ativos…")}</div>
             ) : candidates.length === 0 ? (
               <div className="err" style={{ marginTop: 6 }}>
-                Nenhum serviço web descoberto ainda. Rode um <b>Website Scanner</b> ou
-                <b> Port Scanner</b> antes de validar.
+                {tr("Nenhum serviço web descoberto ainda. Rode um")} <b>{tr("Website Scanner")}</b> {tr("ou")}
+                <b> {tr("Port Scanner")}</b> {tr("antes de validar.")}
               </div>
             ) : (
               <>
                 <div className="row" style={{ gap: 10, margin: "6px 0" }}>
                   <button className="btn" style={{ padding: "2px 8px" }}
-                    onClick={() => setPicked(new Set(candidates))}>Todos</button>
+                    onClick={() => setPicked(new Set(candidates))}>{tr("Todos")}</button>
                   <button className="btn" style={{ padding: "2px 8px" }}
-                    onClick={() => setPicked(new Set())}>Nenhum</button>
-                  <span className="muted" style={{ fontSize: 12 }}>{picked.size}/{candidates.length} selecionado(s)</span>
+                    onClick={() => setPicked(new Set())}>{tr("Nenhum")}</button>
+                  <span className="muted" style={{ fontSize: 12 }}>{picked.size}/{candidates.length} {tr("selecionado(s)")}</span>
                 </div>
                 <div className="pickbox">
                   {candidates.map((h) => (
@@ -391,38 +392,38 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
           <>
             {hasAi ? (
               <div className="info">
-                <b>Endpoint do agente ou LLM</b>
+                <b>{tr("Endpoint do agente ou LLM")}</b>
                 <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
-                  Para onde a aplicação de IA recebe as mensagens. O host precisa estar no escopo.
+                  {tr("Para onde a aplicação de IA recebe as mensagens. O host precisa estar no escopo.")}
                 </div>
                 <input autoFocus value={aiEndpoint} onChange={(e) => setAiEndpoint(e.target.value)}
-                  placeholder="https://api.cliente.com.br/chat" />
+                  placeholder={tr("https://api.cliente.com.br/chat")} />
                 <div className="row" style={{ gap: 10, marginTop: 8, flexWrap: "wrap" }}>
                   <div style={{ flex: 1, minWidth: 180 }}>
-                    <label className="muted" style={{ fontSize: 12 }}>Campo da mensagem no corpo</label>
-                    <input value={aiField} onChange={(e) => setAiField(e.target.value)} placeholder="message" />
+                    <label className="muted" style={{ fontSize: 12 }}>{tr("Campo da mensagem no corpo")}</label>
+                    <input value={aiField} onChange={(e) => setAiField(e.target.value)} placeholder={tr("message")} />
                   </div>
                   <div style={{ flex: 1, minWidth: 180 }}>
-                    <label className="muted" style={{ fontSize: 12 }}>Caminho da resposta (opcional)</label>
+                    <label className="muted" style={{ fontSize: 12 }}>{tr("Caminho da resposta (opcional)")}</label>
                     <input value={aiRespPath} onChange={(e) => setAiRespPath(e.target.value)}
-                      placeholder="choices.0.message.content" />
+                      placeholder={tr("choices.0.message.content")} />
                   </div>
                 </div>
                 <label className="muted" style={{ fontSize: 12, marginTop: 8, display: "block" }}>
-                  Cabeçalhos extras, um por linha (ex.: Authorization: Bearer …)</label>
+                  {tr("Cabeçalhos extras, um por linha (ex.: Authorization: Bearer …)")}</label>
                 <textarea value={aiHeaders} onChange={(e) => setAiHeaders(e.target.value)}
                   placeholder={"Authorization: Bearer xxxxx"} style={{ minHeight: 48, fontFamily: "monospace", fontSize: 12 }} />
               </div>
             ) : hasMcp ? (
               <div className="info">
-                <b>Endpoint do servidor MCP</b>
+                <b>{tr("Endpoint do servidor MCP")}</b>
                 <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
-                  URL do servidor Model Context Protocol. O host precisa estar no escopo.
+                  {tr("URL do servidor Model Context Protocol. O host precisa estar no escopo.")}
                 </div>
                 <input autoFocus value={mcpEndpoint} onChange={(e) => setMcpEndpoint(e.target.value)}
-                  placeholder="https://mcp.cliente.com.br/mcp" />
+                  placeholder={tr("https://mcp.cliente.com.br/mcp")} />
                 <label className="muted" style={{ fontSize: 12, marginTop: 8, display: "block" }}>
-                  Cabeçalhos extras, um por linha (opcional)</label>
+                  {tr("Cabeçalhos extras, um por linha (opcional)")}</label>
                 <textarea value={mcpHeaders} onChange={(e) => setMcpHeaders(e.target.value)}
                   placeholder={"Authorization: Bearer xxxxx"} style={{ minHeight: 48, fontFamily: "monospace", fontSize: 12 }} />
               </div>
@@ -440,18 +441,18 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
             {hasProfiles ? (
               <>
                 <div className="row" style={{ gap: 18, marginTop: 12 }}>
-                  <span className="muted" style={{ fontSize: 13 }}>Profundidade:</span>
+                  <span className="muted" style={{ fontSize: 13 }}>{tr("Profundidade:")}</span>
                   <label className="check"><input type="radio" checked={scanType === "light"}
-                    onChange={() => setScanType("light")} /> Básico</label>
+                    onChange={() => setScanType("light")} /> {tr("Básico")}</label>
                   <label className="check"><input type="radio" checked={scanType === "full"}
-                    onChange={() => setScanType("full")} /> Completo</label>
+                    onChange={() => setScanType("full")} /> {tr("Completo")}</label>
                 </div>
                 <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{modeText(tool, scanType)}</div>
                 {isPortTool && (
                   <div style={{ marginTop: 10 }}>
-                    <label className="muted" style={{ fontSize: 12 }}>Portas específicas (opcional — vazio usa o padrão acima)</label>
+                    <label className="muted" style={{ fontSize: 12 }}>{tr("Portas específicas (opcional — vazio usa o padrão acima)")}</label>
                     <input value={customPorts} onChange={(e) => setCustomPorts(e.target.value)}
-                      placeholder="ex.: 80, 443, 8080, 502" />
+                      placeholder={tr("ex.: 80, 443, 8080, 502")} />
                   </div>
                 )}
               </>
@@ -460,7 +461,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
             {/* O QUE SERÁ EXECUTADO — checklist de sub-passos (transparência). */}
             {stepMeta && toolSteps().length > 0 && (
               <div className="info" style={{ marginTop: 12 }}>
-                <b>O que será executado</b> — desmarque o que não quiser rodar:
+                <b>{tr("O que será executado")}</b> {tr("— desmarque o que não quiser rodar:")}
                 <ul className="checklist" style={{ marginTop: 6, listStyle: "none", paddingLeft: 0 }}>
                   {toolSteps().map((s) => (
                     <li key={s.key} style={{ display: "flex", alignItems: "flex-start", gap: 7, margin: "5px 0" }}>
@@ -470,14 +471,14 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                       <span>
                         {s.label}
                         {s.togglable === false &&
-                          <span className="muted" style={{ fontSize: 11 }}> · sempre</span>}
+                          <span className="muted" style={{ fontSize: 11 }}> {tr("· sempre")}</span>}
                         {s.desc && <div className="muted" style={{ fontSize: 11 }}>{s.desc}</div>}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <span className="muted" style={{ fontSize: 11 }}>
-                  Passos marcados “sempre” são o núcleo da capacidade e não podem ser desligados.
+                  {tr("Passos marcados “sempre” são o núcleo da capacidade e não podem ser desligados.")}
                 </span>
               </div>
             )}
@@ -486,32 +487,29 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
             {hasCred && (
               <div className="info" style={{ marginTop: 12 }}>
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-                  <b>O que testar</b>
+                  <b>{tr("O que testar")}</b>
                   {credSurf && credSurf.has_any && (
                     <button type="button" className="btn" style={{ padding: "3px 10px" }}
                       disabled={reachBusy} onClick={testReach}
-                      title="Testa, ao vivo, se as portas das superfícies selecionadas respondem (antes de disparar o ataque)">
-                      {reachBusy ? "testando…" : <><Icon name="ports" size={14} /> Testar alcance</>}</button>
+                      title={tr("Testa, ao vivo, se as portas das superfícies selecionadas respondem (antes de disparar o ataque)")}>
+                      {reachBusy ? "testando…" : <><Icon name="ports" size={14} /> {tr("Testar alcance")}</>}</button>
                   )}
                 </div>
                 <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
-                  Superfícies de autenticação encontradas nos achados. Selecione o que
-                  testar; o motor usa a porta/URL certa de cada uma. Pode somar um alvo
-                  manual no campo acima. Dica: <b>Testar alcance</b> confirma se a porta
-                  responde antes de gastar o ataque inteiro.
+                  {tr("Superfícies de autenticação encontradas nos achados. Selecione o que testar; o motor usa a porta/URL certa de cada uma. Pode somar um alvo manual no campo acima. Dica:")} <b>{tr("Testar alcance")}</b> {tr("confirma se a porta responde antes de gastar o ataque inteiro.")}
                 </div>
                 {credSurf === null ? (
-                  <div className="muted" style={{ fontSize: 12 }}>Carregando achados…</div>
+                  <div className="muted" style={{ fontSize: 12 }}>{tr("Carregando achados…")}</div>
                 ) : !credSurf.has_any ? (
                   <div className="muted" style={{ fontSize: 12 }}>
-                    Nenhuma superfície de login detectada ainda. Rode <b>Descoberta de Portas</b> e
-                    <b> Varredura Web</b> antes, ou informe um alvo manual no campo acima.
+                    {tr("Nenhuma superfície de login detectada ainda. Rode")} <b>{tr("Descoberta de Portas")}</b> {tr("e")}
+                    <b> {tr("Varredura Web")}</b> {tr("antes, ou informe um alvo manual no campo acima.")}
                   </div>
                 ) : (
                   <>
                     {credSurf.web_logins.length > 0 && (
                       <div style={{ marginTop: 4 }}>
-                        <b style={{ fontSize: 12 }}><Icon name="k_web" size={13} /> Login web (formulário / portal)</b>
+                        <b style={{ fontSize: 12 }}><Icon name="k_web" size={13} /> {tr("Login web (formulário / portal)")}</b>
                         {credSurf.web_logins.map((x) => { const k = x.url || `${x.host}:login`; return (
                           <label key={k} className="check" style={{ display: "flex", gap: 6 }}>
                             <input type="checkbox" checked={selLogin.has(k)} onChange={() => toggleIn(setSelLogin, k)} />
@@ -521,7 +519,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                     )}
                     {credSurf.ssh.length > 0 && (
                       <div style={{ marginTop: 8 }}>
-                        <b style={{ fontSize: 12 }}><Icon name="ssh" size={13} /> SSH</b>
+                        <b style={{ fontSize: 12 }}><Icon name="ssh" size={13} /> {tr("SSH")}</b>
                         {credSurf.ssh.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
                             <input type="checkbox" checked={selSsh.has(x.label)} onChange={() => toggleIn(setSelSsh, x.label)} /> {x.label}{reachBadge(x.host, x.port)}
@@ -530,7 +528,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                     )}
                     {credSurf.ftp.length > 0 && (
                       <div style={{ marginTop: 8 }}>
-                        <b style={{ fontSize: 12 }}><Icon name="folder" size={13} /> FTP</b>
+                        <b style={{ fontSize: 12 }}><Icon name="folder" size={13} /> {tr("FTP")}</b>
                         {credSurf.ftp.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
                             <input type="checkbox" checked={selFtp.has(x.label)} onChange={() => toggleIn(setSelFtp, x.label)} /> {x.label}{reachBadge(x.host, x.port)}
@@ -539,8 +537,8 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                     )}
                     {credSurf.web_hosts.length > 0 && (
                       <div style={{ marginTop: 8 }}>
-                        <b style={{ fontSize: 12 }}><Icon name="k_web" size={13} /> Outros serviços web (sem login detectado)</b>
-                        <div className="muted" style={{ fontSize: 11 }}>O motor ainda procura o formulário de login nesses hosts.</div>
+                        <b style={{ fontSize: 12 }}><Icon name="k_web" size={13} /> {tr("Outros serviços web (sem login detectado)")}</b>
+                        <div className="muted" style={{ fontSize: 11 }}>{tr("O motor ainda procura o formulário de login nesses hosts.")}</div>
                         {credSurf.web_hosts.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
                             <input type="checkbox" checked={selWeb.has(x.label)} onChange={() => toggleIn(setSelWeb, x.label)} /> {x.host}{reachBadge(x.host, 443) || reachBadge(x.host, 80)}
@@ -555,13 +553,12 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
             {/* ATAQUE DE CREDENCIAIS: biblioteca + modo + colar/importar. */}
             {hasCred && (
               <div className="info" style={{ marginTop: 12 }}>
-                <b>Credenciais a testar</b>
+                <b>{tr("Credenciais a testar")}</b>
                 <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
-                  Escolha as listas da biblioteca (gerencie em Administração ›
-                  Credenciais), cole credenciais na hora, ou ambos.
+                  {tr("Escolha as listas da biblioteca (gerencie em Administração › Credenciais), cole credenciais na hora, ou ambos.")}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 150, overflow: "auto" }}>
-                  {wordlists.length === 0 && <span className="muted" style={{ fontSize: 12 }}>Nenhuma lista. Cole abaixo ou crie em Administração › Credenciais.</span>}
+                  {wordlists.length === 0 && <span className="muted" style={{ fontSize: 12 }}>{tr("Nenhuma lista. Cole abaixo ou crie em Administração › Credenciais.")}</span>}
                   {wordlists.map((l) => (
                     <label key={l.id} className="check" style={{ display: "flex", gap: 6 }}>
                       <input type="checkbox" checked={credLists.has(l.id)} onChange={() => toggleCredList(l.id)} />
@@ -571,12 +568,12 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                 </div>
 
                 <label className="muted" style={{ fontSize: 12, marginTop: 8, display: "block" }}>
-                  Colar na hora (uma por linha — senha, ou user:pass):
+                  {tr("Colar na hora (uma por linha — senha, ou user:pass):")}
                 </label>
                 <textarea value={credExtra} onChange={(e) => setCredExtra(e.target.value)}
                   placeholder={"admin:admin\nP@ssw0rd\nroot:toor"} style={{ minHeight: 60, fontFamily: "monospace", fontSize: 12 }} />
                 <label className="btn" style={{ cursor: "pointer", marginTop: 4, display: "inline-block", padding: "3px 10px" }}>
-                  Importar .txt
+                  {tr("Importar .txt")}
                   <input type="file" accept=".txt,text/plain" style={{ display: "none" }}
                     onChange={(e) => { const f = e.target.files?.[0]; if (!f) return;
                       const rd = new FileReader(); rd.onload = () => setCredExtra((p) => (p ? p + "\n" : "") + String(rd.result || "")); rd.readAsText(f); }} />
@@ -585,23 +582,21 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                 {/* LISTA INTELIGENTE (contexto + IA) — complementa a biblioteca. */}
                 <div style={{ marginTop: 12, padding: "8px 10px", border: "1px dashed var(--line)", borderRadius: 8 }}>
                   <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-                    <b style={{ fontSize: 12 }}><Icon name="aiapp" size={13} /> Lista inteligente (contexto do alvo + IA)</b>
+                    <b style={{ fontSize: 12 }}><Icon name="aiapp" size={13} /> {tr("Lista inteligente (contexto do alvo + IA)")}</b>
                     <button type="button" className="btn" style={{ padding: "3px 10px" }}
                       disabled={smartBusy} onClick={genSmart}>
-                      {smartBusy ? "gerando…" : (smart ? <><Icon name="refresh" size={13} /> Regenerar</> : "Gerar")}</button>
+                      {smartBusy ? "gerando…" : (smart ? <><Icon name="refresh" size={13} /> {tr("Regenerar")}</> : "Gerar")}</button>
                   </div>
                   <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
-                    Monta candidatos a partir do nome da empresa, domínios, tecnologias e
-                    e-mails achados (padrões que um atacante real tentaria). Complementa a
-                    biblioteca — não substitui.
+                    {tr("Monta candidatos a partir do nome da empresa, domínios, tecnologias e e-mails achados (padrões que um atacante real tentaria). Complementa a biblioteca — não substitui.")}
                   </div>
                   {smart && (
                     <div style={{ marginTop: 6 }}>
                       <label className="check" style={{ display: "flex", gap: 6 }}>
                         <input type="checkbox" checked={smartOn} onChange={(e) => setSmartOn(e.target.checked)} />
-                        <span>Incluir <b>{smart.count}</b> credencial(is) gerada(s)
-                          {smart.ai_used ? <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>IA</span>
-                            : <span className="pill" style={{ background: "#475569", fontSize: 9, marginLeft: 6 }}>regras</span>}
+                        <span>{tr("Incluir")} <b>{smart.count}</b> {tr("credencial(is) gerada(s)")}
+                          {smart.ai_used ? <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>{tr("IA")}</span>
+                            : <span className="pill" style={{ background: "#475569", fontSize: 9, marginLeft: 6 }}>{tr("regras")}</span>}
                         </span>
                       </label>
                       <button type="button" className="btn" style={{ padding: "1px 8px", fontSize: 11, marginTop: 4 }}
@@ -614,7 +609,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                   )}
                 </div>
 
-                <label className="muted" style={{ fontSize: 12, marginTop: 10, display: "block" }}>Modo (velocidade × risco de bloqueio):</label>
+                <label className="muted" style={{ fontSize: 12, marginTop: 10, display: "block" }}>{tr("Modo (velocidade × risco de bloqueio):")}</label>
                 <div className="row" style={{ gap: 14, flexWrap: "wrap" }}>
                   {[["cauteloso", "Cauteloso (anti-lockout, seguro)"], ["balanceado", "Balanceado"], ["agressivo", "Agressivo (rápido — risco de bloqueio)"]].map(([v, l]) => (
                     <label key={v} className="check"><input type="radio" checked={credMode === v} onChange={() => setCredMode(v)} /> {l}</label>
@@ -622,7 +617,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                 </div>
                 {credMode === "agressivo" && (
                   <div className="warn" style={{ fontSize: 11, marginTop: 6 }}>
-                    ⚠ Modo agressivo pode BLOQUEAR contas (lockout) em login web. Use só onde há autorização para isso (ex.: SSH/FTP). A estimativa de tempo aparece no log do scan.
+                    {tr("⚠ Modo agressivo pode BLOQUEAR contas (lockout) em login web. Use só onde há autorização para isso (ex.: SSH/FTP). A estimativa de tempo aparece no log do scan.")}
                   </div>
                 )}
               </div>
@@ -636,14 +631,14 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
             {outOfScope}
             <div style={{ marginTop: 8 }}>
               <button className="btn primary" disabled={busy} onClick={() => start(true)}>
-                Adicionar ao escopo e escanear
+                {tr("Adicionar ao escopo e escanear")}
               </button>
             </div>
           </div>
         )}
 
         <div className="modalFoot">
-          <button className="btn" onClick={onClose}>Cancelar</button>
+          <button className="btn" onClick={onClose}>{tr("Cancelar")}</button>
           <button className="btn primary" disabled={busy} onClick={() => start(false)}>
             {busy ? "Iniciando…" : (isExploit ? "▶ Executar validação" : "▶ Iniciar scan")}
           </button>

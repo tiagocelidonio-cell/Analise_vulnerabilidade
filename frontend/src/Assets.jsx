@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 import { FLAT_TOOLS } from "./tools.js";
 import { downloadCsv } from "./csv.js";
@@ -64,7 +65,7 @@ export default function Assets({ engagement, onUpdated }) {
   }
 
   if (err) return <div className="err">{err}</div>;
-  if (!data) return <div className="muted">Carregando ativos…</div>;
+  if (!data) return <div className="muted">{tr("Carregando ativos…")}</div>;
 
   const sorted = [...data.assets].sort((a, b) => {
     if (sortBy === "findings") return b.findings - a.findings;
@@ -88,31 +89,31 @@ export default function Assets({ engagement, onUpdated }) {
     <div>
       <div className="head">
         <div>
-          <h2>Ativos ({data.total})</h2>
-          <p className="muted">Hosts, domínios, IPs e ranges do escopo e descobertos.</p>
+          <h2>{tr("Ativos (")}{data.total})</h2>
+          <p className="muted">{tr("Hosts, domínios, IPs e ranges do escopo e descobertos.")}</p>
         </div>
         <div className="row" style={{ gap: 6 }}>
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}
             style={{ width: "auto", padding: "4px 8px", fontSize: 13 }}>
-            <option value="risk">Ordenar: risco</option>
-            <option value="findings">Ordenar: nº achados</option>
-            <option value="date">Ordenar: data (antigo)</option>
-            <option value="target">Ordenar: alvo (A-Z)</option>
+            <option value="risk">{tr("Ordenar: risco")}</option>
+            <option value="findings">{tr("Ordenar: nº achados")}</option>
+            <option value="date">{tr("Ordenar: data (antigo)")}</option>
+            <option value="target">{tr("Ordenar: alvo (A-Z)")}</option>
           </select>
-          <button className="btn" onClick={exportAssets} title="Exportar ativos (CSV)">⬇ CSV</button>
-          <button className="btn" onClick={load}>Atualizar</button>
+          <button className="btn" onClick={exportAssets} title={tr("Exportar ativos (CSV)")}>{tr("⬇ CSV")}</button>
+          <button className="btn" onClick={load}>{tr("Atualizar")}</button>
         </div>
       </div>
 
       <div className="card">
-        <label className="muted" style={{ fontSize: 12 }}>Adicionar ativo (host, domínio, IP ou range)</label>
+        <label className="muted" style={{ fontSize: 12 }}>{tr("Adicionar ativo (host, domínio, IP ou range)")}</label>
         <div className="row">
           <input value={novo} onChange={(e) => setNovo(e.target.value)}
-            placeholder="ex: app.cliente.com.br  10.0.0.0/24"
+            placeholder={tr("ex: app.cliente.com.br  10.0.0.0/24")}
             onKeyDown={(e) => { if (e.key === "Enter") addAssets(novo.split(/[\s,]+/)); }} />
-          <button className="btn primary" onClick={() => addAssets(novo.split(/[\s,]+/))}>Adicionar</button>
+          <button className="btn primary" onClick={() => addAssets(novo.split(/[\s,]+/))}>{tr("Adicionar")}</button>
           <label className="btn" style={{ cursor: "pointer" }}>
-            Importar .txt
+            {tr("Importar .txt")}
             <input type="file" accept=".txt" style={{ display: "none" }} onChange={importTxt} />
           </label>
         </div>
@@ -120,12 +121,12 @@ export default function Assets({ engagement, onUpdated }) {
 
       {sel.size > 0 && (
         <div className="selbar">
-          <span>{sel.size} ativo(s) selecionado(s)</span>
+          <span>{sel.size} {tr("ativo(s) selecionado(s)")}</span>
           <div className="row">
-            <button className="btn" onClick={() => setSel(new Set())}>Limpar</button>
+            <button className="btn" onClick={() => setSel(new Set())}>{tr("Limpar")}</button>
             <button className="btn primary" onClick={() => {
               setScanTarget([...sel].join(" ")); setPickedTool(null);
-            }}>Escanear selecionados</button>
+            }}>{tr("Escanear selecionados")}</button>
           </div>
         </div>
       )}
@@ -137,7 +138,7 @@ export default function Assets({ engagement, onUpdated }) {
       <table className="t">
         <thead><tr>
           <th><input type="checkbox" checked={allSel} onChange={toggleAll} /></th>
-          <th>Alvo</th><th>Tipo</th><th>Risco</th><th>Achados</th><th>Scans</th><th>Identificado em</th><th></th></tr></thead>
+          <th>{tr("Alvo")}</th><th>{tr("Tipo")}</th><th>{tr("Risco")}</th><th>{tr("Achados")}</th><th>{tr("Scans")}</th><th>{tr("Identificado em")}</th><th></th></tr></thead>
         <tbody>
           {sorted.map((a) => (
             <tr key={a.target}>
@@ -152,13 +153,13 @@ export default function Assets({ engagement, onUpdated }) {
               <td className="muted" style={{ fontSize: 11, whiteSpace: "nowrap" }}>
                 {fmtDateTime(a.first_seen)}</td>
               <td className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
-                <button className="btn" onClick={() => { setScanTarget(a.target); setPickedTool(null); }}>Escanear</button>
-                <button className="btn danger" onClick={() => removeAsset(a.target)}>Excluir</button>
+                <button className="btn" onClick={() => { setScanTarget(a.target); setPickedTool(null); }}>{tr("Escanear")}</button>
+                <button className="btn danger" onClick={() => removeAsset(a.target)}>{tr("Excluir")}</button>
               </td>
             </tr>
           ))}
           {data.assets.length === 0 && <tr><td colSpan={8} className="muted">
-            Nenhum ativo. Adicione acima ou rode uma varredura.</td></tr>}
+            {tr("Nenhum ativo. Adicione acima ou rode uma varredura.")}</td></tr>}
         </tbody>
       </table>
         );
@@ -170,14 +171,14 @@ export default function Assets({ engagement, onUpdated }) {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modalHead">
               <h2 style={{ margin: 0 }}>
-                Escanear {scanTarget.includes(" ") ? `${scanTarget.split(/\s+/).filter(Boolean).length} ativos` : scanTarget}
+                {tr("Escanear")} {scanTarget.includes(" ") ? `${scanTarget.split(/\s+/).filter(Boolean).length} ativos` : scanTarget}
               </h2>
               <button className="btn" onClick={() => setScanTarget(null)}>✕</button>
             </div>
             {scanTarget.includes(" ") && (
               <p className="muted" style={{ fontSize: 12 }}>{scanTarget.split(/\s+/).filter(Boolean).join(", ")}</p>
             )}
-            <p className="muted">Escolha a ferramenta:</p>
+            <p className="muted">{tr("Escolha a ferramenta:")}</p>
             <div className="toolGrid">
               {FLAT_TOOLS.filter((t) => !(t.needsIntrusive && !engagement.allow_intrusive)).map((t) => (
                 <button key={t.name} className="toolCard" onClick={() => setPickedTool(t)}>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 import { terms } from "./terms.js";
 
@@ -61,7 +62,7 @@ export function CycleCockpit({ engagement, onOpen }) {
   const go = (tab) => onOpen && onOpen(tab);
 
   if (err) return <div className="err" style={{ margin: "12px 0" }}>{err}</div>;
-  if (!risk) return <p className="muted" style={{ marginTop: 16 }}>Carregando dados do programa…</p>;
+  if (!risk) return <p className="muted" style={{ marginTop: 16 }}>{tr("Carregando dados do programa…")}</p>;
 
   const byL = risk.by_level || {};
   const sd = risk.status_dist || {};
@@ -79,36 +80,36 @@ export function CycleCockpit({ engagement, onOpen }) {
     <div style={{ marginTop: 6 }}>
       <div className="cyclanes">
         <div className="prework">
-          <h3>Preparação</h3>
+          <h3>{tr("Preparação")}</h3>
           <div className="pwi"><span className="cyic" style={chk((engagement.scope || []).length > 0)}>{(engagement.scope || []).length > 0 ? "✓" : "○"}</span>
-            <span>Escopo definido <span className="muted" style={{ fontSize: 11 }}>{(engagement.scope || []).length} alvo(s)</span></span></div>
+            <span>{tr("Escopo definido")} <span className="muted" style={{ fontSize: 11 }}>{(engagement.scope || []).length} {tr("alvo(s)")}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(!!engagement.authorized)}>{engagement.authorized ? "✓" : "○"}</span>
-            <span>Autorização <span className="muted" style={{ fontSize: 11 }}>{engagement.authorized ? "autorizado" : "pendente"}</span></span></div>
+            <span>{tr("Autorização")} <span className="muted" style={{ fontSize: 11 }}>{engagement.authorized ? "autorizado" : "pendente"}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(true)}>✓</span>
-            <span>Valor de negócio <span className="vbadge" style={{ background: bv[1], fontSize: 10 }}>{bv[0]}</span></span></div>
+            <span>{tr("Valor de negócio")} <span className="vbadge" style={{ background: bv[1], fontSize: 10 }}>{bv[0]}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(!!slaConfigured)}>{slaConfigured ? "✓" : "○"}</span>
-            <span>Política de SLA <span className="muted" style={{ fontSize: 11 }}>{slaConfigured ? "ativa" : "padrão"}</span></span></div>
+            <span>{tr("Política de SLA")} <span className="muted" style={{ fontSize: 11 }}>{slaConfigured ? "ativa" : "padrão"}</span></span></div>
           <div style={{ borderTop: "1px solid var(--line)", marginTop: 10, paddingTop: 10 }}>
-            <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>Saúde do programa</div>
+            <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>{tr("Saúde do programa")}</div>
             <div className="mono" style={{ fontSize: 30, fontWeight: 800, color, lineHeight: 1.1 }}>{health == null ? "—" : `${health}%`}</div>
-            <div className="muted" style={{ fontSize: 12 }}>{total} achados · {openCount} abertos{risk.mttr_days != null ? ` · MTTR ${risk.mttr_days}d` : ""}</div>
+            <div className="muted" style={{ fontSize: 12 }}>{total} {tr("achados ·")} {openCount} {tr("abertos")}{risk.mttr_days != null ? ` · MTTR ${risk.mttr_days}d` : ""}</div>
           </div>
         </div>
         <div>
           <div className="cystages">
-            <Stage title="Avaliar" actionLabel="Ativos" onAction={() => go("assets")}
+            <Stage title={tr("Avaliar")} actionLabel="Ativos" onAction={() => go("assets")}
               kpis={[
                 { label: "Ativos descobertos", value: assets ? assets.total : 0, strong: true },
                 { label: "Achados", value: total },
                 { label: "Ativos sem achado", value: semAchado, color: "var(--muted)" },
               ]} />
-            <Stage title="Priorizar" actionLabel="Dashboard" onAction={() => go("dashboard")}
+            <Stage title={tr("Priorizar")} actionLabel="Dashboard" onAction={() => go("dashboard")}
               kpis={[
                 { label: "Crít/Alto", value: critAlto, color: critAlto ? "#b91c1c" : "var(--text)", strong: true },
                 { label: "Em catálogo KEV", value: risk.kev_count || 0, color: risk.kev_count ? "#7f1d1d" : "var(--text)" },
                 { label: "Valor do ativo", value: bv[0], color: bv[1] },
               ]} />
-            <Stage title="Agir" actionLabel="Remediação" onAction={() => go("remed")}
+            <Stage title={tr("Agir")} actionLabel="Remediação" onAction={() => go("remed")}
               kpis={[
                 { label: "Em correção", value: sd.in_progress || 0, strong: true },
                 { label: "Mitigados", value: sd.mitigated || 0, color: sd.mitigated ? "#0d9488" : "var(--text)" },
@@ -116,12 +117,12 @@ export function CycleCockpit({ engagement, onOpen }) {
                 { label: "SLA vencido", value: risk.sla_overdue, color: risk.sla_overdue ? "#b91c1c" : "var(--text)" },
                 { label: "Sem responsável", value: risk.unassigned, color: risk.unassigned ? "#b45309" : "var(--text)" },
               ]} />
-            <Stage title="Reavaliar" actionLabel="Remediação" onAction={() => go("remed")}
+            <Stage title={tr("Reavaliar")} actionLabel="Remediação" onAction={() => go("remed")}
               kpis={[
                 { label: "Abertos a revalidar", value: openCount, strong: true },
                 { label: "Vencendo em breve", value: risk.sla_soon, color: risk.sla_soon ? "#b45309" : "var(--text)" },
               ]} />
-            <Stage title="Melhorar" actionLabel="Causa-raiz" onAction={() => go("rootcause")}
+            <Stage title={tr("Melhorar")} actionLabel="Causa-raiz" onAction={() => go("rootcause")}
               kpis={[
                 { label: "MTTR", value: risk.mttr_days == null ? "—" : `${risk.mttr_days}d`, strong: true },
                 { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
@@ -147,7 +148,7 @@ export default function Cycle({ mode }) {
   useEffect(() => { load(); }, [load]);
 
   if (err) return <div className="dashwrap"><div className="err">{err}</div></div>;
-  if (!d) return <div className="dashwrap"><p className="muted">Carregando a carteira…</p></div>;
+  if (!d) return <div className="dashwrap"><p className="muted">{tr("Carregando a carteira…")}</p></div>;
 
   const p = d.program || {};
   const sd = p.status_dist || {};
@@ -159,12 +160,12 @@ export default function Cycle({ mode }) {
     <div className="dashwrap">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22 }}>Ciclo da {T.empresa ? "empresa" : "carteira"}</h1>
+          <h1 style={{ margin: 0, fontSize: 22 }}>{tr("Ciclo da")} {T.empresa ? "empresa" : "carteira"}</h1>
           <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-            Programa consolidado de {d.total_clients} {d.total_clients === 1 ? T.unit : T.units} · onde a operação está em cada etapa
+            {tr("Programa consolidado de")} {d.total_clients} {d.total_clients === 1 ? T.unit : T.units} {tr("· onde a operação está em cada etapa")}
           </div>
         </div>
-        <button className="btn" onClick={load}>Atualizar</button>
+        <button className="btn" onClick={load}>{tr("Atualizar")}</button>
       </div>
 
       <div className="cyclanes" style={{ marginTop: 14 }}>
@@ -175,33 +176,33 @@ export default function Cycle({ mode }) {
           <Kpi label="Ativos" value={p.assets_total || 0} />
           <Kpi label="Achados" value={total} />
           <div style={{ borderTop: "1px solid var(--line)", marginTop: 10, paddingTop: 10 }}>
-            <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>Saúde consolidada</div>
+            <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>{tr("Saúde consolidada")}</div>
             <div className="mono" style={{ fontSize: 30, fontWeight: 800, color, lineHeight: 1.1 }}>{health == null ? "—" : `${health}%`}</div>
-            <div className="muted" style={{ fontSize: 12 }}>{p.open_count || 0} abertos{p.mttr_days != null ? ` · MTTR ${p.mttr_days}d` : ""}</div>
+            <div className="muted" style={{ fontSize: 12 }}>{p.open_count || 0} {tr("abertos")}{p.mttr_days != null ? ` · MTTR ${p.mttr_days}d` : ""}</div>
           </div>
         </div>
         <div>
           <div className="cystages">
-            <Stage title="Avaliar" kpis={[
+            <Stage title={tr("Avaliar")} kpis={[
               { label: "Ativos", value: p.assets_total || 0, strong: true },
               { label: "Achados", value: total },
             ]} />
-            <Stage title="Priorizar" kpis={[
+            <Stage title={tr("Priorizar")} kpis={[
               { label: "Crít/Alto", value: p.crit_high || 0, color: p.crit_high ? "#b91c1c" : "var(--text)", strong: true },
               { label: "Em catálogo KEV", value: d.kev_count || 0, color: d.kev_count ? "#7f1d1d" : "var(--text)" },
             ]} />
-            <Stage title="Agir" kpis={[
+            <Stage title={tr("Agir")} kpis={[
               { label: "Em correção", value: sd.in_progress || 0, strong: true },
               { label: "Mitigados", value: sd.mitigated || 0, color: sd.mitigated ? "#0d9488" : "var(--text)" },
               { label: "Corrigidos", value: p.fixed_count || 0, color: p.fixed_count ? "#15803d" : "var(--text)" },
               { label: "SLA vencido", value: p.sla_overdue || 0, color: p.sla_overdue ? "#b91c1c" : "var(--text)" },
               { label: "Sem responsável", value: p.unassigned || 0, color: p.unassigned ? "#b45309" : "var(--text)" },
             ]} />
-            <Stage title="Reavaliar" kpis={[
+            <Stage title={tr("Reavaliar")} kpis={[
               { label: "Abertos a revalidar", value: p.open_count || 0, strong: true },
               { label: "Vencendo em breve", value: p.sla_soon || 0, color: p.sla_soon ? "#b45309" : "var(--text)" },
             ]} />
-            <Stage title="Melhorar" kpis={[
+            <Stage title={tr("Melhorar")} kpis={[
               { label: "MTTR", value: p.mttr_days == null ? "—" : `${p.mttr_days}d`, strong: true },
               { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
               { label: "Aceites a revisar", value: p.accept_expired || 0, color: p.accept_expired ? "#b45309" : "var(--text)" },
@@ -211,7 +212,7 @@ export default function Cycle({ mode }) {
       </div>
 
       <div className="muted" style={{ fontSize: 12, marginTop: 12 }}>
-        Consolidado de todas as {T.units}. Para operar, abra {T.empresa ? "uma unidade" : "um cliente"} e veja a aba Ciclo.
+        {tr("Consolidado de todas as")} {T.units}{tr(". Para operar, abra")} {T.empresa ? "uma unidade" : "um cliente"} {tr("e veja a aba Ciclo.")}
       </div>
     </div>
   );
