@@ -86,6 +86,11 @@ def probability(finding: dict) -> int:
     if level == "mitigado":
         base = min(base, 2)
 
+    # Mitigado no ciclo de vida (controle compensatório aplicado): risco residual
+    # reduzido, mesmo sem corrigir a falha (Gartner: mitigar != remediar).
+    if (finding.get("status") or "") == "mitigated":
+        base = min(base, 2)
+
     return max(1, min(5, base))
 
 

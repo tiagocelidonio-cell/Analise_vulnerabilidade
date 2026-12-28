@@ -6,6 +6,7 @@ const STATUS = [
   { k: "open", l: "Aberto", c: "#c2410c" },
   { k: "confirmed", l: "Confirmado", c: "#b91c1c" },
   { k: "in_progress", l: "Em correção", c: "#1c476b" },
+  { k: "mitigated", l: "Mitigado", c: "#0d9488" },
   { k: "fixed", l: "Corrigido", c: "#15803d" },
   { k: "accepted", l: "Risco aceito", c: "#6b7280" },
   { k: "false_positive", l: "Falso-positivo", c: "#94a3b8" },
@@ -135,7 +136,7 @@ export default function Remediation({ engagement }) {
       </div>
 
       {/* Resumo por status (clicável = filtra) */}
-      <div className="dgrid" style={{ gridTemplateColumns: "repeat(7, 1fr)" }}>
+      <div className="dgrid" style={{ gridTemplateColumns: "repeat(8, 1fr)" }}>
         {STATUS.map((s) => (
           <button key={s.k} className="kcard" style={{ cursor: "pointer", textAlign: "left",
             borderColor: fStatus === s.k ? s.c : "var(--line)" }}
@@ -268,6 +269,16 @@ export default function Remediation({ engagement }) {
                           style={{ padding: "2px 6px", fontSize: 12 }} />
                         {s.k === "expired" && <span className="sevpill" style={{ background: "#b45309", fontSize: 10 }}>revisar</span>}
                       </div>
+                    );
+                  }
+                  if ((f.status || "") === "mitigated") {
+                    return (
+                      <input defaultValue={f.mitigation || ""} placeholder="Controle compensatório…"
+                        key={f.id + "mit" + (f.mitigation || "")}
+                        title="Controle compensatório (WAF, segmentação, autenticação…)"
+                        onBlur={(e) => { const v = e.target.value.trim(); if (v !== (f.mitigation || "")) apply([f.id], { mitigation: v }); }}
+                        onKeyDown={(e) => { if (e.key === "Enter") e.target.blur(); }}
+                        style={{ width: "100%", minWidth: 150, padding: "3px 7px", fontSize: 12 }} />
                     );
                   }
                   if (s.k === "overdue") return <span className="sevpill" style={{ background: "#dc2626", fontSize: 10 }}>vencido há {s.d}d</span>;

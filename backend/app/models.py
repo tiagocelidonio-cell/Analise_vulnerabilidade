@@ -194,10 +194,14 @@ class Finding(Base):
     confidence: Mapped[float] = mapped_column(Float, default=0.5)
 
     # Ciclo de vida (texto, nao enum nativo):
-    # open|confirmed|in_progress|fixed|accepted|false_positive
+    # open|confirmed|in_progress|mitigated|fixed|accepted|false_positive
+    # "mitigated" = risco REDUZIDO por controle compensatorio (WAF, segmentacao,
+    # autenticacao) sem corrigir a falha -> distincao Gartner remediar x mitigar.
     status: Mapped[str] = mapped_column(String, default="open")
     assignee: Mapped[str | None] = mapped_column(String, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Controle compensatorio registrado quando status = mitigated.
+    mitigation: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Quando entrou em "fixed" -> permite calcular o MTTR (tempo de correcao).
     fixed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # Aceite de risco com expiracao (fluxo Gartner: exceção com revisão na data).

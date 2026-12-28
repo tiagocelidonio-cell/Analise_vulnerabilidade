@@ -115,6 +115,7 @@ export function CycleCockpit({ engagement, onOpen }) {
             <Stage title="Act" actionLabel="Remediação" onAction={() => go("remed")}
               kpis={[
                 { label: "Em correção", value: sd.in_progress || 0, strong: true },
+                { label: "Mitigados", value: sd.mitigated || 0, color: sd.mitigated ? "#0d9488" : "var(--text)" },
                 { label: "Corrigidos", value: risk.fixed_count, color: risk.fixed_count ? "#15803d" : "var(--text)" },
                 { label: "SLA vencido", value: risk.sla_overdue, color: risk.sla_overdue ? "#b91c1c" : "var(--text)" },
                 { label: "Sem responsável", value: risk.unassigned, color: risk.unassigned ? "#b45309" : "var(--text)" },
@@ -196,6 +197,7 @@ export default function Cycle({ mode }) {
             ]} />
             <Stage title="Act" kpis={[
               { label: "Em correção", value: sd.in_progress || 0, strong: true },
+              { label: "Mitigados", value: sd.mitigated || 0, color: sd.mitigated ? "#0d9488" : "var(--text)" },
               { label: "Corrigidos", value: p.fixed_count || 0, color: p.fixed_count ? "#15803d" : "var(--text)" },
               { label: "SLA vencido", value: p.sla_overdue || 0, color: p.sla_overdue ? "#b91c1c" : "var(--text)" },
               { label: "Sem responsável", value: p.unassigned || 0, color: p.unassigned ? "#b45309" : "var(--text)" },

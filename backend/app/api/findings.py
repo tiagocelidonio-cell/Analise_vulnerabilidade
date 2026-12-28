@@ -341,9 +341,15 @@ async def update_finding(
         # Saiu do aceite de risco -> some a data de revisão.
         if body.status != "accepted":
             f.accepted_until = None
+        # Saiu de mitigado -> some o controle compensatório.
+        if body.status != "mitigated":
+            f.mitigation = None
     # Aceite de risco com data de revisão (enviado explicitamente).
     if "accepted_until" in body.model_fields_set:
         f.accepted_until = body.accepted_until
+    # Controle compensatório (enviado explicitamente).
+    if "mitigation" in body.model_fields_set:
+        f.mitigation = (body.mitigation or "").strip() or None
     if body.assignee is not None:
         f.assignee = body.assignee.strip() or None
     if body.notes is not None:
@@ -382,6 +388,7 @@ class BulkUpdateBody(BaseModel):
     status: str | None = None
     assignee: str | None = None  # "" limpa o responsável; None = não mexe
     accepted_until: datetime | None = None  # data de revisão do aceite de risco
+    mitigation: str | None = None  # controle compensatório (quando mitigated)
 
 
 @router.post("/engagements/{engagement_id}/findings/bulk")
@@ -399,6 +406,7 @@ async def bulk_update_findings(
             Finding.engagement_id == eng.id, Finding.id.in_(body.ids))))
     now = datetime.now(timezone.utc)
     sets_accept = "accepted_until" in body.model_fields_set
+    sets_mit = "mitigation" in body.model_fields_set
     for f in rows:
         if body.status is not None and body.status in FINDING_STATUSES:
             f.status = body.status
@@ -408,8 +416,12 @@ async def bulk_update_findings(
                 f.fixed_at = None
             if body.status != "accepted":
                 f.accepted_until = None
+            if body.status != "mitigated":
+                f.mitigation = None
         if sets_accept:
             f.accepted_until = body.accepted_until
+        if sets_mit:
+            f.mitigation = (body.mitigation or "").strip() or None
         if body.assignee is not None:
             f.assignee = body.assignee.strip() or None
     if rows:

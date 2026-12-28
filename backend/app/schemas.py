@@ -148,6 +148,7 @@ class FindingOut(BaseModel):
     status: str = "open"
     assignee: str | None = None
     notes: str | None = None
+    mitigation: str | None = None
     fixed_at: datetime | None = None
     accepted_until: datetime | None = None
     times_seen: int
@@ -157,7 +158,7 @@ class FindingOut(BaseModel):
 
 
 FINDING_STATUSES = {
-    "open", "confirmed", "in_progress", "fixed", "accepted", "false_positive",
+    "open", "confirmed", "in_progress", "mitigated", "fixed", "accepted", "false_positive",
 }
 
 
@@ -165,4 +166,5 @@ class FindingUpdate(BaseModel):
     status: str | None = None
     assignee: str | None = None
     notes: str | None = None
+    mitigation: str | None = None  # controle compensatório (quando mitigated)
     accepted_until: datetime | None = None  # data de revisão do aceite de risco
