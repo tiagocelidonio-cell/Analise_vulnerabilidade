@@ -26,6 +26,10 @@ function SecretInput({ value, onChange, placeholder, name, style }) {
   );
 }
 
+function StatusCell({ ok, labelOn = "Configurada", labelOff = "Não configurada" }) {
+  return <span className={`sdot ${ok ? "on" : ""}`}>{ok ? labelOn : labelOff}</span>;
+}
+
 // Chaves de API / integrações: status, edição e ajuda de como obter cada uma.
 export default function Integrations() {
   const [items, setItems] = useState(null);
@@ -33,7 +37,9 @@ export default function Integrations() {
   const [vals, setVals] = useState({});   // {field: novo valor digitado}
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
-  const [helpOpen, setHelpOpen] = useState({});
+  const [editIt, setEditIt] = useState(null);   // integração aberta no modal
+  const [helpShow, setHelpShow] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -44,10 +50,15 @@ export default function Integrations() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  async function saveOne(it) {
+  function openEdit(it) {
+    setVals((v) => { const n = { ...v }; it.fields.forEach((f) => delete n[f.name]); return n; });
+    setHelpShow(false); setMsg(""); setErr(""); setEditIt(it);
+  }
+
+  async function saveEdit() {
     setMsg(""); setErr("");
     const updates = {};
-    for (const f of it.fields) {
+    for (const f of editIt.fields) {
       if (vals[f.name] !== undefined) updates[f.name] = vals[f.name];
     }
     if (!Object.keys(updates).length) { setMsg("Nada para salvar."); return; }
@@ -55,77 +66,132 @@ export default function Integrations() {
       const r = await api.updateIntegrations(updates);
       setItems(r.integrations);
       setVals((v) => { const n = { ...v }; for (const k of Object.keys(updates)) delete n[k]; return n; });
-      setMsg(`${it.label}: salvo.`);
+      setEditIt(null);
+      setMsg(`${editIt.label}: salvo.`);
     } catch (e) { setErr(e.message); }
   }
   async function clearField(name, label) {
     if (!window.confirm(`Remover a chave "${label}"?`)) return;
-    try { const r = await api.updateIntegrations({ [name]: "" }); setItems(r.integrations); setMsg("Chave removida."); }
-    catch (e) { setErr(e.message); }
+    try {
+      const r = await api.updateIntegrations({ [name]: "" });
+      setItems(r.integrations);
+      // atualiza o modal aberto para refletir o novo estado
+      setEditIt((cur) => cur && (r.integrations.find((x) => x.id === cur.id) || null));
+      setMsg("Chave removida.");
+    } catch (e) { setErr(e.message); }
+  }
+  async function removeAll(it) {
+    if (!window.confirm(`Remover a(s) chave(s) de ${it.label}?`)) return;
+    const updates = {}; it.fields.forEach((f) => { updates[f.name] = ""; });
+    try {
+      const r = await api.updateIntegrations(updates);
+      setItems(r.integrations); setMsg(`${it.label}: chave removida.`);
+    } catch (e) { setErr(e.message); }
   }
 
   if (err && !items) return <div className="err">{err}</div>;
   if (!items) return <div className="muted">Carregando…</div>;
 
   return (
-    <div>
+    <div onClick={() => setOpenMenu(null)}>
       <p className="muted" style={{ marginTop: 0 }}>
         Chaves de API das integrações. Todas são <b>opcionais</b> — o sistema funciona
         sem elas (com recursos reduzidos). O valor nunca é exibido depois de salvo.
       </p>
 
-      {items.map((it) => (
-        <div key={it.id} className="card" style={{ maxWidth: 680 }}>
-          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ margin: 0 }}>
-              {it.label}{" "}
-              <span className="status" style={{ background: it.configured ? "#14532d" : "#334155",
-                color: it.configured ? "#bbf7d0" : "#cbd5e1", marginLeft: 6 }}>
-                {it.configured ? "configurada" : "não configurada"}
-              </span>
-            </h3>
-            <button className="topbtn" title="Como obter" style={{ border: "1px solid var(--line)" }}
-              onClick={() => setHelpOpen((h) => ({ ...h, [it.id]: !h[it.id] }))}>?</button>
-          </div>
-
-          {helpOpen[it.id] && (
-            <div className="info" style={{ fontSize: 13 }}>
-              {it.help}
-              {it.link && <div style={{ marginTop: 6 }}>
-                <a href={it.link} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>
-                  Obter chave / instruções ↗
-                </a>
-              </div>}
-            </div>
-          )}
-
-          {it.fields.map((f) => (
-            <div key={f.name} style={{ marginTop: 8 }}>
-              <label className="muted" style={{ fontSize: 12 }}>
-                {f.label} {f.configured && <span style={{ color: "#15803d" }}>• configurada</span>}
-              </label>
-              <div className="row" style={{ gap: 8 }}>
-                <SecretInput name={`sec-${f.name}`}
-                  placeholder={f.configured ? "•••••••• (deixe em branco para manter)" : "colar a chave"}
-                  value={vals[f.name] ?? ""}
-                  onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))} />
-                {f.configured && (
-                  <button className="btn" onClick={() => clearField(f.name, f.label)}>Remover</button>
-                )}
-              </div>
-            </div>
-          ))}
-
-          <div className="row" style={{ marginTop: 10 }}>
-            <button className="btn primary" onClick={() => saveOne(it)}>Salvar</button>
-          </div>
-        </div>
-      ))}
-
       {msg && <div className="info">{msg}</div>}
       {err && <div className="err">{err}</div>}
 
+      <table className="t tusers">
+        <thead><tr>
+          <th>Integração</th><th>Status</th>
+          <th style={{ textAlign: "right", width: 60 }}>Ações</th>
+        </tr></thead>
+        <tbody>
+          {items.map((it) => (
+            <tr key={it.id}>
+              <td>
+                <div className="un">{it.label}</div>
+                <div className="ue">{it.fields.map((f) => f.label).join(" · ")}</div>
+              </td>
+              <td><StatusCell ok={it.configured} /></td>
+              <td style={{ textAlign: "right", position: "relative" }}>
+                <button className="kebab" title="Ações"
+                  onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === it.id ? null : it.id); }}>
+                  <Icon name="kebab" size={18} />
+                </button>
+                {openMenu === it.id && (
+                  <div className="kmenu" onClick={(e) => e.stopPropagation()}>
+                    <button onClick={() => { setOpenMenu(null); openEdit(it); }}>
+                      <Icon name="key" size={15} /> Editar chave{it.fields.length > 1 ? "s" : ""}</button>
+                    {it.link && (
+                      <button onClick={() => { setOpenMenu(null); window.open(it.link, "_blank", "noreferrer"); }}>
+                        <Icon name="info" size={15} /> Como obter</button>
+                    )}
+                    {it.configured && (
+                      <button className="danger" onClick={() => { setOpenMenu(null); removeAll(it); }}>
+                        <Icon name="trash" size={15} /> Remover</button>
+                    )}
+                  </div>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
       <CustomSection custom={custom} onReload={load} />
+
+      {editIt && (
+        <div className="modalOverlay" onClick={() => setEditIt(null)}>
+          <div className="modal" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modalHead">
+              <h3 style={{ margin: 0 }}>{editIt.label}</h3>
+              <button className="btn" onClick={() => setEditIt(null)}><Icon name="close" size={16} /></button>
+            </div>
+            <div style={{ marginTop: 8 }}><StatusCell ok={editIt.configured} /></div>
+
+            {editIt.fields.map((f) => (
+              <div key={f.name} style={{ marginTop: 12 }}>
+                <label className="fieldlbl">
+                  {f.label}{f.configured && <span style={{ color: "#15803d" }}> • configurada</span>}
+                </label>
+                <div className="row" style={{ gap: 8 }}>
+                  <SecretInput name={`sec-${f.name}`}
+                    placeholder={f.configured ? "•••••••• (deixe em branco para manter)" : "colar a chave"}
+                    value={vals[f.name] ?? ""}
+                    onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))} />
+                  {f.configured && (
+                    <button className="btn" onClick={() => clearField(f.name, f.label)}>Remover</button>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {editIt.help && (
+              <div style={{ marginTop: 14 }}>
+                <button className="btn" style={{ fontSize: 12 }} onClick={() => setHelpShow((s) => !s)}>
+                  <Icon name="info" size={14} /> Como obter a chave</button>
+                {helpShow && (
+                  <div className="info" style={{ fontSize: 13, marginTop: 8 }}>
+                    {editIt.help}
+                    {editIt.link && <div style={{ marginTop: 6 }}>
+                      <a href={editIt.link} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>
+                        Obter chave / instruções ↗</a>
+                    </div>}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="modalFoot">
+              <button className="btn" onClick={() => setEditIt(null)}>Cancelar</button>
+              <button className="btn primary" onClick={saveEdit}>
+                <Icon name="check" size={15} /> Salvar</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -147,6 +213,7 @@ function CustomSection({ custom, onReload }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const [openMenu, setOpenMenu] = useState(null);
 
   const needsName = form.auth_type === "header" || form.auth_type === "query";
   const nameLabel = form.auth_type === "query" ? "Nome do parâmetro" : "Nome do header";
@@ -192,104 +259,128 @@ function CustomSection({ custom, onReload }) {
   }
 
   return (
-    <div style={{ marginTop: 26, borderTop: "1px solid var(--line)", paddingTop: 18 }}>
-      <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-        <h3 style={{ margin: 0 }}>Integrações personalizadas</h3>
-        {!open && <button className="btn primary" onClick={startNew}>+ Nova integração</button>}
-      </div>
-      <p className="muted" style={{ marginTop: 4 }}>
-        Conecte qualquer serviço com chave própria. É <b>aditivo</b> — não afeta as integrações acima.
-      </p>
-
-      {custom.length === 0 && !open && (
-        <div className="muted" style={{ padding: "10px 0" }}>Nenhuma integração personalizada ainda.</div>
-      )}
-
-      {custom.map((ci) => (
-        <div key={ci.id} className="card" style={{ maxWidth: 680 }}>
-          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ margin: 0 }}>
-              {ci.name}{" "}
-              <span className="status" style={{ background: ci.configured ? "#14532d" : "#334155",
-                color: ci.configured ? "#bbf7d0" : "#cbd5e1", marginLeft: 6 }}>
-                {ci.configured ? "configurada" : "sem chave"}
-              </span>
-            </h3>
-            <div className="row" style={{ gap: 6 }}>
-              <button className="btn" disabled={busy} onClick={() => testSaved(ci)}>Testar</button>
-              <button className="btn" onClick={() => startEdit(ci)}>Editar</button>
-              <button className="btn danger" onClick={() => remove(ci)}>Excluir</button>
-            </div>
-          </div>
-          {ci.description && <p className="muted" style={{ margin: "6px 0 0", fontSize: 13 }}>{ci.description}</p>}
-          <p className="muted" style={{ margin: "6px 0 0", fontSize: 12 }}>
-            {ci.base_url || "—"} · {AUTH_LABELS[ci.auth_type] || ci.auth_type}
-            {ci.auth_name ? ` · ${ci.auth_name}` : ""}
+    <div style={{ marginTop: 26, borderTop: "1px solid var(--line)", paddingTop: 18 }}
+      onClick={() => setOpenMenu(null)}>
+      <div className="admtoolbar">
+        <div>
+          <h3 style={{ margin: 0 }}>Integrações personalizadas</h3>
+          <p className="muted" style={{ margin: "3px 0 0" }}>
+            Conecte qualquer serviço com chave própria. É <b>aditivo</b> — não afeta as integrações acima.
           </p>
         </div>
-      ))}
+        <button className="btn primary" onClick={startNew}>
+          <Icon name="plus" size={15} /> Nova integração</button>
+      </div>
 
-      {open && (
-        <div className="card" style={{ maxWidth: 680, borderColor: "var(--accent)" }}>
-          <h3 style={{ marginTop: 0 }}>{editId ? "Editar integração" : "Nova integração"}</h3>
-          <div style={{ marginTop: 6 }}>
-            <label className="muted" style={{ fontSize: 12 }}>Nome *</label>
-            <input placeholder="Ex.: Shodan, VirusTotal, API interna" value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </div>
-          <div style={{ marginTop: 8 }}>
-            <label className="muted" style={{ fontSize: 12 }}>Descrição</label>
-            <input placeholder="Para que serve (opcional)" value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          </div>
-          <div style={{ marginTop: 8 }}>
-            <label className="muted" style={{ fontSize: 12 }}>URL base *</label>
-            <input placeholder="https://api.servico.com/v1/endpoint" value={form.base_url}
-              onChange={(e) => setForm({ ...form, base_url: e.target.value })} />
-          </div>
-          <div className="row" style={{ marginTop: 8, gap: 8 }}>
-            <div style={{ flex: 1, minWidth: 200 }}>
-              <label className="muted" style={{ fontSize: 12 }}>Autenticação</label>
-              <select value={form.auth_type} style={{ width: "100%" }}
-                onChange={(e) => setForm({ ...form, auth_type: e.target.value })}>
-                {Object.entries(AUTH_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
-            </div>
-            {needsName && (
-              <div style={{ flex: 1, minWidth: 160 }}>
-                <label className="muted" style={{ fontSize: 12 }}>{nameLabel} *</label>
-                <input placeholder={form.auth_type === "query" ? "api_key" : "X-Api-Key"} value={form.auth_name}
-                  onChange={(e) => setForm({ ...form, auth_name: e.target.value })} style={{ width: "100%" }} />
-              </div>
-            )}
-          </div>
-          <div style={{ marginTop: 8 }}>
-            <label className="muted" style={{ fontSize: 12 }}>
-              {secretLabel}{editId && <span> — deixe em branco para manter a atual</span>}
-            </label>
-            <SecretInput name="sec-custom"
-              placeholder={form.auth_type === "basic" ? "usuario:senha" : "colar a chave"}
-              value={form.secret} onChange={(e) => setForm({ ...form, secret: e.target.value })} />
-          </div>
-
-          {test && (
-            <div className={test.ok ? "info" : "err"} style={{ marginTop: 10 }}>
-              {test.ok ? "✓ Conexão OK" : "✗ Conexão falhou"} — {test.detail}
-            </div>
-          )}
-
-          <div className="row" style={{ marginTop: 12, gap: 8 }}>
-            <button className="btn" disabled={busy} onClick={runTest}>Testar conexão</button>
-            <button className="btn primary" disabled={busy} onClick={save}>
-              {editId ? "Salvar alterações" : "Criar integração"}
-            </button>
-            <button className="btn" onClick={reset}>Cancelar</button>
-          </div>
-        </div>
+      {custom.length === 0 ? (
+        <div className="muted" style={{ padding: "10px 2px" }}>Nenhuma integração personalizada ainda.</div>
+      ) : (
+        <table className="t tusers">
+          <thead><tr>
+            <th>Integração</th><th>Conexão</th><th>Status</th>
+            <th style={{ textAlign: "right", width: 60 }}>Ações</th>
+          </tr></thead>
+          <tbody>
+            {custom.map((ci) => (
+              <tr key={ci.id}>
+                <td>
+                  <div className="un">{ci.name}</div>
+                  {ci.description && <div className="ue">{ci.description}</div>}
+                </td>
+                <td style={{ fontSize: 12, color: "var(--muted)" }}>
+                  <div>{ci.base_url || "—"}</div>
+                  <div>{AUTH_LABELS[ci.auth_type] || ci.auth_type}{ci.auth_name ? ` · ${ci.auth_name}` : ""}</div>
+                </td>
+                <td><StatusCell ok={ci.configured} labelOff="Sem chave" /></td>
+                <td style={{ textAlign: "right", position: "relative" }}>
+                  <button className="kebab" title="Ações"
+                    onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === ci.id ? null : ci.id); }}>
+                    <Icon name="kebab" size={18} />
+                  </button>
+                  {openMenu === ci.id && (
+                    <div className="kmenu" onClick={(e) => e.stopPropagation()}>
+                      <button disabled={busy} onClick={() => { setOpenMenu(null); testSaved(ci); }}>
+                        <Icon name="flask" size={15} /> Testar conexão</button>
+                      <button onClick={() => { setOpenMenu(null); startEdit(ci); }}>
+                        <Icon name="settings" size={15} /> Editar</button>
+                      <button className="danger" onClick={() => { setOpenMenu(null); remove(ci); }}>
+                        <Icon name="trash" size={15} /> Excluir</button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
       {msg && <div className="info">{msg}</div>}
       {err && <div className="err">{err}</div>}
+
+      {open && (
+        <div className="modalOverlay" onClick={reset}>
+          <div className="modal" style={{ maxWidth: 560 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modalHead">
+              <h3 style={{ margin: 0 }}>{editId ? "Editar integração" : "Nova integração"}</h3>
+              <button className="btn" onClick={reset}><Icon name="close" size={16} /></button>
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <label className="fieldlbl">Nome *</label>
+              <input placeholder="Ex.: Shodan, VirusTotal, API interna" value={form.name} style={{ width: "100%" }}
+                onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
+            </div>
+            <div style={{ marginTop: 8 }}>
+              <label className="fieldlbl">Descrição</label>
+              <input placeholder="Para que serve (opcional)" value={form.description} style={{ width: "100%" }}
+                onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            </div>
+            <div style={{ marginTop: 8 }}>
+              <label className="fieldlbl">URL base *</label>
+              <input placeholder="https://api.servico.com/v1/endpoint" value={form.base_url} style={{ width: "100%" }}
+                onChange={(e) => setForm({ ...form, base_url: e.target.value })} />
+            </div>
+            <div className="row" style={{ marginTop: 8, gap: 8 }}>
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <label className="fieldlbl">Autenticação</label>
+                <select value={form.auth_type} style={{ width: "100%" }}
+                  onChange={(e) => setForm({ ...form, auth_type: e.target.value })}>
+                  {Object.entries(AUTH_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+              </div>
+              {needsName && (
+                <div style={{ flex: 1, minWidth: 160 }}>
+                  <label className="fieldlbl">{nameLabel} *</label>
+                  <input placeholder={form.auth_type === "query" ? "api_key" : "X-Api-Key"} value={form.auth_name}
+                    onChange={(e) => setForm({ ...form, auth_name: e.target.value })} style={{ width: "100%" }} />
+                </div>
+              )}
+            </div>
+            <div style={{ marginTop: 8 }}>
+              <label className="fieldlbl">
+                {secretLabel}{editId && <span> — deixe em branco para manter a atual</span>}
+              </label>
+              <SecretInput name="sec-custom"
+                placeholder={form.auth_type === "basic" ? "usuario:senha" : "colar a chave"}
+                value={form.secret} onChange={(e) => setForm({ ...form, secret: e.target.value })} />
+            </div>
+
+            {test && (
+              <div className={test.ok ? "info" : "err"} style={{ marginTop: 10 }}>
+                {test.ok ? "Conexão OK" : "Conexão falhou"} — {test.detail}
+              </div>
+            )}
+
+            <div className="modalFoot">
+              <button className="btn" onClick={reset}>Cancelar</button>
+              <button className="btn" disabled={busy} onClick={runTest}>
+                <Icon name="flask" size={15} /> Testar conexão</button>
+              <button className="btn primary" disabled={busy} onClick={save}>
+                {editId ? "Salvar alterações" : "Criar integração"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
