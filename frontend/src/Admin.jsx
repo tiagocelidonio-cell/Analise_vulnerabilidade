@@ -102,8 +102,20 @@ const HEADING_SUGGESTIONS = [
 
 /* ---------------- Usuários ---------------- */
 function Users({ me, appMode }) {
-  const analystLabel = appMode === "empresa" ? "analyst (analista)" : "analyst (consultor)";
+  const empresa = appMode === "empresa";
+  const roleName = (role) => role === "admin"
+    ? (empresa ? "Gestor" : "Admin")
+    : (empresa ? "Analista" : "Consultor");
+  const roleHelp = empresa
+    ? "O gestor administra o sistema; os analistas gerenciam e atualizam tudo."
+    : "Admin enxerga todos os clientes; consultores veem apenas os que cadastraram.";
+  const initials = (u) => {
+    const s = (u.name || u.email || "?").trim();
+    const p = s.split(/[\s@._-]+/).filter(Boolean);
+    return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase() || s[0].toUpperCase();
+  };
   const [users, setUsers] = useState([]);
+  const [q, setQ] = useState("");
   const [form, setForm] = useState({ email: "", name: "", password: "", role: "analyst" });
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
@@ -143,52 +155,103 @@ function Users({ me, appMode }) {
     } catch (e) { setErr(e.message); }
   }
 
+  const filtered = users.filter((u) => {
+    const t = q.trim().toLowerCase();
+    return !t || (u.email + " " + (u.name || "")).toLowerCase().includes(t);
+  });
+
   return (
     <div>
+      <div className="head"><div>
+        <h3 style={{ margin: 0 }}>Usuários e acesso</h3>
+        <p className="muted" style={{ margin: "3px 0 0" }}>{roleHelp}</p>
+      </div></div>
+
       <form className="card" onSubmit={create}>
-        <h3>Novo usuário</h3>
+        <h3 style={{ marginTop: 0 }}>Novo usuário</h3>
         <div className="row">
-          <input placeholder="E-mail" type="email" value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-          <input placeholder="Nome" value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <div style={{ flex: 1, minWidth: 180 }}>
+            <label className="fieldlbl">E-mail de acesso</label>
+            <input placeholder="nome@empresa.com" type="email" value={form.email} style={{ width: "100%" }}
+              onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+          </div>
+          <div style={{ flex: 1, minWidth: 160 }}>
+            <label className="fieldlbl">Nome</label>
+            <input placeholder="Nome e sobrenome" value={form.name} style={{ width: "100%" }}
+              onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </div>
         </div>
-        <div className="row">
-          <input placeholder="Senha" type="password" value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })} required />
-          <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-            <option value="analyst">{analystLabel}</option>
-            <option value="admin">admin</option>
-          </select>
-          <button className="btn primary" type="submit">Criar</button>
+        <div className="row" style={{ alignItems: "flex-end" }}>
+          <div style={{ flex: 1, minWidth: 160 }}>
+            <label className="fieldlbl">Senha inicial</label>
+            <input placeholder="mínimo 6 caracteres" type="password" value={form.password} style={{ width: "100%" }}
+              onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+          </div>
+          <div style={{ minWidth: 150 }}>
+            <label className="fieldlbl">Papel</label>
+            <select value={form.role} style={{ width: "100%" }}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}>
+              <option value="analyst">{roleName("analyst")}</option>
+              <option value="admin">{roleName("admin")}</option>
+            </select>
+          </div>
+          <button className="btn primary" type="submit">Criar usuário</button>
         </div>
         {err && <div className="err">{err}</div>}
         {msg && <div className="info">{msg}</div>}
       </form>
 
+      <div className="head" style={{ marginTop: 18 }}>
+        <div><b>{filtered.length}</b> <span className="muted">de {users.length} usuário(s)</span></div>
+        <input placeholder="Buscar por nome ou e-mail…" value={q}
+          onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 260 }} />
+      </div>
+
       <table className="t">
-        <thead><tr><th>E-mail</th><th>Nome</th><th>Papel</th><th>Ativo</th><th></th></tr></thead>
+        <thead><tr><th>Pessoa</th><th>Papel</th><th>Status</th><th style={{ textAlign: "right" }}>Ações</th></tr></thead>
         <tbody>
-          {users.map((u) => (
-            <tr key={u.id}>
-              <td>{u.email}{u.id === me.id && <span className="muted"> (você)</span>}</td>
-              <td>{u.name || "—"}</td>
-              <td><span className="pill" style={{ background: u.role === "admin" ? "#1f6feb" : "#334155" }}>{u.role}</span></td>
-              <td>{u.is_active ? "sim" : "não"}</td>
-              <td className="row">
-                <button className="btn" onClick={() => resetPw(u)}
-                  title="Definir uma nova senha para este usuário">🔑 Resetar senha</button>
-                {u.id !== me.id && (
-                  <>
-                    <button className="btn" onClick={() => toggleRole(u)}>
-                      {u.role === "admin" ? "→ analyst" : "→ admin"}
-                    </button>
-                    <button className="btn danger" onClick={() => remove(u)}>Excluir</button>
-                  </>
-                )}
-              </td>
-            </tr>
-          ))}
+          {filtered.map((u) => {
+            const target = u.role === "admin" ? "analyst" : "admin";
+            return (
+              <tr key={u.id}>
+                <td>
+                  <div className="urow">
+                    <span className="uav">{initials(u)}</span>
+                    <span className="ustk">
+                      <div className="un">{u.name || u.email.split("@")[0]}
+                        {u.id === me.id && <span className="muted" style={{ fontWeight: 400 }}> · você</span>}</div>
+                      <div className="ue">{u.email}</div>
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span className="rbadge" style={u.role === "admin"
+                    ? { color: "var(--accent)", borderColor: "var(--accent)" }
+                    : { color: "var(--muted)" }}>
+                    {u.role === "admin" ? "★" : "•"} {roleName(u.role)}
+                  </span>
+                </td>
+                <td><span className={`sdot ${u.is_active ? "on" : ""}`}>{u.is_active ? "Ativo" : "Inativo"}</span></td>
+                <td>
+                  <div className="row" style={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
+                    <button className="btn" onClick={() => resetPw(u)}
+                      title="Definir uma nova senha para este usuário">🔑 Resetar senha</button>
+                    {u.id !== me.id && (
+                      <>
+                        <button className="btn" onClick={() => toggleRole(u)}
+                          title={`Alterar papel para ${roleName(target)}`}>Tornar {roleName(target).toLowerCase()}</button>
+                        <button className="btn danger" onClick={() => remove(u)}>Excluir</button>
+                      </>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+          {!filtered.length && (
+            <tr><td colSpan={4} className="muted" style={{ textAlign: "center", padding: 24 }}>
+              Nenhum usuário encontrado.</td></tr>
+          )}
         </tbody>
       </table>
     </div>
@@ -342,10 +405,10 @@ function Clock() {
 // Abas agrupadas por tema (g = grupo), para a Administração não virar uma fileira
 // longa e solta de botões.
 const GROUPS = [
-  { k: "acesso", label: "Acesso" },
-  { k: "dados", label: "Dados e integrações" },
-  { k: "sistema", label: "Sistema" },
-  { k: "saude", label: "Governança e saúde" },
+  { k: "acesso", label: "Acesso", icon: "🔐", desc: "Usuários e papéis" },
+  { k: "dados", label: "Dados e integrações", icon: "🗄️", desc: "Chaves, CVEs, credenciais" },
+  { k: "sistema", label: "Sistema", icon: "⚙️", desc: "Plataforma, marca, relógio" },
+  { k: "saude", label: "Governança e saúde", icon: "🩺", desc: "Auditoria, APTS, motor" },
 ];
 const SECTIONS = [
   { k: "users", label: "Usuários", g: "acesso" },
@@ -540,7 +603,17 @@ function FunctionalTests() {
 }
 
 export default function Admin({ me, appMode }) {
+  const [grp, setGrp] = useState("acesso");
   const [sec, setSec] = useState("users");
+  const curGroup = GROUPS.find((g) => g.k === grp) || GROUPS[0];
+  const curSec = SECTIONS.find((s) => s.k === sec) || SECTIONS[0];
+
+  function openGroup(g) {
+    setGrp(g.k);
+    const items = SECTIONS.filter((s) => s.g === g.k);
+    if (items.length && !items.some((s) => s.k === sec)) setSec(items[0].k);
+  }
+
   return (
     <div>
       <div className="head"><div>
@@ -551,34 +624,50 @@ export default function Admin({ me, appMode }) {
           <span className="muted"> — definido no deploy em APP_MODE</span>
         </p>
       </div></div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 18, margin: "6px 0 16px" }}>
-        {GROUPS.map((g) => {
-          const items = SECTIONS.filter((s) => s.g === g.k);
-          if (!items.length) return null;
-          return (
-            <div key={g.k}>
-              <div className="muted" style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 5 }}>{g.label}</div>
-              <div className="tabs" style={{ gap: 6, margin: 0 }}>
-                {items.map((s) => (
-                  <button key={s.k} className={`tab ${sec === s.k ? "active" : ""}`}
-                    onClick={() => setSec(s.k)}>{s.label}</button>
-                ))}
+
+      <div className="admwrap">
+        <nav className="admnav" aria-label="Seções da administração">
+          {GROUPS.map((g) => {
+            const items = SECTIONS.filter((s) => s.g === g.k);
+            if (!items.length) return null;
+            const open = grp === g.k;
+            return (
+              <div key={g.k}>
+                <button className={`admgrp ${open ? "open" : ""}`}
+                  aria-expanded={open} onClick={() => openGroup(g)}>
+                  <span><span className="ico">{g.icon}</span>{g.label}</span>
+                  <span className="chev">{open ? "▾" : "▸"}</span>
+                </button>
+                {open && (
+                  <div className="admsubs">
+                    {items.map((s) => (
+                      <button key={s.k} className={`admsub ${sec === s.k ? "active" : ""}`}
+                        onClick={() => setSec(s.k)}>{s.label}</button>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </nav>
+
+        <section className="admcontent">
+          <p className="muted" style={{ margin: "0 0 14px", fontSize: 13 }}>
+            {curGroup.icon} {curGroup.label} <span style={{ opacity: .5 }}>›</span> <b>{curSec.label}</b>
+          </p>
+          {sec === "users" && <Users me={me} appMode={appMode} />}
+          {sec === "integrations" && <Integrations />}
+          {sec === "cve" && <CveBase />}
+          {sec === "cvesearch" && <CveBrowser />}
+          {sec === "credentials" && <Credentials />}
+          {sec === "platform" && <Platform />}
+          {sec === "identity" && <Identity />}
+          {sec === "clock" && <Clock />}
+          {sec === "audit" && <Audit />}
+          {sec === "governance" && <Governance />}
+          {sec === "diag" && <Diagnostics />}
+        </section>
       </div>
-      {sec === "users" && <Users me={me} appMode={appMode} />}
-      {sec === "integrations" && <Integrations />}
-      {sec === "cve" && <CveBase />}
-      {sec === "cvesearch" && <CveBrowser />}
-      {sec === "credentials" && <Credentials />}
-      {sec === "platform" && <Platform />}
-      {sec === "identity" && <Identity />}
-      {sec === "clock" && <Clock />}
-      {sec === "audit" && <Audit />}
-      {sec === "governance" && <Governance />}
-      {sec === "diag" && <Diagnostics />}
     </div>
   );
 }
