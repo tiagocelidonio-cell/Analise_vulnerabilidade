@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
+import CustomDashboard from "./CustomDashboard.jsx";
 import { terms } from "./terms.js";
 
 const SEV = [
@@ -120,109 +121,98 @@ export default function Overview({ mode, onReport }) {
           sub="alta prob. de exploração" />
       </div>
 
-      {/* Insights */}
-      <div className="card2" style={{ marginTop: 12 }}>
-        <h3>Insights</h3>
-        {d.insights.length > 0
-          ? d.insights.map((t, i) => <p key={i} style={{ margin: "5px 0", fontSize: 14 }}>• {t}</p>)
-          : <p className="muted">Sem insights ainda.</p>}
-      </div>
-
-      {/* Severidade (rosca) + Clientes com maior risco */}
-      <div className="dpanels" style={{ gridTemplateColumns: "1.05fr 1.6fr" }}>
-        <div className="card2">
-          <h3>Severidade na base</h3>
+      {/* Painéis — personalizáveis (arraste/oculte, salvo no navegador) */}
+      <CustomDashboard storageKey="overview" widgets={[
+        { id: "insights", title: "Insights", wide: true, node: (
+          d.insights.length > 0
+            ? d.insights.map((t, i) => <p key={i} style={{ margin: "5px 0", fontSize: 14 }}>• {t}</p>)
+            : <p className="muted">Sem insights ainda.</p>
+        ) },
+        { id: "sev", title: "Severidade na base", node: (
           <SevDonut dist={d.severity_dist} total={d.total_findings} />
-        </div>
-        <div className="card2">
-          <h3>{T.topUnits}</h3>
-          <div className="muted" style={{ fontSize: 12, marginTop: -6, marginBottom: 8 }}>
-            Ordenado por risco ponderado pelo valor de negócio {T.empresa ? "da unidade" : "do cliente"} (Prioritize).
-          </div>
-          <table className="t">
-            <thead><tr><th>{T.Unit}</th><th>Valor</th><th>Achados</th><th>Crít/Alto</th><th>Score</th><th>Ponderado</th></tr></thead>
-            <tbody>
-              {d.top_clients.map((c, i) => {
-                const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
-                const [lbl, col] = BV[c.business_value] || BV.medium;
-                return (
-                  <tr key={i}>
-                    <td><b>{c.client}</b></td>
-                    <td><span className="vbadge" style={{ background: col }}>{lbl}</span></td>
-                    <td className="mono">{c.total}</td>
-                    <td className="mono" style={{ color: c.crit_high ? "#b91c1c" : "inherit" }}>{c.crit_high}</td>
-                    <td className="mono muted">{c.avg_score}</td>
-                    <td className="mono"><b>{c.weighted_score != null ? c.weighted_score : c.avg_score}</b></td>
-                  </tr>
-                );
-              })}
-              {d.top_clients.length === 0 && <tr><td colSpan={6} className="muted">Sem dados.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Relevantes para a carteira */}
-      <div className="card2" style={{ marginTop: 12 }}>
-        <h3>⚡ Relevantes para a sua carteira</h3>
-        {!rel ? <p className="muted">Carregando…</p>
-          : rel.matches.length === 0 ? (
-            <p className="muted">
-              Nenhum CVE recente casou com as tecnologias detectadas
-              {rel.counts?.technologies ? ` — ${rel.counts.technologies} tecnologias mapeadas` : ""}.
-              {" "}Rode varreduras com <b>Tecnologias</b> e baixe a <b>base completa de CVEs</b> para ativar os alertas.
-            </p>
-          ) : (
-            <>
-              <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>
-                <b>Exposição potencial</b> — {rel.counts.matches} CVE(s) recente(s) afetam
-                uma tecnologia detectada em <b>{rel.counts.clients}</b> {T.unitParen}.
-                <b> Não é achado confirmado</b>: confirme a <b>versão</b> do ativo.
-              </div>
-              <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-                {SEV.filter((s) => relCounts[s.key]).map((s) => (
-                  <span key={s.key} className="sevpill" style={{ background: s.color, fontSize: 11 }}>
-                    {s.label}: {relCounts[s.key]}
-                  </span>
-                ))}
-              </div>
-              <table className="t">
-                <thead><tr>
-                  <th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th>
-                  <th>{T.unitsShort}</th><th>Tecnologia</th><th>Match</th>
-                </tr></thead>
-                <tbody>
-                  {relShown.map((m) => (
-                    <tr key={m.cve_id}>
-                      <td className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{m.published ? fmtDateTime(m.published) : "—"}</td>
-                      <td><a href={`https://nvd.nist.gov/vuln/detail/${m.cve_id}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{m.cve_id}</a></td>
-                      <td><span className="sevpill" style={{ background: SEV_COLOR[m.severity] || "#64748b", fontSize: 10 }}>{m.severity.toUpperCase()}</span></td>
-                      <td className="mono">{m.cvss != null ? m.cvss.toFixed(1) : "—"}</td>
-                      <td style={{ fontSize: 12 }}>{m.clients.join(", ") || "—"}</td>
-                      <td style={{ fontSize: 12 }}>{m.technologies.join(", ")}</td>
-                      <td><span className="sevpill" style={{ background: m.confidence === "alta" ? "#15803d" : "#a16207", fontSize: 10 }}>{m.confidence === "alta" ? "produto" : "descrição"}</span></td>
+        ) },
+        { id: "topunits", title: T.topUnits, node: (
+          <>
+            <div className="muted" style={{ fontSize: 12, marginTop: -2, marginBottom: 8 }}>
+              Ordenado por risco ponderado pelo valor de negócio {T.empresa ? "da unidade" : "do cliente"} (Prioritize).
+            </div>
+            <table className="t">
+              <thead><tr><th>{T.Unit}</th><th>Valor</th><th>Achados</th><th>Crít/Alto</th><th>Score</th><th>Ponderado</th></tr></thead>
+              <tbody>
+                {d.top_clients.map((c, i) => {
+                  const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
+                  const [lbl, col] = BV[c.business_value] || BV.medium;
+                  return (
+                    <tr key={i}>
+                      <td><b>{c.client}</b></td>
+                      <td><span className="vbadge" style={{ background: col }}>{lbl}</span></td>
+                      <td className="mono">{c.total}</td>
+                      <td className="mono" style={{ color: c.crit_high ? "#b91c1c" : "inherit" }}>{c.crit_high}</td>
+                      <td className="mono muted">{c.avg_score}</td>
+                      <td className="mono"><b>{c.weighted_score != null ? c.weighted_score : c.avg_score}</b></td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              {rel.matches.length > 12 && (
-                <button className="btn" style={{ marginTop: 8, padding: "4px 11px" }}
-                  onClick={() => setRelAll((v) => !v)}>
-                  {relAll ? "▲ Mostrar só os 12 principais" : `▼ Mostrar todos (${rel.matches.length})`}
-                </button>
-              )}
-              <p className="muted" style={{ fontSize: 11, marginTop: 6 }}>
-                <b>produto</b> = o produto afetado bate com o CPE do CVE · <b>descrição</b> =
-                citado só na descrição. Ordenado por força do match e CVSS.
+                  );
+                })}
+                {d.top_clients.length === 0 && <tr><td colSpan={6} className="muted">Sem dados.</td></tr>}
+              </tbody>
+            </table>
+          </>
+        ) },
+        { id: "relev", title: "⚡ Relevantes para a sua carteira", wide: true, node: (
+          !rel ? <p className="muted">Carregando…</p>
+            : rel.matches.length === 0 ? (
+              <p className="muted">
+                Nenhum CVE recente casou com as tecnologias detectadas
+                {rel.counts?.technologies ? ` — ${rel.counts.technologies} tecnologias mapeadas` : ""}.
+                {" "}Rode varreduras com <b>Tecnologias</b> e baixe a <b>base completa de CVEs</b> para ativar os alertas.
               </p>
-            </>
-          )}
-      </div>
-
-      {/* Benchmarking + base de CVEs */}
-      <div className="dpanels" style={{ marginTop: 12 }}>
-        <div className="card2">
-          <h3>Vulnerabilidades mais comuns <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· benchmarking</span></h3>
+            ) : (
+              <>
+                <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>
+                  <b>Exposição potencial</b> — {rel.counts.matches} CVE(s) recente(s) afetam
+                  uma tecnologia detectada em <b>{rel.counts.clients}</b> {T.unitParen}.
+                  <b> Não é achado confirmado</b>: confirme a <b>versão</b> do ativo.
+                </div>
+                <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+                  {SEV.filter((s) => relCounts[s.key]).map((s) => (
+                    <span key={s.key} className="sevpill" style={{ background: s.color, fontSize: 11 }}>
+                      {s.label}: {relCounts[s.key]}
+                    </span>
+                  ))}
+                </div>
+                <table className="t">
+                  <thead><tr>
+                    <th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th>
+                    <th>{T.unitsShort}</th><th>Tecnologia</th><th>Match</th>
+                  </tr></thead>
+                  <tbody>
+                    {relShown.map((m) => (
+                      <tr key={m.cve_id}>
+                        <td className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{m.published ? fmtDateTime(m.published) : "—"}</td>
+                        <td><a href={`https://nvd.nist.gov/vuln/detail/${m.cve_id}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{m.cve_id}</a></td>
+                        <td><span className="sevpill" style={{ background: SEV_COLOR[m.severity] || "#64748b", fontSize: 10 }}>{m.severity.toUpperCase()}</span></td>
+                        <td className="mono">{m.cvss != null ? m.cvss.toFixed(1) : "—"}</td>
+                        <td style={{ fontSize: 12 }}>{m.clients.join(", ") || "—"}</td>
+                        <td style={{ fontSize: 12 }}>{m.technologies.join(", ")}</td>
+                        <td><span className="sevpill" style={{ background: m.confidence === "alta" ? "#15803d" : "#a16207", fontSize: 10 }}>{m.confidence === "alta" ? "produto" : "descrição"}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {rel.matches.length > 12 && (
+                  <button className="btn" style={{ marginTop: 8, padding: "4px 11px" }}
+                    onClick={() => setRelAll((v) => !v)}>
+                    {relAll ? "▲ Mostrar só os 12 principais" : `▼ Mostrar todos (${rel.matches.length})`}
+                  </button>
+                )}
+                <p className="muted" style={{ fontSize: 11, marginTop: 6 }}>
+                  <b>produto</b> = o produto afetado bate com o CPE do CVE · <b>descrição</b> =
+                  citado só na descrição. Ordenado por força do match e CVSS.
+                </p>
+              </>
+            )
+        ) },
+        { id: "bench", title: "Vulnerabilidades mais comuns · benchmarking", node: (
           <table className="t">
             <thead><tr><th>Categoria</th><th>{T.unitsShort}</th><th>Prev.</th><th>Ocorr.</th><th>Pior</th></tr></thead>
             <tbody>
@@ -240,63 +230,61 @@ export default function Overview({ mode, onReport }) {
               {d.benchmark.length === 0 && <tr><td colSpan={5} className="muted">Sem dados ainda.</td></tr>}
             </tbody>
           </table>
-        </div>
-        <div className="card2">
-          <h3>Base de CVEs <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· mais relevantes</span></h3>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
-            {cve.distinct} CVEs · {cve.kev} em KEV · {cve.high_epss} com EPSS ≥ 50% ·
-            base local: <b>{cveSt?.count ?? "—"}</b>
-            {cveSt?.last_updated && ` · atualizada ${fmtDateTime(cveSt.last_updated)}`}
-          </div>
-          <table className="t">
-            <thead><tr><th>CVE</th><th>{T.unitsShort}</th><th>Prev.</th><th>CVSS</th><th>EPSS</th><th>KEV</th></tr></thead>
-            <tbody>
-              {cve.top.map((c) => (
-                <tr key={c.cve_id}>
-                  <td><a href={`https://nvd.nist.gov/vuln/detail/${c.cve_id}`} target="_blank" rel="noreferrer"
-                    style={{ color: "var(--accent)" }}>{c.cve_id}</a></td>
-                  <td className="mono">{c.clients}</td><td className="mono">{c.prevalence}%</td>
-                  <td className="mono">{c.cvss != null ? c.cvss.toFixed(1) : "—"}</td>
-                  <td className="mono">{fmtPct(c.epss)}</td>
-                  <td>{c.in_kev ? <span className="kevb">⚡ KEV</span> : <span className="muted">—</span>}</td>
-                </tr>
-              ))}
-              {cve.top.length === 0 && <tr><td colSpan={6} className="muted">Nenhum CVE detectado ainda.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Feed de CVEs recentes */}
-      <div className="card2" style={{ marginTop: 12 }}>
-        <h3>📰 CVEs recentes <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· feed de notícias</span></h3>
-        {recent.length === 0
-          ? <p className="muted">Sem CVEs recentes. Baixe a base completa em <b>Administração › Base de CVEs</b>.</p>
-          : (
-            <>
-              <table className="t">
-                <thead><tr><th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th><th>Descrição</th></tr></thead>
-                <tbody>
-                  {recentShown.map((c) => (
-                    <tr key={c.cve_id}>
-                      <td className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{c.published ? fmtDateTime(c.published) : "—"}</td>
-                      <td><a href={`https://nvd.nist.gov/vuln/detail/${c.cve_id}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{c.cve_id}</a></td>
-                      <td><span className="sevpill" style={{ background: SEV_COLOR[c.severity] || "#64748b", fontSize: 10 }}>{c.severity.toUpperCase()}</span></td>
-                      <td className="mono">{c.cvss != null ? c.cvss.toFixed(1) : "—"}</td>
-                      <td style={{ fontSize: 12 }}>{(c.description || "").slice(0, 140)}{(c.description || "").length > 140 ? "…" : ""}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {recent.length > 8 && (
-                <button className="btn" style={{ marginTop: 8, padding: "4px 11px" }}
-                  onClick={() => setRecentAll((v) => !v)}>
-                  {recentAll ? "▲ Mostrar menos" : `▼ Mostrar todos (${recent.length})`}
-                </button>
-              )}
-            </>
-          )}
-      </div>
+        ) },
+        { id: "cvebase", title: "Base de CVEs · mais relevantes", node: (
+          <>
+            <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+              {cve.distinct} CVEs · {cve.kev} em KEV · {cve.high_epss} com EPSS ≥ 50% ·
+              base local: <b>{cveSt?.count ?? "—"}</b>
+              {cveSt?.last_updated && ` · atualizada ${fmtDateTime(cveSt.last_updated)}`}
+            </div>
+            <table className="t">
+              <thead><tr><th>CVE</th><th>{T.unitsShort}</th><th>Prev.</th><th>CVSS</th><th>EPSS</th><th>KEV</th></tr></thead>
+              <tbody>
+                {cve.top.map((c) => (
+                  <tr key={c.cve_id}>
+                    <td><a href={`https://nvd.nist.gov/vuln/detail/${c.cve_id}`} target="_blank" rel="noreferrer"
+                      style={{ color: "var(--accent)" }}>{c.cve_id}</a></td>
+                    <td className="mono">{c.clients}</td><td className="mono">{c.prevalence}%</td>
+                    <td className="mono">{c.cvss != null ? c.cvss.toFixed(1) : "—"}</td>
+                    <td className="mono">{fmtPct(c.epss)}</td>
+                    <td>{c.in_kev ? <span className="kevb">⚡ KEV</span> : <span className="muted">—</span>}</td>
+                  </tr>
+                ))}
+                {cve.top.length === 0 && <tr><td colSpan={6} className="muted">Nenhum CVE detectado ainda.</td></tr>}
+              </tbody>
+            </table>
+          </>
+        ) },
+        { id: "recent", title: "📰 CVEs recentes · feed de notícias", wide: true, node: (
+          recent.length === 0
+            ? <p className="muted">Sem CVEs recentes. Baixe a base completa em <b>Administração › Base de CVEs</b>.</p>
+            : (
+              <>
+                <table className="t">
+                  <thead><tr><th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th><th>Descrição</th></tr></thead>
+                  <tbody>
+                    {recentShown.map((c) => (
+                      <tr key={c.cve_id}>
+                        <td className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{c.published ? fmtDateTime(c.published) : "—"}</td>
+                        <td><a href={`https://nvd.nist.gov/vuln/detail/${c.cve_id}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{c.cve_id}</a></td>
+                        <td><span className="sevpill" style={{ background: SEV_COLOR[c.severity] || "#64748b", fontSize: 10 }}>{c.severity.toUpperCase()}</span></td>
+                        <td className="mono">{c.cvss != null ? c.cvss.toFixed(1) : "—"}</td>
+                        <td style={{ fontSize: 12 }}>{(c.description || "").slice(0, 140)}{(c.description || "").length > 140 ? "…" : ""}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {recent.length > 8 && (
+                  <button className="btn" style={{ marginTop: 8, padding: "4px 11px" }}
+                    onClick={() => setRecentAll((v) => !v)}>
+                    {recentAll ? "▲ Mostrar menos" : `▼ Mostrar todos (${recent.length})`}
+                  </button>
+                )}
+              </>
+            )
+        ) },
+      ]} />
     </div>
   );
 }

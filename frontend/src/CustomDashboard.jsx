@@ -50,7 +50,7 @@ export default function CustomDashboard({ storageKey, widgets, actions, title, s
     <div>
       <div className="head">
         <div>
-          <h2>{title}</h2>
+          {title && <h2>{title}</h2>}
           {subtitle && <p className="muted">{subtitle}</p>}
         </div>
         <div className="row">

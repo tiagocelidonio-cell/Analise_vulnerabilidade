@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { api } from "./api.js";
 import { captureTopologyPng } from "./topoImage.js";
+import CustomDashboard from "./CustomDashboard.jsx";
 
 // Cor da celula/nivel conforme o score (prob x impacto), 1..25.
 function scoreColor(score) {
@@ -318,16 +319,14 @@ export default function Dashboard({ engagement }) {
         </div>
       )}
 
-      {/* Rosca + tendência */}
-      <div className="dpanels">
-        <div className="card2">
-          <h3>Distribuição por nível de risco</h3>
+      {/* Painéis de detalhe — personalizáveis (arraste/oculte, salvo no navegador) */}
+      <CustomDashboard storageKey={`dash:${engagement.id}`} widgets={[
+        { id: "nivel", title: "Distribuição por nível de risco", node: (
           <Donut byLevel={data.by_level} total={data.total} />
-        </div>
-        <div className="card2">
-          <div className="row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <h3 style={{ margin: 0 }}>Tendência de exposição</h3>
-            <div className="row" style={{ gap: 10, alignItems: "center" }}>
+        ) },
+        { id: "tend", title: "Tendência de exposição", node: (
+          <>
+            <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 4 }}>
               <label className="check" style={{ fontSize: 12 }}>
                 <input type="checkbox" checked={!!mon.enabled} onChange={(e) => setMon({ enabled: e.target.checked })} />
                 Monitoramento
@@ -338,35 +337,30 @@ export default function Dashboard({ engagement }) {
                 <option value={168}>7 dias</option><option value={720}>30 dias</option>
               </select>
             </div>
-          </div>
-          {ch && !ch.first && (
-            <div className="row" style={{ gap: 16, marginTop: 10, flexWrap: "wrap", fontSize: 13 }}>
-              <span>Exposto/confirmado: {delta(ch.expostos_criticos)}</span>
-              <span>Críticos: {delta(ch.criticos)}</span>
-              <span>Total: {delta(ch.total)}</span>
-              <span className="muted" style={{ fontSize: 11 }}>desde o ciclo anterior</span>
-            </div>
-          )}
-          {trendPts.length >= 2 ? (
-            <div style={{ marginTop: 12 }}>
-              <TrendArea points={trendPts} />
-              <div className="row" style={{ justifyContent: "space-between", fontSize: 11 }} >
-                <span className="muted">há {trendPts.length} ciclos</span>
-                <span className="muted">agora</span>
+            {ch && !ch.first && (
+              <div className="row" style={{ gap: 16, marginTop: 6, flexWrap: "wrap", fontSize: 13 }}>
+                <span>Exposto/confirmado: {delta(ch.expostos_criticos)}</span>
+                <span>Críticos: {delta(ch.criticos)}</span>
+                <span>Total: {delta(ch.total)}</span>
+                <span className="muted" style={{ fontSize: 11 }}>desde o ciclo anterior</span>
               </div>
-            </div>
-          ) : (
-            <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>
-              A tendência aparece após o segundo ciclo. Ligue o monitoramento para acompanhar a exposição no tempo.
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Status do ciclo de vida + matriz */}
-      <div className="dpanels" style={{ gridTemplateColumns: "1.05fr 1.6fr" }}>
-        <div className="card2">
-          <h3>Ciclo de vida dos achados</h3>
+            )}
+            {trendPts.length >= 2 ? (
+              <div style={{ marginTop: 12 }}>
+                <TrendArea points={trendPts} />
+                <div className="row" style={{ justifyContent: "space-between", fontSize: 11 }} >
+                  <span className="muted">há {trendPts.length} ciclos</span>
+                  <span className="muted">agora</span>
+                </div>
+              </div>
+            ) : (
+              <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>
+                A tendência aparece após o segundo ciclo. Ligue o monitoramento para acompanhar a exposição no tempo.
+              </p>
+            )}
+          </>
+        ) },
+        { id: "ciclo", title: "Ciclo de vida dos achados", node: (
           <div className="statusbar">
             {STATUS.map((s) => {
               const n = statusDist[s.k] || 0;
@@ -379,65 +373,60 @@ export default function Dashboard({ engagement }) {
               );
             })}
           </div>
-        </div>
-        <div className="card2">
-          <h3>Matriz de risco · probabilidade × impacto</h3>
-          <RiskMatrix matrix={data.matrix} />
-          <div className="legend" style={{ marginTop: 10 }}>
-            {LEVELS.map((l) => (<span key={l.key} className="lg"><i style={{ background: l.color }} /> {l.label}</span>))}
+        ) },
+        { id: "matriz", title: "Matriz de risco · probabilidade × impacto", node: (
+          <>
+            <RiskMatrix matrix={data.matrix} />
+            <div className="legend" style={{ marginTop: 10 }}>
+              {LEVELS.map((l) => (<span key={l.key} className="lg"><i style={{ background: l.color }} /> {l.label}</span>))}
+            </div>
+          </>
+        ) },
+        { id: "fila", title: "Fila de remediação priorizada", wide: true, node: (
+          <>
+            <p className="muted" style={{ margin: "0 0 8px", fontWeight: 400, fontSize: 12 }}>Ordenada por risco — probabilidade × impacto.</p>
+            <table className="t">
+              <thead><tr>
+                <th>#</th><th>Risco</th><th>Alvo</th><th>CVE</th><th>CVSS</th><th>EPSS</th>
+                <th>Explorado</th><th>Status</th><th>Nível</th>
+              </tr></thead>
+              <tbody>
+                {data.top_risks.slice(0, 10).map((r, idx) => {
+                  const st = STATUS_MAP[r.status] || STATUS_MAP.open;
+                  const cve = (r.cve_ids || [])[0];
+                  return (
+                    <tr key={r.id || idx}>
+                      <td className="mono">{idx + 1}</td>
+                      <td><b>{r.title}</b></td>
+                      <td className="muted">{r.target}</td>
+                      <td>{cve
+                        ? <a href={`https://nvd.nist.gov/vuln/detail/${cve}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{cve}</a>
+                        : <span className="muted">—</span>}</td>
+                      <td className="mono">{r.cvss != null ? r.cvss.toFixed(1) : "—"}</td>
+                      <td className="mono">{r.epss != null ? r.epss.toFixed(2) : "—"}</td>
+                      <td>{r.in_kev ? <span className="kevb">⚡ KEV</span> : <span className="muted">—</span>}</td>
+                      <td><span className="sevpill" style={{ background: st.c }}>{st.l}</span></td>
+                      <td><span className="sevpill" style={{ background: scoreColor(r.score) }}>{r.level[0].toUpperCase() + r.level.slice(1)}</span></td>
+                    </tr>
+                  );
+                })}
+                {data.top_risks.length === 0 && <tr><td colSpan={9} className="muted">Sem achados ainda.</td></tr>}
+              </tbody>
+            </table>
+          </>
+        ) },
+        { id: "surf", title: "Superfície de ataque", wide: true, node: (
+          <div className="dgrid surf">
+            <Kpi label="Domínios" value={sc.domains ?? "—"} />
+            <Kpi label="Subdomínios" value={sc.subdomains ?? "—"} />
+            <Kpi label="IPs" value={sc.ips ?? "—"} />
+            <Kpi label="Serviços" value={sc.services ?? "—"} />
+            <Kpi label="Serviços web" value={sc.web_services ?? "—"} />
+            <Kpi label="E-mails" value={sc.emails ?? "—"} />
           </div>
-        </div>
-      </div>
-
-      {/* Fila de remediação priorizada */}
-      <div className="card2" style={{ marginTop: 12 }}>
-        <h3>Fila de remediação priorizada <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· ordenada por risco (probabilidade × impacto)</span></h3>
-        <table className="t">
-          <thead><tr>
-            <th>#</th><th>Risco</th><th>Alvo</th><th>CVE</th><th>CVSS</th><th>EPSS</th>
-            <th>Explorado</th><th>Status</th><th>Nível</th>
-          </tr></thead>
-          <tbody>
-            {data.top_risks.slice(0, 10).map((r, idx) => {
-              const st = STATUS_MAP[r.status] || STATUS_MAP.open;
-              const cve = (r.cve_ids || [])[0];
-              return (
-                <tr key={r.id || idx}>
-                  <td className="mono">{idx + 1}</td>
-                  <td><b>{r.title}</b></td>
-                  <td className="muted">{r.target}</td>
-                  <td>{cve
-                    ? <a href={`https://nvd.nist.gov/vuln/detail/${cve}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{cve}</a>
-                    : <span className="muted">—</span>}</td>
-                  <td className="mono">{r.cvss != null ? r.cvss.toFixed(1) : "—"}</td>
-                  <td className="mono">{r.epss != null ? r.epss.toFixed(2) : "—"}</td>
-                  <td>{r.in_kev ? <span className="kevb">⚡ KEV</span> : <span className="muted">—</span>}</td>
-                  <td><span className="sevpill" style={{ background: st.c }}>{st.l}</span></td>
-                  <td><span className="sevpill" style={{ background: scoreColor(r.score) }}>{r.level[0].toUpperCase() + r.level.slice(1)}</span></td>
-                </tr>
-              );
-            })}
-            {data.top_risks.length === 0 && <tr><td colSpan={9} className="muted">Sem achados ainda.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Superfície de ataque */}
-      <h3 style={{ margin: "20px 0 10px", fontSize: 13, letterSpacing: ".5px", color: "var(--muted)" }}>SUPERFÍCIE DE ATAQUE</h3>
-      <div className="dgrid surf">
-        <Kpi label="Domínios" value={sc.domains ?? "—"} />
-        <Kpi label="Subdomínios" value={sc.subdomains ?? "—"} />
-        <Kpi label="IPs" value={sc.ips ?? "—"} />
-        <Kpi label="Serviços" value={sc.services ?? "—"} />
-        <Kpi label="Serviços web" value={sc.web_services ?? "—"} />
-        <Kpi label="E-mails" value={sc.emails ?? "—"} />
-      </div>
-
-      {/* Tecnologias + CVEs potenciais */}
-      <div className="dpanels" style={{ marginTop: 12 }}>
-        <div className="card2">
-          <h3>Mapa de tecnologias</h3>
-          {(surf?.tech_map || []).length === 0
+        ) },
+        { id: "tech", title: "Mapa de tecnologias", node: (
+          (surf?.tech_map || []).length === 0
             ? <p className="muted">Sem tecnologias ainda. Rode uma <b>Varredura Web</b> ou <b>Reconhecimento Web</b>.</p>
             : (
               <table className="t">
@@ -452,11 +441,10 @@ export default function Dashboard({ engagement }) {
                   ))}
                 </tbody>
               </table>
-            )}
-        </div>
-        <div className="card2">
-          <h3>⚡ CVEs potenciais <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· por tecnologia</span></h3>
-          {!rel ? <p className="muted">Carregando…</p>
+            )
+        ) },
+        { id: "cves", title: "⚡ CVEs potenciais · por tecnologia", node: (
+          !rel ? <p className="muted">Carregando…</p>
             : (rel.matches || []).length === 0 ? (
               <p className="muted">
                 Nenhum CVE recente casou com as tecnologias detectadas deste cliente.
@@ -489,9 +477,9 @@ export default function Dashboard({ engagement }) {
                   <p className="muted" style={{ fontSize: 11, marginTop: 4 }}>+{rel.matches.length - 12} outros.</p>
                 )}
               </>
-            )}
-        </div>
-      </div>
+            )
+        ) },
+      ]} />
     </div>
   );
 }
