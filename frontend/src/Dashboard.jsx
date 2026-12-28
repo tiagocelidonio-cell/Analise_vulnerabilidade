@@ -277,8 +277,13 @@ export default function Dashboard({ engagement }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 24 }}>Painel de risco — {data.engagement.client_name}</h1>
-          <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-            {data.engagement.name}{mon.enabled ? " · monitoramento contínuo ativo" : ""}
+          <div className="muted" style={{ fontSize: 13, marginTop: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span>{data.engagement.name}{mon.enabled ? " · monitoramento contínuo ativo" : ""}</span>
+            {(() => {
+              const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
+              const [lbl, col] = BV[data.engagement.business_value] || BV.medium;
+              return <span className="vbadge" style={{ background: col }} title="Valor de negócio do ativo (Prioritize — Assign value)">◈ Valor: {lbl}</span>;
+            })()}
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>

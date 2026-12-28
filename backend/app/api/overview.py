@@ -70,7 +70,8 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
 
         c = per_client.setdefault(eng.id, {
             "client": eng.client_name, "name": eng.name, "total": 0,
-            "crit_high": 0, "score_sum": 0})
+            "crit_high": 0, "score_sum": 0,
+            "business_value": getattr(eng, "business_value", "medium")})
         c["total"] += 1
         if sev in ("critical", "high"):
             c["crit_high"] += 1
@@ -80,12 +81,19 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
             "category": categorize(f.title, f.service, f.cve_ids),
             "client": eng.client_name, "severity": sev})
 
+    # Peso do valor de negócio (Prioritize "Assign value"): pondera a ordenação
+    # entre clientes — crítico sobe, baixo desce.
+    _VALUE_WEIGHT = {"critical": 1.5, "high": 1.25, "medium": 1.0, "low": 0.75}
     top_clients = sorted(
         [{"client": c["client"], "name": c["name"], "total": c["total"],
           "crit_high": c["crit_high"],
-          "avg_score": round(c["score_sum"] / c["total"], 1) if c["total"] else 0}
+          "avg_score": round(c["score_sum"] / c["total"], 1) if c["total"] else 0,
+          "business_value": c.get("business_value", "medium"),
+          "weighted_score": round(
+              (c["score_sum"] / c["total"] if c["total"] else 0)
+              * _VALUE_WEIGHT.get(c.get("business_value", "medium"), 1.0), 1)}
          for c in per_client.values()],
-        key=lambda x: (x["crit_high"], x["avg_score"]), reverse=True)[:10]
+        key=lambda x: (x["weighted_score"], x["crit_high"]), reverse=True)[:10]
 
     benchmark = build_benchmark(bench_items)
     agg = build_matrix(fd_list)

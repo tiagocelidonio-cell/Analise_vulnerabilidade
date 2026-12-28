@@ -85,6 +85,7 @@ _MIGRATIONS = [
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS fixed_at TIMESTAMPTZ",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS accepted_until TIMESTAMPTZ",
     "ALTER TABLE platform_config ADD COLUMN IF NOT EXISTS sla_days JSONB DEFAULT '{}'::jsonb",
+    "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS business_value VARCHAR DEFAULT 'medium'",
 ]
 
 # Valores novos do enum nativo do Postgres precisam entrar FORA de transacao

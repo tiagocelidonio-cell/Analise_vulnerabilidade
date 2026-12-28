@@ -74,5 +74,8 @@ async def engagement_risk(
     data["sla_soon"] = sla_soon
     data["accept_expired"] = accept_expired
 
-    data["engagement"] = {"id": eng.id, "name": eng.name, "client_name": eng.client_name}
+    data["engagement"] = {
+        "id": eng.id, "name": eng.name, "client_name": eng.client_name,
+        "business_value": getattr(eng, "business_value", "medium"),
+    }
     return data

@@ -93,6 +93,9 @@ class Engagement(Base):
     source_ips: Mapped[str | None] = mapped_column(String, nullable=True)
     # CTEM contínuo: re-scan agendado. Quando ligado, o worker reexecuta o último
     # scan do engagement a cada intervalo, para acompanhar a exposição no tempo.
+    # Valor de negócio do ativo/cliente (Prioritize "Assign value" da Gartner):
+    # low|medium|high|critical. Pondera a priorização entre clientes.
+    business_value: Mapped[str] = mapped_column(String, default="medium")
     monitor_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     monitor_interval_hours: Mapped[int] = mapped_column(Integer, default=168)
     monitor_last_run: Mapped[datetime | None] = mapped_column(

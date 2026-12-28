@@ -50,6 +50,7 @@ class EngagementCreate(BaseModel):
     auto_recon: bool = False
     egress_proxy: str | None = None
     source_ips: str | None = None
+    business_value: str = "medium"
 
 
 class EngagementUpdate(BaseModel):
@@ -64,6 +65,7 @@ class EngagementUpdate(BaseModel):
     auto_recon: bool | None = None
     egress_proxy: str | None = None
     source_ips: str | None = None
+    business_value: str | None = None
 
 
 class EngagementOut(BaseModel):
@@ -82,6 +84,7 @@ class EngagementOut(BaseModel):
     auto_recon: bool = False
     egress_proxy: str | None = None
     source_ips: str | None = None
+    business_value: str = "medium"
     created_at: datetime
 
 

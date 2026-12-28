@@ -133,18 +133,27 @@ export default function Overview() {
         </div>
         <div className="card2">
           <h3>Clientes com maior risco</h3>
+          <div className="muted" style={{ fontSize: 12, marginTop: -6, marginBottom: 8 }}>
+            Ordenado por risco ponderado pelo valor de negócio do ativo (Prioritize).
+          </div>
           <table className="t">
-            <thead><tr><th>Cliente</th><th>Achados</th><th>Crít/Alto</th><th>Score</th></tr></thead>
+            <thead><tr><th>Cliente</th><th>Valor</th><th>Achados</th><th>Crít/Alto</th><th>Score</th><th>Ponderado</th></tr></thead>
             <tbody>
-              {d.top_clients.map((c, i) => (
-                <tr key={i}>
-                  <td><b>{c.client}</b></td>
-                  <td className="mono">{c.total}</td>
-                  <td className="mono" style={{ color: c.crit_high ? "#b91c1c" : "inherit" }}>{c.crit_high}</td>
-                  <td className="mono">{c.avg_score}</td>
-                </tr>
-              ))}
-              {d.top_clients.length === 0 && <tr><td colSpan={4} className="muted">Sem dados.</td></tr>}
+              {d.top_clients.map((c, i) => {
+                const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
+                const [lbl, col] = BV[c.business_value] || BV.medium;
+                return (
+                  <tr key={i}>
+                    <td><b>{c.client}</b></td>
+                    <td><span className="vbadge" style={{ background: col }}>{lbl}</span></td>
+                    <td className="mono">{c.total}</td>
+                    <td className="mono" style={{ color: c.crit_high ? "#b91c1c" : "inherit" }}>{c.crit_high}</td>
+                    <td className="mono muted">{c.avg_score}</td>
+                    <td className="mono"><b>{c.weighted_score != null ? c.weighted_score : c.avg_score}</b></td>
+                  </tr>
+                );
+              })}
+              {d.top_clients.length === 0 && <tr><td colSpan={6} className="muted">Sem dados.</td></tr>}
             </tbody>
           </table>
         </div>

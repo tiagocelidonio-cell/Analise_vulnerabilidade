@@ -5,7 +5,16 @@ import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
 import Assets from "./Assets.jsx";
 import Remediation from "./Remediation.jsx";
+import Cycle from "./Cycle.jsx";
 import Documents from "./Documents.jsx";
+// Valor de negócio do ativo (Prioritize "Assign value" da Gartner).
+const BUSINESS_VALUE = [
+  { k: "critical", l: "Crítico", c: "#7f1d1d" },
+  { k: "high", l: "Alto", c: "#b91c1c" },
+  { k: "medium", l: "Médio", c: "#c2410c" },
+  { k: "low", l: "Baixo", c: "#15803d" },
+];
+const bvMeta = (k) => BUSINESS_VALUE.find((v) => v.k === k) || BUSINESS_VALUE[2];
 import Topology from "./Topology.jsx";
 import ToolForm from "./ToolForm.jsx";
 import { FLAT_TOOLS } from "./tools.js";
@@ -943,7 +952,17 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
           </h2>
           <p className="muted">{engagement.client_name} · {engagement.scope.join(", ") || "sem escopo"}</p>
         </div>
-        <div className="row">
+        <div className="row" style={{ gap: 8, alignItems: "center" }}>
+          <label className="muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}
+            title="Valor de negócio do ativo (Prioritize — Assign value). Pondera a priorização entre clientes.">
+            <span className="vbadge" style={{ background: bvMeta(engagement.business_value).c }}>
+              ◈ Valor</span>
+            <select value={engagement.business_value || "medium"}
+              onChange={(e) => api.updateEngagement(engagement.id, { business_value: e.target.value }).then(onUpdated)}
+              style={{ padding: "4px 8px", fontSize: 13 }}>
+              {BUSINESS_VALUE.map((v) => <option key={v.k} value={v.k}>{v.l}</option>)}
+            </select>
+          </label>
           <button className="btn" onClick={() => setEditingScope(!editingScope)}>Editar escopo</button>
         </div>
       </div>
@@ -1455,6 +1474,9 @@ export default function App() {
           <button className={`navbtn ${view === "netlookup" ? "active" : ""}`} title="Rede / DNS"
             onClick={() => { setView("netlookup"); setSelected(null); }}>
             <span className="ni">🌐</span><span className="nl">Rede / DNS</span></button>
+          <button className={`navbtn ${view === "cycle" ? "active" : ""}`} title="Ciclo de gestão de vulnerabilidades"
+            onClick={() => { setView("cycle"); setSelected(null); }}>
+            <span className="ni">🔄</span><span className="nl">Ciclo</span></button>
         </nav>
         <div className="clientshead">{isEmpresa ? "Clientes" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>
         <div className="list">
@@ -1476,6 +1498,7 @@ export default function App() {
         {curView === "overview" && <Overview />}
         {curView === "reports" && <Reports me={user} />}
         {curView === "netlookup" && <NetLookup />}
+        {curView === "cycle" && <Cycle />}
         {curView === "admin" && isAdmin && <Admin me={user} appMode={appMode} />}
         {curView === "client" && selected && (
           <EngagementView key={selected.id} engagement={selected}
