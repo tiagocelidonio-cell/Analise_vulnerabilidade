@@ -480,6 +480,12 @@ def test_risk_program_metrics():
         # O campo fixed_at existe no modelo (migração ADD COLUMN).
         from app.models import Finding
         check("modelo Finding tem fixed_at", hasattr(Finding, "fixed_at"))
+
+        # Onda B: rota de atualização em lote (fila de remediação) registrada.
+        import app.main as _m
+        paths = {getattr(r, "path", "") for r in _m.app.routes}
+        check("rota bulk de remediação registrada",
+              "/engagements/{engagement_id}/findings/bulk" in paths)
     except Exception as ex:  # noqa: BLE001
         check("métricas de risco importam", False, repr(ex))
 

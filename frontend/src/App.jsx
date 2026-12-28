@@ -4,6 +4,7 @@ import { branding, onBrandingChange, fmtDate, fmtDateTime } from "./branding.js"
 import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
 import Assets from "./Assets.jsx";
+import Remediation from "./Remediation.jsx";
 import Documents from "./Documents.jsx";
 import Topology from "./Topology.jsx";
 import ToolForm from "./ToolForm.jsx";
@@ -907,6 +908,8 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
           onClick={() => setTab("assets")}>Ativos</button>
         <button className={`tab ${tab === "ops" ? "active" : ""}`}
           onClick={() => setTab("ops")}>Achados</button>
+        <button className={`tab ${tab === "remed" ? "active" : ""}`}
+          onClick={() => setTab("remed")}>Remediação</button>
         <button className={`tab ${tab === "topo" ? "active" : ""}`}
           onClick={() => setTab("topo")}>Topologia</button>
         <button className={`tab ${tab === "docs" ? "active" : ""}`}
@@ -919,6 +922,7 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
       {tab === "agent" && <AgentPanel engagement={engagement} onUpdated={onUpdated}
         onRan={() => { setTab("ops"); refresh(); }} />}
       {tab === "assets" && <Assets engagement={engagement} onUpdated={onUpdated} />}
+      {tab === "remed" && <Remediation engagement={engagement} />}
       {tab === "topo" && <Topology engagement={engagement}
         onScanStarted={() => { setTab("ops"); refresh(); }} />}
       {tab === "docs" && <Documents engagement={engagement} />}

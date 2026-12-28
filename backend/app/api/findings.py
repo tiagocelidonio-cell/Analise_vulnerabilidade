@@ -371,6 +371,40 @@ async def delete_findings(
     return {"deleted": len(rows)}
 
 
+class BulkUpdateBody(BaseModel):
+    ids: list[str]
+    status: str | None = None
+    assignee: str | None = None  # "" limpa o responsável; None = não mexe
+
+
+@router.post("/engagements/{engagement_id}/findings/bulk")
+async def bulk_update_findings(
+    body: BulkUpdateBody,
+    eng: Engagement = Depends(require_engagement_access),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Aplica status e/ou responsavel a varios achados de uma vez (fila de
+    remediacao). So mexe nos achados deste cliente."""
+    if not body.ids:
+        return {"updated": 0}
+    rows = list(await session.scalars(
+        select(Finding).where(
+            Finding.engagement_id == eng.id, Finding.id.in_(body.ids))))
+    now = datetime.now(timezone.utc)
+    for f in rows:
+        if body.status is not None and body.status in FINDING_STATUSES:
+            f.status = body.status
+            if body.status == "fixed":
+                f.fixed_at = now
+            elif body.status in ("open", "confirmed", "in_progress"):
+                f.fixed_at = None
+        if body.assignee is not None:
+            f.assignee = body.assignee.strip() or None
+    if rows:
+        await session.commit()
+    return {"updated": len(rows)}
+
+
 @router.get("/engagements/{engagement_id}/findings", response_model=list[FindingOut])
 async def list_findings(
     severity: str | None = None,

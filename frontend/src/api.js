@@ -123,6 +123,7 @@ export const api = {
   deleteScan: (sid, delFindings = false) => req(`/scans/${sid}?delete_findings=${delFindings}`, { method: "DELETE" }),
   deleteFindings: (id, ids) => req(`/engagements/${id}/findings/delete`, { method: "POST", body: JSON.stringify({ ids }) }),
   updateFinding: (fid, body) => req(`/findings/${fid}`, { method: "PATCH", body: JSON.stringify(body) }),
+  bulkUpdateFindings: (id, body) => req(`/engagements/${id}/findings/bulk`, { method: "POST", body: JSON.stringify(body) }),
   reenrichCves: (id) => req(`/engagements/${id}/reenrich-cves`, { method: "POST" }),
   credSurfaces: (id) => req(`/engagements/${id}/cred-surfaces`),
   smartWordlist: (id) => req(`/engagements/${id}/smart-wordlist`, { method: "POST" }),
