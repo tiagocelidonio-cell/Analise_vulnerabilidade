@@ -282,6 +282,56 @@ def test_access_mode():
         check("fase 7 importa", False, repr(e))
 
 
+def test_sqli_boolean_guard():
+    section("4f. SQLi booleano — guards contra falso-positivo")
+    try:
+        import asyncio
+        from urllib.parse import urlparse, parse_qs
+        from app.exploitation import webscan as W
+
+        class FakeCli:
+            def __init__(self, resp):
+                self.resp = resp  # fn(val) -> (status, body) | None
+
+            async def get(self, url):
+                val = (parse_qs(urlparse(url).query).get("keyword") or [""])[0]
+                return self.resp(val)
+
+        def run(resp):
+            found = []
+            asyncio.run(W._test_get_param(
+                FakeCli(resp), "h", "http://h/api?keyword=1", "keyword",
+                found, set(), want_xss=False, want_sqli=True))
+            return found
+
+        BASE, TRUE, FALSE = "P" * 1306, "P" * 1306, "P" * 30
+
+        def real(val):
+            if "'1'='2" in val or "'7'='8" in val:
+                return (200, FALSE)        # falso: zero linhas
+            if "'1'='1" in val or "'7'='7" in val:
+                return (200, TRUE)         # verdadeiro ≈ base
+            return (200, BASE)
+
+        def parking(val):
+            if "'1'='2" in val or "'7'='8" in val:
+                return (200, "x" * 29)     # infra responde minúsculo ao "falso"
+            return (200, "Domínio não encontrado!")   # base = página de erro
+
+        def flaky(val):
+            if "'1'='2" in val:
+                return (200, FALSE)        # 1º par parece injeção...
+            if "'1'='1" in val or "'7'='7" in val or "'7'='8" in val:
+                return (200, TRUE)         # ...mas 2º par não reproduz o "falso"
+            return (200, BASE)
+
+        check("injeção real confirma", len(run(real)) == 1)
+        check("página de estacionamento NÃO confirma", len(run(parking)) == 0)
+        check("diferença não reproduzível NÃO confirma", len(run(flaky)) == 0)
+    except Exception as e:  # noqa: BLE001
+        check("guard sqli importa", False, repr(e))
+
+
 def test_netinfo():
     section("4. Fingerprints de rede (netinfo)")
     try:
@@ -507,6 +557,7 @@ def main():
     test_orchestrator()
     test_ctem()
     test_access_mode()
+    test_sqli_boolean_guard()
     test_credscan_logic()
     test_netinfo()
     test_report()
