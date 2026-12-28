@@ -709,7 +709,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
   );
 }
 
-function EngagementView({ engagement, onDeleted, onUpdated }) {
+function EngagementView({ engagement, onDeleted, onUpdated, initialTab }) {
   const [scans, setScans] = useState([]);
   const [findings, setFindings] = useState([]);
   const [editingScope, setEditingScope] = useState(false);
@@ -900,7 +900,7 @@ function EngagementView({ engagement, onDeleted, onUpdated }) {
     return () => { alive = false; clearInterval(t); };
   }, []);
 
-  const [tab, setTab] = useState("dashboard");
+  const [tab, setTab] = useState(initialTab || "dashboard");
 
   // Sempre que entrar na aba Achados, recarrega (garante que o scan recem
   // iniciado apareca).
@@ -1298,6 +1298,7 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [appMode, setAppMode] = useState("consultoria"); // Fase 7: consultoria | empresa
   const [engagements, setEngagements] = useState([]);
+  const [openTab, setOpenTab] = useState(null); // aba inicial ao abrir via cockpit do Ciclo
   const [selected, setSelected] = useState(null);
   const [view, setView] = useState("overview"); // overview | client | admin
   const [error, setError] = useState("");
@@ -1501,14 +1502,17 @@ export default function App() {
         {curView === "overview" && <Overview mode={appMode} />}
         {curView === "reports" && <Reports me={user} />}
         {curView === "netlookup" && <NetLookup />}
-        {curView === "cycle" && <Cycle />}
+        {curView === "cycle" && (
+          <Cycle mode={appMode} engagements={engagements}
+            onOpen={(eng, tab) => { setSelected(eng); setOpenTab(tab || "dashboard"); setView("client"); }} />
+        )}
         {curView === "admin" && isAdmin && <Admin me={user} appMode={appMode} />}
         {curView === "client" && selected && (
-          <EngagementView key={selected.id} engagement={selected}
+          <EngagementView key={selected.id} engagement={selected} initialTab={openTab}
             onDeleted={() => { setSelected(null); setView("overview"); load(); }}
             onUpdated={(e) => { setSelected(e); load(); }} />
         )}
-        {curView === "client" && !selected && <div className="empty">Selecione um cliente.</div>}
+        {curView === "client" && !selected && <div className="empty">Selecione {isEmpresa ? "uma unidade de negócio" : "um cliente"}.</div>}
       </main>
       </div>
 
