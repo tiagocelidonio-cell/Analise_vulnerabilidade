@@ -131,6 +131,7 @@ export const api = {
   agentPlan: (id) => req(`/engagements/${id}/agent/plan`),
   listFindings: (id) => req(`/engagements/${id}/findings`),
   risk: (id) => req(`/engagements/${id}/risk`),
+  rootCauses: (id) => req(`/engagements/${id}/root-causes`),
   assets: (id) => req(`/engagements/${id}/assets`),
   surface: (id) => req(`/engagements/${id}/surface`),
   topology: (id) => req(`/engagements/${id}/topology`),

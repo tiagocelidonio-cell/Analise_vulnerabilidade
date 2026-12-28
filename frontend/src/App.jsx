@@ -5,6 +5,7 @@ import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
 import Assets from "./Assets.jsx";
 import Remediation from "./Remediation.jsx";
+import RootCause from "./RootCause.jsx";
 import Cycle, { CycleCockpit } from "./Cycle.jsx";
 import Documents from "./Documents.jsx";
 import { terms } from "./terms.js";
@@ -924,6 +925,8 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           onClick={() => setTab("ops")}>Achados</button>
         <button className={`tab ${tab === "remed" ? "active" : ""}`}
           onClick={() => setTab("remed")}>Remediação</button>
+        <button className={`tab ${tab === "rootcause" ? "active" : ""}`}
+          onClick={() => setTab("rootcause")}>Causa-raiz</button>
         <button className={`tab ${tab === "topo" ? "active" : ""}`}
           onClick={() => setTab("topo")}>Topologia</button>
         <button className={`tab ${tab === "docs" ? "active" : ""}`}
@@ -938,6 +941,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
         onRan={() => { setTab("ops"); refresh(); }} />}
       {tab === "assets" && <Assets engagement={engagement} onUpdated={onUpdated} />}
       {tab === "remed" && <Remediation engagement={engagement} />}
+      {tab === "rootcause" && <RootCause engagement={engagement} onOpen={(t) => setTab(t)} />}
       {tab === "topo" && <Topology engagement={engagement}
         onScanStarted={() => { setTab("ops"); refresh(); }} />}
       {tab === "docs" && <Documents engagement={engagement} />}

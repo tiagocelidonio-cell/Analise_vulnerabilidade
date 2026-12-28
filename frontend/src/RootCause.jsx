@@ -1,0 +1,92 @@
+import React, { useEffect, useState, useCallback } from "react";
+import { api } from "./api.js";
+
+// Causa-raiz (etapa Improve): agrupa achados pela mesma origem para corrigir
+// uma vez e resolver vários. Vem ordenado do backend pelo que mais rende.
+const SEV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#a16207"], info: ["Info", "#64748b"] };
+
+export default function RootCause({ engagement, onOpen }) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState("");
+  const [open, setOpen] = useState(new Set());
+
+  const load = useCallback(async () => {
+    setErr(""); setD(null);
+    try { setD(await api.rootCauses(engagement.id)); } catch (e) { setErr(e.message); }
+  }, [engagement.id]);
+  useEffect(() => { load(); }, [load]);
+
+  const toggle = (k) => setOpen((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
+
+  if (err) return <div className="err" style={{ margin: "12px 0" }}>{err}</div>;
+  if (!d) return <p className="muted" style={{ marginTop: 16 }}>Agrupando por causa-raiz…</p>;
+
+  const maxF = Math.max(1, ...d.groups.map((g) => g.findings));
+
+  return (
+    <div style={{ marginTop: 6 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: 19 }}>Causa-raiz</h2>
+          <div className="muted" style={{ fontSize: 13, marginTop: 3 }}>
+            Corrija uma vez, resolva vários — {d.total_findings} achados em <b>{d.total_groups}</b> causa(s).
+          </div>
+        </div>
+        <button className="btn" onClick={load}>Atualizar</button>
+      </div>
+
+      {d.groups.length === 0 && <p className="muted">Sem achados para agrupar ainda.</p>}
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {d.groups.map((g) => {
+          const sv = SEV[g.worst_severity] || SEV.info;
+          const isOpen = open.has(g.key);
+          return (
+            <div key={g.key} className="card2" style={{ padding: "12px 14px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+                <div style={{ flex: 1, minWidth: 220 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span className="sevpill" style={{ background: g.kind === "cve" ? "#0d9488" : "#475569", fontSize: 10 }}>
+                      {g.kind === "cve" ? "CVE" : "Categoria"}</span>
+                    <b style={{ fontSize: 14 }}>{g.label}</b>
+                    <span className="sevpill" style={{ background: sv[1], fontSize: 10 }}>{sv[0]}</span>
+                  </div>
+                  <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{g.hint}</div>
+                </div>
+                <div style={{ textAlign: "right", minWidth: 150 }}>
+                  <div className="mono" style={{ fontSize: 20, fontWeight: 800 }}>
+                    {g.findings} <span className="muted" style={{ fontSize: 12, fontWeight: 400 }}>achados</span>
+                  </div>
+                  <div className="muted" style={{ fontSize: 12 }}>
+                    {g.assets} ativo(s) · {g.open > 0 ? <b style={{ color: "#c2410c" }}>{g.open} aberto(s)</b> : "0 abertos"}
+                  </div>
+                  <div className="bartrack" style={{ marginTop: 6, width: 150, marginLeft: "auto" }}>
+                    <div className="barfill" style={{ width: `${(g.findings / maxF) * 100}%`, background: sv[1] }} />
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                <button className="btn" style={{ padding: "4px 10px", fontSize: 12 }} onClick={() => toggle(g.key)}>
+                  {isOpen ? "Ocultar ativos" : `Ver ${g.assets} ativo(s)`}
+                </button>
+                {onOpen && (
+                  <button className="btn" style={{ padding: "4px 10px", fontSize: 12 }} onClick={() => onOpen("remed")}>
+                    Abrir na Remediação →
+                  </button>
+                )}
+              </div>
+              {isOpen && (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+                  {g.targets.map((t) => (
+                    <span key={t} className="mono" style={{ fontSize: 12, background: "var(--bg)", border: "1px solid var(--line)", borderRadius: 7, padding: "2px 8px" }}>{t}</span>
+                  ))}
+                  {g.assets > g.targets.length && <span className="muted" style={{ fontSize: 12 }}>+{g.assets - g.targets.length}…</span>}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -35,6 +35,7 @@ from app.api import (
     postexploit,
     reports,
     risk,
+    rootcause,
     scans,
     surface,
     topology,
@@ -112,6 +113,7 @@ app.include_router(scans.router, dependencies=_auth)
 app.include_router(findings.router, dependencies=_auth)
 app.include_router(reports.router, dependencies=_auth)
 app.include_router(risk.router, dependencies=_auth)
+app.include_router(rootcause.router, dependencies=_auth)
 app.include_router(exploit.router, dependencies=_auth)
 app.include_router(overview.router, dependencies=_auth)
 app.include_router(postexploit.router, dependencies=_auth)

@@ -125,7 +125,7 @@ export function CycleCockpit({ engagement, onOpen }) {
                 { label: "Abertos a revalidar", value: openCount, strong: true },
                 { label: "Vencendo em breve", value: risk.sla_soon, color: risk.sla_soon ? "#b45309" : "var(--text)" },
               ]} />
-            <Stage title="Improve" actionLabel="Dashboard" onAction={() => go("dashboard")}
+            <Stage title="Improve" actionLabel="Causa-raiz" onAction={() => go("rootcause")}
               kpis={[
                 { label: "MTTR", value: risk.mttr_days == null ? "—" : `${risk.mttr_days}d`, strong: true },
                 { label: "Dentro do prazo", value: `${noPrazo}%`, color: noPrazo >= 75 ? "#15803d" : noPrazo >= 50 ? "#d97706" : "#b91c1c" },
