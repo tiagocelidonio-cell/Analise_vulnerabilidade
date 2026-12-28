@@ -1480,12 +1480,6 @@ export default function App() {
           <button className={`navbtn ${view === "overview" ? "active" : ""}`} title="Visão geral"
             onClick={() => { setView("overview"); setSelected(null); }}>
             <span className="ni">▦</span><span className="nl">Visão geral</span></button>
-          <button className={`navbtn ${view === "reports" ? "active" : ""}`} title="Relatório"
-            onClick={() => { setView("reports"); setSelected(null); }}>
-            <span className="ni">🗎</span><span className="nl">Relatório</span></button>
-          <button className={`navbtn ${view === "netlookup" ? "active" : ""}`} title="Rede / DNS"
-            onClick={() => { setView("netlookup"); setSelected(null); }}>
-            <span className="ni">🌐</span><span className="nl">Rede / DNS</span></button>
           {isEmpresa && (
             <button className={`navbtn ${view === "cycle" ? "active" : ""}`} title="Ciclo de gestão — carteira consolidada"
               onClick={() => { setView("cycle"); setSelected(null); }}>
@@ -1509,11 +1503,11 @@ export default function App() {
         )}
       </aside>
       <main className="main">
-        {curView === "overview" && <Overview mode={appMode} />}
-        {curView === "reports" && <Reports me={user} />}
+        {curView === "overview" && <Overview mode={appMode} onReport={() => { setView("reports"); setSelected(null); }} />}
+        {curView === "reports" && <Reports me={user} onBack={() => setView("overview")} />}
         {curView === "netlookup" && <NetLookup />}
         {curView === "cycle" && isEmpresa && <Cycle mode={appMode} />}
-        {curView === "cycle" && !isEmpresa && <Overview mode={appMode} />}
+        {curView === "cycle" && !isEmpresa && <Overview mode={appMode} onReport={() => { setView("reports"); setSelected(null); }} />}
         {curView === "admin" && isAdmin && <Admin me={user} appMode={appMode} />}
         {curView === "client" && selected && (
           <EngagementView key={selected.id} engagement={selected} initialTab={openTab} mode={appMode}

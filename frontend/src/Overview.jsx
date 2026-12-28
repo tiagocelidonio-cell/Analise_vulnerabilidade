@@ -60,7 +60,7 @@ function SevDonut({ dist, total }) {
   );
 }
 
-export default function Overview({ mode }) {
+export default function Overview({ mode, onReport }) {
   const T = terms(mode);
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
@@ -102,6 +102,7 @@ export default function Overview({ mode }) {
           <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Consolidação de risco e benchmarking da base</div>
         </div>
         <div className="row" style={{ gap: 8 }}>
+          {onReport && <button className="btn primary" onClick={onReport}>🗎 Gerar relatório</button>}
           <button className="btn" onClick={() => { load(); loadCve(); }}>Atualizar</button>
         </div>
       </div>

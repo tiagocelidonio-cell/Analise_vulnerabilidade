@@ -4,7 +4,7 @@ import { downloadCsv } from "./csv.js";
 import { fmtDateTime } from "./branding.js";
 
 // Tela de Relatórios: relatório consolidado (PDF/preview) + exportações CSV.
-export default function Reports({ me }) {
+export default function Reports({ me, onBack }) {
   const isAdmin = me?.role === "admin";
   const scopeLabel = isAdmin ? "todos os clientes" : "meus clientes";
   const [d, setD] = useState(null);
@@ -84,14 +84,17 @@ export default function Reports({ me }) {
 
   return (
     <div>
-      <div className="head"><div>
-        <h2>Relatórios</h2>
-        <p className="muted">
-          Consolidação e exportação de dados — {isAdmin
-            ? "de todos os clientes da plataforma."
-            : "dos clientes que você cadastrou."}
-        </p>
-      </div></div>
+      <div className="head">
+        <div>
+          {onBack && <button className="btn" style={{ marginBottom: 8, padding: "3px 10px" }} onClick={onBack}>← Visão geral</button>}
+          <h2>Relatórios</h2>
+          <p className="muted">
+            Consolidação e exportação de dados — {isAdmin
+              ? "de todos os clientes da plataforma."
+              : "dos clientes que você cadastrou."}
+          </p>
+        </div>
+      </div>
 
       <div className="card" style={{ maxWidth: 680 }}>
         <h3>Relatório consolidado ({scopeLabel})</h3>
