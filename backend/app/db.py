@@ -82,6 +82,7 @@ _MIGRATIONS = [
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS signature VARCHAR DEFAULT ''",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS times_seen INTEGER DEFAULT 1",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ",
+    "ALTER TABLE findings ADD COLUMN IF NOT EXISTS fixed_at TIMESTAMPTZ",
 ]
 
 # Valores novos do enum nativo do Postgres precisam entrar FORA de transacao

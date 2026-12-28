@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { api } from "./api.js";
-import CustomDashboard from "./CustomDashboard.jsx";
 import { captureTopologyPng } from "./topoImage.js";
 
 // Cor da celula/nivel conforme o score (prob x impacto), 1..25.
@@ -11,6 +10,13 @@ function scoreColor(score) {
   if (score >= 5) return "#a16207";  // moderado
   return "#15803d";                  // baixo
 }
+function scoreLabel(s) {
+  if (s >= 20) return "Crítico";
+  if (s >= 15) return "Alto";
+  if (s >= 10) return "Elevado";
+  if (s >= 5) return "Moderado";
+  return "Baixo";
+}
 const LEVELS = [
   { key: "critico", label: "Crítico", color: "#7f1d1d" },
   { key: "alto", label: "Alto", color: "#b91c1c" },
@@ -18,6 +24,16 @@ const LEVELS = [
   { key: "moderado", label: "Moderado", color: "#a16207" },
   { key: "baixo", label: "Baixo", color: "#15803d" },
 ];
+// Ciclo de vida do achado (espelha FINDING_STATUS do App.jsx).
+const STATUS = [
+  { k: "open", l: "Aberto", c: "#c2410c" },
+  { k: "confirmed", l: "Confirmado", c: "#b91c1c" },
+  { k: "in_progress", l: "Em correção", c: "#1c476b" },
+  { k: "fixed", l: "Corrigido", c: "#15803d" },
+  { k: "accepted", l: "Risco aceito", c: "#6b7280" },
+  { k: "false_positive", l: "Falso-positivo", c: "#94a3b8" },
+];
+const STATUS_MAP = Object.fromEntries(STATUS.map((s) => [s.k, s]));
 
 function RiskMatrix({ matrix }) {
   // matrix[prob-1][impact-1] = contagem. Probabilidade cresce para cima.
@@ -51,6 +67,84 @@ function RiskMatrix({ matrix }) {
       </table>
       <div className="axisX">Impacto →</div>
     </div>
+  );
+}
+
+// --- KPI (tile de indicador, com medidor opcional) ---
+function Kpi({ label, value, sub, color, tag, tagColor, gauge }) {
+  return (
+    <div className="kcard">
+      {gauge != null && (
+        <div className="gauge" style={{ "--p": Math.max(0, Math.min(100, gauge)), "--gc": color }}>
+          <b style={{ color }}>{value}</b>
+        </div>
+      )}
+      <div className="kl">{label}</div>
+      <div className="kn" style={{ color: color || "var(--text)" }}>{value}</div>
+      {sub && <div className="ks">{sub}</div>}
+      {tag && <span className="ktag" style={{ background: (tagColor || "#7f1d1d") + "22", color: tagColor || "#b91c1c" }}>{tag}</span>}
+    </div>
+  );
+}
+
+// --- Rosca de distribuição por nível de risco ---
+function Donut({ byLevel, total }) {
+  let acc = 0;
+  const segs = [];
+  for (const l of LEVELS) {
+    const n = byLevel[l.key] || 0;
+    if (!n || !total) continue;
+    const start = (acc / total) * 360;
+    acc += n;
+    const end = (acc / total) * 360;
+    segs.push(`${l.color} ${start.toFixed(1)}deg ${end.toFixed(1)}deg`);
+  }
+  const bg = segs.length ? `conic-gradient(${segs.join(",")})` : "var(--line)";
+  return (
+    <div className="donutwrap">
+      <div className="donut" style={{ background: bg }}>
+        <div className="ctr"><b>{total}</b><span>Achados</span></div>
+      </div>
+      <div className="leg">
+        {LEVELS.map((l) => {
+          const n = byLevel[l.key] || 0;
+          const pct = total ? Math.round((n / total) * 100) : 0;
+          return (
+            <div key={l.key} className="lr">
+              <i style={{ background: l.color }} />
+              <span className="nm">{l.label}</span>
+              <span className="ct">{n}</span>
+              <span className="pc">{pct}%</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// --- Área de tendência de exposição (SVG) ---
+function TrendArea({ points }) {
+  const W = 600, H = 120, pad = 6;
+  const n = points.length;
+  const max = Math.max(1, ...points);
+  const xs = (i) => (n > 1 ? (i / (n - 1)) * W : W / 2);
+  const ys = (v) => H - pad - (v / max) * (H - pad * 2);
+  const line = points.map((v, i) => `${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(" ");
+  const area = `0,${H} ${line} ${W},${H}`;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"
+      style={{ width: "100%", height: 130, display: "block" }}>
+      <defs>
+        <linearGradient id="trendfill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
+      <polygon points={area} fill="url(#trendfill)" />
+      <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth="2"
+        vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -160,7 +254,6 @@ export default function Dashboard({ engagement }) {
   const ch = trend?.changed;
   const mon = trend?.monitor || { enabled: false, interval_hours: 168 };
   const expVal = (s) => ((s.counts.exposure || {}).confirmado || 0) + ((s.counts.exposure || {}).exposto || 0);
-  const maxExp = Math.max(1, ...snaps.map(expVal));
   const delta = (n, bad = true) => {
     if (!n) return <span className="muted">0</span>;
     const up = n > 0;
@@ -168,192 +261,221 @@ export default function Dashboard({ engagement }) {
     return <span style={{ color, fontWeight: 700 }}>{up ? "+" : ""}{n}</span>;
   };
 
-  const widgets = [
-    {
-      id: "ctem", title: "Tendência de exposição", wide: true, node: (
+  const openCount = data.open_count ?? data.total;
+  const unassigned = data.unassigned ?? 0;
+  const mttr = data.mttr_days;
+  const statusDist = data.status_dist || {};
+  const maxStatus = Math.max(1, ...STATUS.map((s) => statusDist[s.k] || 0));
+  const trendPts = snaps.slice(-16).map(expVal);
+
+  return (
+    <div className="dashwrap">
+      {msg && <div className="err">{msg}</div>}
+      {cfgOpen && <ReportConfig engagement={engagement} onClose={() => setCfgOpen(false)} />}
+
+      {/* Cabeçalho */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
         <div>
+          <h1 style={{ margin: 0, fontSize: 24 }}>Painel de risco — {data.engagement.client_name}</h1>
+          <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
+            {data.engagement.name}{mon.enabled ? " · monitoramento contínuo ativo" : ""}
+          </div>
+        </div>
+        <div className="row" style={{ gap: 8 }}>
+          <button className="btn" onClick={load}>Atualizar</button>
+          <button className="btn primary" onClick={() => setCfgOpen(true)}>📄 Gerar relatório</button>
+        </div>
+      </div>
+
+      {/* Faixa de KPIs */}
+      <div className="dgrid">
+        <Kpi label="Score de risco" value={data.avg_score} color={scoreColor(data.avg_score)}
+          gauge={(data.avg_score / 25) * 100} tag={scoreLabel(data.avg_score)} tagColor={scoreColor(data.avg_score)} />
+        <Kpi label="Achados abertos" value={openCount} sub={`de ${data.total} no total`} />
+        <Kpi label="Crítico + alto" value={critAlto} color={critAlto ? "#b91c1c" : undefined}
+          sub={data.total ? `${Math.round((critAlto / data.total) * 100)}% do total` : "—"} />
+        <Kpi label="Explorados (KEV)" value={data.kev_count} color={data.kev_count ? "#7f1d1d" : undefined}
+          tag={data.kev_count ? "exploração ativa" : undefined} tagColor="#b91c1c" />
+        <Kpi label="MTTR" value={mttr != null ? `${mttr}d` : "—"}
+          sub={mttr != null ? "tempo médio de correção" : "sem correções ainda"} />
+        <Kpi label="Sem responsáveis" value={unassigned} color={unassigned ? "#c2410c" : "#15803d"}
+          sub={unassigned ? "atribuir dono" : "tudo atribuído"} />
+      </div>
+
+      {/* Rosca + tendência */}
+      <div className="dpanels">
+        <div className="card2">
+          <h3>Distribuição por nível de risco</h3>
+          <Donut byLevel={data.by_level} total={data.total} />
+        </div>
+        <div className="card2">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <label className="check" style={{ fontSize: 13 }}>
-              <input type="checkbox" checked={!!mon.enabled} onChange={(e) => setMon({ enabled: e.target.checked })} />
-              Monitoramento contínuo
-            </label>
-            <div className="row" style={{ gap: 8, alignItems: "center" }}>
-              <span className="muted" style={{ fontSize: 12 }}>Reavaliar a cada</span>
+            <h3 style={{ margin: 0 }}>Tendência de exposição</h3>
+            <div className="row" style={{ gap: 10, alignItems: "center" }}>
+              <label className="check" style={{ fontSize: 12 }}>
+                <input type="checkbox" checked={!!mon.enabled} onChange={(e) => setMon({ enabled: e.target.checked })} />
+                Monitoramento
+              </label>
               <select value={mon.interval_hours} onChange={(e) => setMon({ interval_hours: parseInt(e.target.value, 10) })}
-                style={{ width: "auto", padding: "4px 8px", fontSize: 13 }}>
+                style={{ width: "auto", padding: "4px 8px", fontSize: 12 }}>
                 <option value={24}>24 h</option><option value={72}>3 dias</option>
                 <option value={168}>7 dias</option><option value={720}>30 dias</option>
               </select>
             </div>
           </div>
           {ch && !ch.first && (
-            <div className="row" style={{ gap: 20, marginTop: 12, flexWrap: "wrap", fontSize: 14 }}>
-              <span>Confirmado+Exposto: {delta(ch.expostos_criticos)}</span>
+            <div className="row" style={{ gap: 16, marginTop: 10, flexWrap: "wrap", fontSize: 13 }}>
+              <span>Exposto/confirmado: {delta(ch.expostos_criticos)}</span>
               <span>Críticos: {delta(ch.criticos)}</span>
-              <span>Confirmados: {delta(ch.confirmado)}</span>
               <span>Total: {delta(ch.total)}</span>
-              <span className="muted" style={{ fontSize: 12 }}>desde o ciclo anterior</span>
+              <span className="muted" style={{ fontSize: 11 }}>desde o ciclo anterior</span>
             </div>
           )}
-          {snaps.length >= 2 ? (
-            <div className="row" style={{ alignItems: "flex-end", gap: 6, height: 90, marginTop: 14 }}>
-              {snaps.slice(-16).map((s, i) => (
-                <div key={i} title={`${new Date(s.at).toLocaleDateString()} · exposto/confirmado: ${expVal(s)}`}
-                  style={{ flex: 1, background: "var(--accent)", opacity: 0.85, borderRadius: "3px 3px 0 0",
-                    height: `${Math.max(4, (expVal(s) / maxExp) * 86)}px` }} />
-              ))}
+          {trendPts.length >= 2 ? (
+            <div style={{ marginTop: 12 }}>
+              <TrendArea points={trendPts} />
+              <div className="row" style={{ justifyContent: "space-between", fontSize: 11 }} >
+                <span className="muted">há {trendPts.length} ciclos</span>
+                <span className="muted">agora</span>
+              </div>
             </div>
           ) : (
-            <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>
+            <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>
               A tendência aparece após o segundo ciclo. Ligue o monitoramento para acompanhar a exposição no tempo.
             </p>
           )}
         </div>
-      ),
-    },
-    {
-      id: "surface", title: "Superfície de ataque", wide: true, node: (
-        <div className="kpis" style={{ margin: 0, flexWrap: "wrap" }}>
-          <div className="kpi"><div className="n">{sc.domains ?? "—"}</div><div className="l">DOMÍNIOS</div></div>
-          <div className="kpi"><div className="n">{sc.subdomains ?? "—"}</div><div className="l">SUBDOMÍNIOS</div></div>
-          <div className="kpi"><div className="n">{sc.ips ?? "—"}</div><div className="l">IPs</div></div>
-          <div className="kpi"><div className="n">{sc.services ?? "—"}</div><div className="l">SERVIÇOS</div></div>
-          <div className="kpi"><div className="n">{sc.web_services ?? "—"}</div><div className="l">SERVIÇOS WEB</div></div>
-          <div className="kpi"><div className="n">{sc.emails ?? "—"}</div><div className="l">E-MAILS</div></div>
+      </div>
+
+      {/* Status do ciclo de vida + matriz */}
+      <div className="dpanels" style={{ gridTemplateColumns: "1.05fr 1.6fr" }}>
+        <div className="card2">
+          <h3>Ciclo de vida dos achados</h3>
+          <div className="statusbar">
+            {STATUS.map((s) => {
+              const n = statusDist[s.k] || 0;
+              return (
+                <div key={s.k} className="sb">
+                  <span className="sbt">{s.l}</span>
+                  <div className="track"><div className="fill" style={{ width: `${(n / maxStatus) * 100}%`, background: s.c }} /></div>
+                  <span className="sbn">{n}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      ),
-    },
-    {
-      id: "techmap", title: "Mapa de tecnologias", wide: true, node: (
-        (surf?.tech_map || []).length === 0
-          ? <p className="muted">Sem tecnologias ainda. Rode uma <b>Varredura Web</b> ou <b>Reconhecimento Web</b>.</p>
-          : (
-            <table className="t">
-              <thead><tr><th>Categoria</th><th>Tecnologias</th><th>Hosts</th></tr></thead>
-              <tbody>
-                {surf.tech_map.map((c) => (
-                  <tr key={c.category}>
-                    <td><b>{c.category}</b></td>
-                    <td>{c.items.map((i) => i.tech).slice(0, 8).join(", ")}{c.items.length > 8 ? "…" : ""}</td>
-                    <td>{c.items.reduce((a, i) => Math.max(a, i.count), 0)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )
-      ),
-    },
-    {
-      id: "potential", title: "⚡ CVEs potenciais (por tecnologia)", wide: true, node: (
-        !rel ? <p className="muted">Carregando…</p>
-          : (rel.matches || []).length === 0 ? (
-            <p className="muted">
-              Nenhum CVE recente casou com as tecnologias detectadas deste cliente.
-              {" "}(Baixe a base completa de CVEs e rode <b>Tecnologias</b>.)
-            </p>
-          ) : (
-            <>
-              <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>
-                <b>Exposição potencial</b> — {rel.matches.length} CVE(s) recente(s) afetam uma
-                tecnologia deste cliente. <b>Não é achado confirmado</b>: o produto tem CVE novo,
-                mas falta confirmar a <b>versão</b> do ativo (por isso não aparece nos Achados).
-              </div>
-              <table className="t">
-                <thead><tr><th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th><th>Tecnologia</th><th>Match</th></tr></thead>
-                <tbody>
-                  {rel.matches.slice(0, 15).map((m) => {
-                    const col = { critical: "#7f1d1d", high: "#b91c1c", medium: "#c2410c", low: "#a16207", info: "#334155" }[m.severity] || "#334155";
-                    return (
-                      <tr key={m.cve_id}>
-                        <td className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{m.published ? m.published.slice(0, 10) : "—"}</td>
-                        <td><a href={`https://nvd.nist.gov/vuln/detail/${m.cve_id}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{m.cve_id}</a></td>
-                        <td><span className="pill" style={{ background: col, fontSize: 10 }}>{m.severity.toUpperCase()}</span></td>
-                        <td>{m.cvss != null ? m.cvss.toFixed(1) : "—"}</td>
-                        <td style={{ fontSize: 12 }}>{(m.technologies || []).join(", ")}</td>
-                        <td><span className="pill" style={{ background: m.confidence === "alta" ? "#15803d" : "#a16207", fontSize: 10 }}>{m.confidence === "alta" ? "produto" : "descrição"}</span></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {rel.matches.length > 15 && (
-                <p className="muted" style={{ fontSize: 11, marginTop: 4 }}>+{rel.matches.length - 15} outros.</p>
-              )}
-            </>
-          )
-      ),
-    },
-    {
-      id: "kpis", title: "Indicadores", wide: true, node: (
-        <div className="kpis" style={{ margin: 0 }}>
-          <div className="kpi"><div className="n">{data.total}</div><div className="l">ACHADOS</div></div>
-          <div className="kpi"><div className="n" style={{ color: "#b91c1c" }}>{critAlto}</div><div className="l">CRÍTICO + ALTO</div></div>
-          <div className="kpi"><div className="n" style={{ color: "#7f1d1d" }}>{data.kev_count}</div><div className="l">EXPLORADOS (KEV)</div></div>
-          <div className="kpi"><div className="n" style={{ color: scoreColor(data.avg_score) }}>{data.avg_score}</div><div className="l">SCORE MÉDIO</div></div>
-        </div>
-      ),
-    },
-    {
-      id: "matrix", title: "Matriz de risco (probabilidade × impacto)", node: (
-        <>
+        <div className="card2">
+          <h3>Matriz de risco · probabilidade × impacto</h3>
           <RiskMatrix matrix={data.matrix} />
-          <div className="legend">
+          <div className="legend" style={{ marginTop: 10 }}>
             {LEVELS.map((l) => (<span key={l.key} className="lg"><i style={{ background: l.color }} /> {l.label}</span>))}
           </div>
-        </>
-      ),
-    },
-    {
-      id: "dist", title: "Distribuição por nível", node: (
-        LEVELS.map((l) => {
-          const n = data.by_level[l.key] || 0;
-          const pct = data.total ? Math.round((n / data.total) * 100) : 0;
-          return (
-            <div key={l.key} className="bar">
-              <span className="barlabel">{l.label}</span>
-              <div className="bartrack"><div className="barfill" style={{ width: `${pct}%`, background: l.color }} /></div>
-              <span className="barn">{n}</span>
-            </div>
-          );
-        })
-      ),
-    },
-    {
-      id: "toprisks", title: "Top 10 riscos priorizados", wide: true, node: (
+        </div>
+      </div>
+
+      {/* Fila de remediação priorizada */}
+      <div className="card2" style={{ marginTop: 12 }}>
+        <h3>Fila de remediação priorizada <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· ordenada por risco (probabilidade × impacto)</span></h3>
         <table className="t">
-          <thead><tr><th>#</th><th>Risco</th><th>Alvo</th><th>CVEs</th><th>Prob.</th><th>Impacto</th><th>Score</th><th>Nível</th></tr></thead>
+          <thead><tr>
+            <th>#</th><th>Risco</th><th>Alvo</th><th>CVE</th><th>CVSS</th><th>EPSS</th>
+            <th>Explorado</th><th>Status</th><th>Nível</th>
+          </tr></thead>
           <tbody>
-            {data.top_risks.map((r, idx) => (
-              <tr key={r.id || idx}>
-                <td>{idx + 1}</td><td>{r.title}</td><td>{r.target}</td>
-                <td>{r.cve_ids && r.cve_ids.length
-                  ? r.cve_ids.slice(0, 3).join(", ") + (r.cve_ids.length > 3 ? ` +${r.cve_ids.length - 3}` : "")
-                  : "—"}</td>
-                <td>{r.probability}</td><td>{r.impact}</td><td><b>{r.score}</b></td>
-                <td><span className="pill" style={{ background: scoreColor(r.score) }}>{r.level.toUpperCase()}</span></td>
-              </tr>
-            ))}
-            {data.top_risks.length === 0 && <tr><td colSpan={8} className="muted">Sem achados ainda.</td></tr>}
+            {data.top_risks.slice(0, 10).map((r, idx) => {
+              const st = STATUS_MAP[r.status] || STATUS_MAP.open;
+              const cve = (r.cve_ids || [])[0];
+              return (
+                <tr key={r.id || idx}>
+                  <td className="mono">{idx + 1}</td>
+                  <td><b>{r.title}</b></td>
+                  <td className="muted">{r.target}</td>
+                  <td>{cve
+                    ? <a href={`https://nvd.nist.gov/vuln/detail/${cve}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{cve}</a>
+                    : <span className="muted">—</span>}</td>
+                  <td className="mono">{r.cvss != null ? r.cvss.toFixed(1) : "—"}</td>
+                  <td className="mono">{r.epss != null ? r.epss.toFixed(2) : "—"}</td>
+                  <td>{r.in_kev ? <span className="kevb">⚡ KEV</span> : <span className="muted">—</span>}</td>
+                  <td><span className="sevpill" style={{ background: st.c }}>{st.l}</span></td>
+                  <td><span className="sevpill" style={{ background: scoreColor(r.score) }}>{r.level[0].toUpperCase() + r.level.slice(1)}</span></td>
+                </tr>
+              );
+            })}
+            {data.top_risks.length === 0 && <tr><td colSpan={9} className="muted">Sem achados ainda.</td></tr>}
           </tbody>
         </table>
-      ),
-    },
-  ];
+      </div>
 
-  const actions = (
-    <>
-      <button className="btn" onClick={load}>Atualizar</button>
-      <button className="btn primary" onClick={() => setCfgOpen(true)}>📄 Gerar relatório</button>
-    </>
-  );
+      {/* Superfície de ataque */}
+      <h3 style={{ margin: "20px 0 10px", fontSize: 13, letterSpacing: ".5px", color: "var(--muted)" }}>SUPERFÍCIE DE ATAQUE</h3>
+      <div className="dgrid surf">
+        <Kpi label="Domínios" value={sc.domains ?? "—"} />
+        <Kpi label="Subdomínios" value={sc.subdomains ?? "—"} />
+        <Kpi label="IPs" value={sc.ips ?? "—"} />
+        <Kpi label="Serviços" value={sc.services ?? "—"} />
+        <Kpi label="Serviços web" value={sc.web_services ?? "—"} />
+        <Kpi label="E-mails" value={sc.emails ?? "—"} />
+      </div>
 
-  return (
-    <>
-      {msg && <div className="err">{msg}</div>}
-      {cfgOpen && <ReportConfig engagement={engagement} onClose={() => setCfgOpen(false)} />}
-      <CustomDashboard storageKey={`dash_client_v1`} widgets={widgets} actions={actions}
-        title={`Painel de risco — ${data.engagement.client_name}`}
-        subtitle={data.engagement.name} />
-    </>
+      {/* Tecnologias + CVEs potenciais */}
+      <div className="dpanels" style={{ marginTop: 12 }}>
+        <div className="card2">
+          <h3>Mapa de tecnologias</h3>
+          {(surf?.tech_map || []).length === 0
+            ? <p className="muted">Sem tecnologias ainda. Rode uma <b>Varredura Web</b> ou <b>Reconhecimento Web</b>.</p>
+            : (
+              <table className="t">
+                <thead><tr><th>Categoria</th><th>Tecnologias</th><th>Hosts</th></tr></thead>
+                <tbody>
+                  {surf.tech_map.map((c) => (
+                    <tr key={c.category}>
+                      <td><b>{c.category}</b></td>
+                      <td>{c.items.map((i) => i.tech).slice(0, 8).join(", ")}{c.items.length > 8 ? "…" : ""}</td>
+                      <td className="mono">{c.items.reduce((a, i) => Math.max(a, i.count), 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+        </div>
+        <div className="card2">
+          <h3>⚡ CVEs potenciais <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· por tecnologia</span></h3>
+          {!rel ? <p className="muted">Carregando…</p>
+            : (rel.matches || []).length === 0 ? (
+              <p className="muted">
+                Nenhum CVE recente casou com as tecnologias detectadas deste cliente.
+                {" "}Baixe a base completa de CVEs e rode <b>Tecnologias</b>.
+              </p>
+            ) : (
+              <>
+                <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>
+                  <b>Exposição potencial</b> — {rel.matches.length} CVE(s) recente(s) afetam uma
+                  tecnologia deste cliente. <b>Não é achado confirmado</b>: falta confirmar a <b>versão</b> do ativo.
+                </div>
+                <table className="t">
+                  <thead><tr><th>Publicado</th><th>CVE</th><th>Sev</th><th>CVSS</th><th>Tecnologia</th></tr></thead>
+                  <tbody>
+                    {rel.matches.slice(0, 12).map((m) => {
+                      const col = { critical: "#7f1d1d", high: "#b91c1c", medium: "#c2410c", low: "#a16207", info: "#334155" }[m.severity] || "#334155";
+                      return (
+                        <tr key={m.cve_id}>
+                          <td className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{m.published ? m.published.slice(0, 10) : "—"}</td>
+                          <td><a href={`https://nvd.nist.gov/vuln/detail/${m.cve_id}`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>{m.cve_id}</a></td>
+                          <td><span className="sevpill" style={{ background: col, fontSize: 10 }}>{m.severity.toUpperCase()}</span></td>
+                          <td className="mono">{m.cvss != null ? m.cvss.toFixed(1) : "—"}</td>
+                          <td style={{ fontSize: 12 }}>{(m.technologies || []).join(", ")}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                {rel.matches.length > 12 && (
+                  <p className="muted" style={{ fontSize: 11, marginTop: 4 }}>+{rel.matches.length - 12} outros.</p>
+                )}
+              </>
+            )}
+        </div>
+      </div>
+    </div>
   );
 }

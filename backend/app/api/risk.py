@@ -18,18 +18,40 @@ async def engagement_risk(
     eng: Engagement = Depends(require_engagement_access),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    rows = await session.scalars(
+    rows = list(await session.scalars(
         select(Finding).where(Finding.engagement_id == eng.id)
-    )
+    ))
     findings = [
         {
             "id": f.id, "title": f.title, "target": f.target,
             "service": f.service, "severity": f.severity.value,
             "cvss": f.cvss, "epss": f.epss, "in_kev": f.in_kev,
-            "cve_ids": f.cve_ids,
+            "cve_ids": f.cve_ids, "status": f.status, "assignee": f.assignee,
         }
         for f in rows
     ]
     data = build_matrix(findings)
+
+    # --- Métricas de PROGRAMA (benchmark de mercado: status, dono, MTTR) ---
+    _OPEN = ("open", "confirmed", "in_progress")
+    status_dist: dict[str, int] = {}
+    unassigned = 0
+    open_count = 0
+    durations: list[float] = []
+    for f in rows:
+        st = f.status or "open"
+        status_dist[st] = status_dist.get(st, 0) + 1
+        if st in _OPEN:
+            open_count += 1
+            if not (f.assignee or "").strip():
+                unassigned += 1
+        if st == "fixed" and f.fixed_at and f.created_at:
+            durations.append((f.fixed_at - f.created_at).total_seconds() / 86400.0)
+    data["status_dist"] = status_dist
+    data["open_count"] = open_count
+    data["unassigned"] = unassigned
+    data["fixed_count"] = status_dist.get("fixed", 0)
+    data["mttr_days"] = round(sum(durations) / len(durations), 1) if durations else None
+
     data["engagement"] = {"id": eng.id, "name": eng.name, "client_name": eng.client_name}
     return data

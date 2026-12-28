@@ -195,6 +195,8 @@ class Finding(Base):
     status: Mapped[str] = mapped_column(String, default="open")
     assignee: Mapped[str | None] = mapped_column(String, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Quando entrou em "fixed" -> permite calcular o MTTR (tempo de correcao).
+    fixed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Deduplicacao/persistencia entre scans.
     signature: Mapped[str] = mapped_column(String, index=True, default="")

@@ -1,6 +1,8 @@
 """Listagem de achados com evidencias, para o painel e os relatorios."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import delete, select
@@ -330,6 +332,12 @@ async def update_finding(
         raise HTTPException(403, "Sem acesso a este achado")
     if body.status is not None and body.status in FINDING_STATUSES:
         f.status = body.status
+        # Marca o instante da correcao (MTTR). Só na transicao para "fixed";
+        # ao reabrir, limpa para nao contar tempo de algo que voltou a abrir.
+        if body.status == "fixed":
+            f.fixed_at = datetime.now(timezone.utc)
+        elif body.status in ("open", "confirmed", "in_progress"):
+            f.fixed_at = None
     if body.assignee is not None:
         f.assignee = body.assignee.strip() or None
     if body.notes is not None:

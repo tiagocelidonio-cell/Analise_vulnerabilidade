@@ -436,6 +436,54 @@ def test_ot_scan():
         check("OT importa", False, repr(ex))
 
 
+def test_risk_program_metrics():
+    section("4i. Dashboard (Onda A) — fila de remediação + MTTR/status")
+    try:
+        from datetime import datetime, timedelta, timezone
+        from app.risk import build_matrix
+
+        # A fila de remediação precisa de cvss/epss/kev/status vindos do score.
+        findings = [
+            {"id": "a", "title": "RCE", "target": "web-01", "severity": "critical",
+             "cvss": 9.8, "epss": 0.94, "in_kev": True, "status": "open", "assignee": None,
+             "cve_ids": ["CVE-2024-3400"]},
+            {"id": "b", "title": "Headers", "target": "loja", "severity": "medium",
+             "cvss": 5.3, "epss": None, "in_kev": False, "status": "accepted", "assignee": "ana",
+             "cve_ids": []},
+        ]
+        data = build_matrix(findings)
+        top = {r["id"]: r for r in data["top_risks"]}
+        check("fila carrega CVSS/EPSS/KEV/status",
+              top["a"]["cvss"] == 9.8 and top["a"]["epss"] == 0.94
+              and top["a"]["in_kev"] is True and top["a"]["status"] == "open",
+              repr(top.get("a")))
+        check("maior risco vem primeiro", data["top_risks"][0]["id"] == "a")
+
+        # Agregação de programa: "sem responsáveis" e MTTR (igual ao endpoint risk).
+        now = datetime.now(timezone.utc)
+        rows = [
+            {"status": "open", "assignee": "", "created_at": now - timedelta(days=10), "fixed_at": None},
+            {"status": "in_progress", "assignee": "bob", "created_at": now, "fixed_at": None},
+            {"status": "fixed", "assignee": "bob",
+             "created_at": now - timedelta(days=6), "fixed_at": now},
+            {"status": "false_positive", "assignee": None, "created_at": now, "fixed_at": None},
+        ]
+        _OPEN = ("open", "confirmed", "in_progress")
+        unassigned = sum(1 for r in rows if r["status"] in _OPEN and not (r["assignee"] or "").strip())
+        open_count = sum(1 for r in rows if r["status"] in _OPEN)
+        durs = [(r["fixed_at"] - r["created_at"]).total_seconds() / 86400.0
+                for r in rows if r["status"] == "fixed" and r["fixed_at"]]
+        mttr = round(sum(durs) / len(durs), 1) if durs else None
+        check("sem responsáveis conta só abertos sem dono", unassigned == 1, f"unassigned={unassigned}")
+        check("MTTR calcula média dos corrigidos", mttr == 6.0 and open_count == 2, f"mttr={mttr}")
+
+        # O campo fixed_at existe no modelo (migração ADD COLUMN).
+        from app.models import Finding
+        check("modelo Finding tem fixed_at", hasattr(Finding, "fixed_at"))
+    except Exception as ex:  # noqa: BLE001
+        check("métricas de risco importam", False, repr(ex))
+
+
 def test_netinfo():
     section("4. Fingerprints de rede (netinfo)")
     try:
@@ -664,6 +712,7 @@ def main():
     test_sqli_boolean_guard()
     test_custom_integrations()
     test_ot_scan()
+    test_risk_program_metrics()
     test_credscan_logic()
     test_netinfo()
     test_report()
