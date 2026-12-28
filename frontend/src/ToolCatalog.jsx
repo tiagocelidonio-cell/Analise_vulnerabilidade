@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import ToolForm from "./ToolForm.jsx";
 import FichaTecnica from "./FichaTecnica.jsx";
+import Icon from "./Icon.jsx";
 import { CATEGORIES } from "./tools.js";
 
 export default function ToolCatalog({ engagement, onRan, onUpdated }) {
@@ -30,7 +31,7 @@ export default function ToolCatalog({ engagement, onRan, onUpdated }) {
                 <div key={t.name} className={`toolCard ${locked ? "locked" : ""}`}
                   onClick={() => { if (!locked) setOpenTool(t); }}
                   style={{ cursor: locked ? "not-allowed" : "pointer", opacity: locked ? 0.6 : 1 }}>
-                  <div className="toolIcon">{t.icon}</div>
+                  <div className="toolIcon"><Icon name={t.icon} size={22} /></div>
                   <div style={{ flex: 1 }}>
                     <div className="toolName">{t.name}</div>
                     <div className="muted" style={{ fontSize: 12 }}>{t.desc}</div>

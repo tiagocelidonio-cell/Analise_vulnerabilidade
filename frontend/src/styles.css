@@ -482,3 +482,10 @@ textarea { resize: vertical; }
   border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.5); color: #fff; font-size: 18px;
   cursor: pointer; }
 .lightbox-x:hover { background: rgba(0,0,0,.8); }
+
+/* Ícones Lucide (SVG) — alinhamento vertical consistente nos botões/listas */
+.ico { display: inline-flex; align-items: center; }
+.admgrp > span:first-child { display: inline-flex; align-items: center; }
+.navbtn .ni { display: inline-flex; align-items: center; justify-content: center; }
+.topbtn svg { display: block; }
+.toolIcon svg { color: var(--text); }

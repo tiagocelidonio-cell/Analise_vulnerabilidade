@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { api, getToken } from "./api.js";
 import { branding, onBrandingChange, fmtDate, fmtDateTime } from "./branding.js";
+import Icon from "./Icon.jsx";
 import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
 import Assets from "./Assets.jsx";
@@ -244,8 +245,8 @@ const TYPE_LABEL = {
   other: "Outras informações",
 };
 const TYPE_ICON = {
-  vuln: "🛡️", ports: "🔌", web: "🌐", tech: "🧩", assets: "🗂️",
-  emails: "✉️", exposure: "⚠️", ot: "🏭", leaks: "💧", other: "ℹ️",
+  vuln: "k_vuln", ports: "k_ports", web: "k_web", tech: "k_tech", assets: "k_assets",
+  emails: "k_emails", exposure: "k_exposure", ot: "k_ot", leaks: "k_leaks", other: "k_other",
 };
 const EMAIL_RE = /[^@\s]+@[^@\s]+\.[^@\s]+/; // endereço real (com @) — não casa hostname
 function findingType(f) {
@@ -1369,7 +1370,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                     onClick={() => setCollapsedTypes((prev) => {
                       const n = new Set(prev); n.has(t) ? n.delete(t) : n.add(t); return n; })}>
                     <span style={{ width: 12, color: "var(--muted)" }}>{open ? "▾" : "▸"}</span>
-                    <span style={{ fontSize: 15 }}>{TYPE_ICON[t]}</span>
+                    <span style={{ display: "inline-flex", color: "var(--muted)" }}><Icon name={TYPE_ICON[t]} size={16} /></span>
                     <b style={{ fontSize: 14 }}>{TYPE_LABEL[t]}</b>
                     <span className="muted" style={{ fontSize: 12 }}>({rows.length})</span>
                   </div>
@@ -1567,7 +1568,7 @@ export default function App() {
           </button>
           {user.role === "admin" && (
             <button className={`topbtn ${view === "admin" ? "active" : ""}`} title="Administração"
-              onClick={() => { setView("admin"); setSelected(null); setMenuOpen(false); }}>⚙</button>
+              onClick={() => { setView("admin"); setSelected(null); setMenuOpen(false); }}><Icon name="settings" size={17} /></button>
           )}
           <button className="topbtn" title="Ajuda" onClick={() => setHelpOpen(true)}>?</button>
           <div className="avatarwrap">
@@ -1599,11 +1600,11 @@ export default function App() {
         <nav className="nav">
           <button className={`navbtn ${view === "overview" ? "active" : ""}`} title="Visão geral"
             onClick={() => { setView("overview"); setSelected(null); }}>
-            <span className="ni">▦</span><span className="nl">Visão geral</span></button>
+            <span className="ni"><Icon name="overview" size={16} /></span><span className="nl">Visão geral</span></button>
           {isEmpresa && (
             <button className={`navbtn ${view === "cycle" ? "active" : ""}`} title="Ciclo de gestão — carteira consolidada"
               onClick={() => { setView("cycle"); setSelected(null); }}>
-              <span className="ni">🔄</span><span className="nl">Ciclo</span></button>
+              <span className="ni"><Icon name="cycle" size={16} /></span><span className="nl">Ciclo</span></button>
           )}
         </nav>
         <div className="clientshead">{isEmpresa ? "Unidades de negócio" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>

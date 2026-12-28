@@ -10,7 +10,7 @@ export const CATEGORIES = [
   {
     cat: "Reconhecimento", items: [
       {
-        name: "Enumeração de Ativos", icon: "🌐", kind: "domain",
+        name: "Enumeração de Ativos", icon: "assets", kind: "domain",
         desc: "Descobre subdomínios e hosts vivos de um domínio.",
         collectors: ["subdomain_enum"],
         doc: {
@@ -21,7 +21,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "OSINT", icon: "🕵️", kind: "domain",
+        name: "OSINT", icon: "osint", kind: "domain",
         desc: "Pegada pública da empresa: e-mails, domínios e endereços IP.",
         collectors: ["osint"],
         doc: {
@@ -32,7 +32,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Rede e Proteções", icon: "🛡️", kind: "domain",
+        name: "Rede e Proteções", icon: "netdef", kind: "domain",
         desc: "DNS, hospedagem e camadas de proteção: CDN, WAF, gateway de e-mail e políticas DMARC, SPF, DNSSEC.",
         collectors: ["net_recon"],
         doc: {
@@ -43,7 +43,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Exposições Públicas", icon: "🧭", kind: "domain",
+        name: "Exposições Públicas", icon: "exposure", kind: "domain",
         desc: "Localiza arquivos e páginas expostos, indexados em mecanismos de busca e no histórico público da web.",
         collectors: ["google_dorks", "wayback"],
         doc: {
@@ -54,7 +54,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Vazamentos", icon: "💧", kind: "domain",
+        name: "Vazamentos", icon: "leaks", kind: "domain",
         desc: "Verifica e-mails e domínios da empresa em vazamentos conhecidos.",
         collectors: ["leaks"],
         doc: {
@@ -69,7 +69,7 @@ export const CATEGORIES = [
   {
     cat: "Varredura", items: [
       {
-        name: "Descoberta de Portas", icon: "📡", kind: "host",
+        name: "Descoberta de Portas", icon: "ports", kind: "host",
         desc: "Portas, serviços e versões. Encontra hosts mesmo sem resposta a ping. O perfil completo deduz CVEs pela versão.",
         collectors: ["port_scan"],
         doc: {
@@ -80,7 +80,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Varredura Web", icon: "🕷️", kind: "url",
+        name: "Varredura Web", icon: "webscan", kind: "url",
         desc: "Varredura web completa: tecnologias, conteúdo exposto, páginas de login, APIs, captura de tela e verificação de vulnerabilidades. Escolha as etapas no próprio scan.",
         collectors: ["http_probe", "web_content", "content_discovery", "tech_detect", "screenshot", "web_vuln"],
         doc: {
@@ -91,7 +91,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Verificação de Vulnerabilidades", icon: "🎯", kind: "url",
+        name: "Verificação de Vulnerabilidades", icon: "vulnscan", kind: "url",
         desc: "Executa apenas as verificações de vulnerabilidades: CVEs, configurações incorretas e exposições.",
         collectors: ["web_vuln"],
         doc: {
@@ -102,7 +102,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Inventário OT/IoT", icon: "🏭", kind: "host",
+        name: "Inventário OT/IoT", icon: "ot", kind: "host",
         desc: "Automação industrial: identifica controladores e dispositivos (Modbus, Siemens S7, EtherNet/IP, BACnet e brokers MQTT) e destaca OT exposto à rede. Somente leitura — nunca perturba o processo.",
         collectors: ["ot_scan"],
         doc: {
@@ -117,7 +117,7 @@ export const CATEGORIES = [
   {
     cat: "Exploração", items: [
       {
-        name: "Exploração Web", icon: "💥", kind: "url",
+        name: "Exploração Web", icon: "webexp", kind: "url",
         desc: "Rastreia a aplicação, localiza pontos de injeção e confirma XSS e SQL injection com evidência. Requer autorização de exploração.",
         collectors: ["web_exploit"], needsExploit: true,
         doc: {
@@ -128,7 +128,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Exploração de API", icon: "🧩", kind: "url",
+        name: "Exploração de API", icon: "apiexp", kind: "url",
         desc: "Avalia os controles de autorização de endpoints de API: acesso sem autenticação e referência insegura a objetos por identificador. Somente leitura. Requer autorização de exploração.",
         collectors: ["api_exploit"], needsExploit: true,
         doc: {
@@ -139,7 +139,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Pentest de Aplicação de IA", icon: "🧠", kind: "url",
+        name: "Pentest de Aplicação de IA", icon: "aiapp", kind: "url",
         desc: "Testa um agente ou LLM do cliente contra injeção de prompt, fuga do objetivo e vazamento das instruções do sistema. Detecção por canário, não-destrutivo. Requer autorização de exploração.",
         collectors: ["ai_app_scan"], needsExploit: true,
         doc: {
@@ -150,7 +150,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Pentest de Servidor MCP", icon: "🧩", kind: "url",
+        name: "Pentest de Servidor MCP", icon: "mcp", kind: "url",
         desc: "Fala o Model Context Protocol com o servidor do cliente, lista as ferramentas expostas e aponta as sensíveis e o acesso sem autenticação. Somente leitura. Requer autorização de exploração.",
         collectors: ["mcp_probe"], needsExploit: true,
         doc: {
@@ -161,7 +161,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Ataque de Credenciais", icon: "🔑", kind: "host",
+        name: "Ataque de Credenciais", icon: "creds", kind: "host",
         desc: "Testa credenciais fracas e padrão em serviços de autenticação web, FTP e SSH. Interrompe no primeiro acerto, com limite de tentativas. Requer autorização de exploração.",
         collectors: ["cred_attack"], needsExploit: true,
         doc: {
@@ -172,7 +172,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Validação", icon: "🛡️",
+        name: "Validação", icon: "validate",
         desc: "Prova não-destrutiva das falhas já encontradas.",
         exploit: false,
         doc: {
@@ -183,7 +183,7 @@ export const CATEGORIES = [
         },
       },
       {
-        name: "Validação avançada", icon: "⚔️",
+        name: "Validação avançada", icon: "validate_adv",
         desc: "Confirmação ativa de SQLi, XSS e LFI, sem causar dano. Requer opt-in do cliente.",
         exploit: true, needsIntrusive: true,
         doc: {

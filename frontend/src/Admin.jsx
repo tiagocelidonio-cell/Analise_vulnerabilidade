@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { api } from "./api.js";
 import { applyConfig, branding, fmtDateTime, SKINS } from "./branding.js";
+import Icon from "./Icon.jsx";
 import CveBase from "./CveBase.jsx";
 import CveBrowser from "./CveBrowser.jsx";
 import Credentials from "./Credentials.jsx";
@@ -440,10 +441,10 @@ function Clock() {
 // Abas agrupadas por tema (g = grupo), para a Administração não virar uma fileira
 // longa e solta de botões.
 const GROUPS = [
-  { k: "acesso", label: "Acesso", icon: "🔐", desc: "Usuários e papéis" },
-  { k: "dados", label: "Dados e integrações", icon: "🗄️", desc: "Chaves, CVEs, credenciais" },
-  { k: "sistema", label: "Sistema", icon: "⚙️", desc: "Plataforma, marca, relógio" },
-  { k: "saude", label: "Governança e saúde", icon: "🩺", desc: "Auditoria, APTS, motor" },
+  { k: "acesso", label: "Acesso", icon: "access", desc: "Usuários e papéis" },
+  { k: "dados", label: "Dados e integrações", icon: "data", desc: "Chaves, CVEs, credenciais" },
+  { k: "sistema", label: "Sistema", icon: "system", desc: "Plataforma, marca, relógio" },
+  { k: "saude", label: "Governança e saúde", icon: "health", desc: "Auditoria, APTS, motor" },
 ];
 const SECTIONS = [
   { k: "users", label: "Usuários", g: "acesso" },
@@ -645,10 +646,14 @@ function FunctionalTests() {
 export default function Admin({ me, appMode }) {
   const [grp, setGrp] = useState("acesso");
   const [sec, setSec] = useState("users");
-  const curGroup = GROUPS.find((g) => g.k === grp) || GROUPS[0];
   const curSec = SECTIONS.find((s) => s.k === sec) || SECTIONS[0];
+  // O "respiro" (breadcrumb) vem da SEÇÃO ativa, não do grupo expandido — assim
+  // o conteúdo continua rotulado mesmo com todos os grupos recolhidos.
+  const curGroup = GROUPS.find((g) => g.k === curSec.g) || GROUPS[0];
 
   function openGroup(g) {
+    // Clicar no grupo já aberto RECOLHE (permite deixar tudo fechado).
+    if (grp === g.k) { setGrp(null); return; }
     setGrp(g.k);
     const items = SECTIONS.filter((s) => s.g === g.k);
     if (items.length && !items.some((s) => s.k === sec)) setSec(items[0].k);
@@ -675,7 +680,7 @@ export default function Admin({ me, appMode }) {
               <div key={g.k}>
                 <button className={`admgrp ${open ? "open" : ""}`}
                   aria-expanded={open} onClick={() => openGroup(g)}>
-                  <span><span className="ico">{g.icon}</span>{g.label}</span>
+                  <span><span className="ico"><Icon name={g.icon} size={16} /></span>{g.label}</span>
                   <span className="chev">{open ? "▾" : "▸"}</span>
                 </button>
                 {open && (
@@ -693,7 +698,7 @@ export default function Admin({ me, appMode }) {
 
         <section className="admcontent">
           <p className="muted" style={{ margin: "0 0 14px", fontSize: 13 }}>
-            {curGroup.icon} {curGroup.label} <span style={{ opacity: .5 }}>›</span> <b>{curSec.label}</b>
+            <Icon name={curGroup.icon} size={13} style={{ verticalAlign: "-2px" }} /> {curGroup.label} <span style={{ opacity: .5 }}>›</span> <b>{curSec.label}</b>
           </p>
           {sec === "users" && <Users me={me} appMode={appMode} />}
           {sec === "integrations" && <Integrations />}
