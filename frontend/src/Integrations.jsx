@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 
 // Campo de segredo que NÃO aceita preenchimento automático do navegador.
@@ -19,7 +20,7 @@ function SecretInput({ value, onChange, placeholder, name, style }) {
         style={{ flex: 1, minWidth: 0 }} />
       <button type="button" className="btn" tabIndex={-1}
         title={show ? "Ocultar" : "Mostrar"} onClick={() => setShow((s) => !s)}>
-        {show ? "🙈" : "👁"}
+        {show ? <Icon name="eyeoff" size={15} /> : <Icon name="eye" size={15} />}
       </button>
     </div>
   );

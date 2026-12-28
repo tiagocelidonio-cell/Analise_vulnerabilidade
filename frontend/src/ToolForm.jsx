@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { FichaConteudo } from "./FichaTecnica.jsx";
 
@@ -490,7 +491,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                     <button type="button" className="btn" style={{ padding: "3px 10px" }}
                       disabled={reachBusy} onClick={testReach}
                       title="Testa, ao vivo, se as portas das superfícies selecionadas respondem (antes de disparar o ataque)">
-                      {reachBusy ? "testando…" : "📡 Testar alcance"}</button>
+                      {reachBusy ? "testando…" : <><Icon name="ports" size={14} /> Testar alcance</>}</button>
                   )}
                 </div>
                 <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
@@ -510,7 +511,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                   <>
                     {credSurf.web_logins.length > 0 && (
                       <div style={{ marginTop: 4 }}>
-                        <b style={{ fontSize: 12 }}>🌐 Login web (formulário / portal)</b>
+                        <b style={{ fontSize: 12 }}><Icon name="k_web" size={13} /> Login web (formulário / portal)</b>
                         {credSurf.web_logins.map((x) => { const k = x.url || `${x.host}:login`; return (
                           <label key={k} className="check" style={{ display: "flex", gap: 6 }}>
                             <input type="checkbox" checked={selLogin.has(k)} onChange={() => toggleIn(setSelLogin, k)} />
@@ -520,7 +521,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                     )}
                     {credSurf.ssh.length > 0 && (
                       <div style={{ marginTop: 8 }}>
-                        <b style={{ fontSize: 12 }}>🔐 SSH</b>
+                        <b style={{ fontSize: 12 }}><Icon name="ssh" size={13} /> SSH</b>
                         {credSurf.ssh.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
                             <input type="checkbox" checked={selSsh.has(x.label)} onChange={() => toggleIn(setSelSsh, x.label)} /> {x.label}{reachBadge(x.host, x.port)}
@@ -529,7 +530,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                     )}
                     {credSurf.ftp.length > 0 && (
                       <div style={{ marginTop: 8 }}>
-                        <b style={{ fontSize: 12 }}>📁 FTP</b>
+                        <b style={{ fontSize: 12 }}><Icon name="folder" size={13} /> FTP</b>
                         {credSurf.ftp.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
                             <input type="checkbox" checked={selFtp.has(x.label)} onChange={() => toggleIn(setSelFtp, x.label)} /> {x.label}{reachBadge(x.host, x.port)}
@@ -538,7 +539,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                     )}
                     {credSurf.web_hosts.length > 0 && (
                       <div style={{ marginTop: 8 }}>
-                        <b style={{ fontSize: 12 }}>🌐 Outros serviços web (sem login detectado)</b>
+                        <b style={{ fontSize: 12 }}><Icon name="k_web" size={13} /> Outros serviços web (sem login detectado)</b>
                         <div className="muted" style={{ fontSize: 11 }}>O motor ainda procura o formulário de login nesses hosts.</div>
                         {credSurf.web_hosts.map((x) => (
                           <label key={x.label} className="check" style={{ display: "flex", gap: 6 }}>
@@ -584,10 +585,10 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                 {/* LISTA INTELIGENTE (contexto + IA) — complementa a biblioteca. */}
                 <div style={{ marginTop: 12, padding: "8px 10px", border: "1px dashed var(--line)", borderRadius: 8 }}>
                   <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-                    <b style={{ fontSize: 12 }}>🧠 Lista inteligente (contexto do alvo + IA)</b>
+                    <b style={{ fontSize: 12 }}><Icon name="aiapp" size={13} /> Lista inteligente (contexto do alvo + IA)</b>
                     <button type="button" className="btn" style={{ padding: "3px 10px" }}
                       disabled={smartBusy} onClick={genSmart}>
-                      {smartBusy ? "gerando…" : (smart ? "↻ Regenerar" : "Gerar")}</button>
+                      {smartBusy ? "gerando…" : (smart ? <><Icon name="refresh" size={13} /> Regenerar</> : "Gerar")}</button>
                   </div>
                   <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
                     Monta candidatos a partir do nome da empresa, domínios, tecnologias e

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
+import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
 
@@ -145,7 +146,7 @@ export default function CveBase() {
         <div className="row" style={{ marginTop: 8, gap: 8 }}>
           {running && (
             <button className="btn danger" style={{ padding: "3px 12px" }} onClick={cancelImport}>
-              {stale ? "⏹ Forçar parada (travado)" : "⏹ Parar download"}
+              {stale ? <><Icon name="stop" size={14} /> Forçar parada (travado)</> : <><Icon name="stop" size={14} /> Parar download</>}
             </button>
           )}
           {(imp.log || []).length > 0 && (
@@ -181,7 +182,7 @@ export default function CveBase() {
         <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: "wrap" }}>
           <button className="btn primary" onClick={() => update(true, stale)} disabled={running && !stale}
             title="Baixa a base completa pela API oficial da NVD (paginada, com progresso).">
-            {stale ? "⬇ Retomar download (de onde parou)" : "⬇ Baixar base completa (NVD)"}
+            {stale ? <><Icon name="download" size={14} /> Retomar download (de onde parou)</> : <><Icon name="download" size={14} /> Baixar base completa (NVD)</>}
           </button>
           <button className="btn" onClick={doIncremental} disabled={(running && !stale) || st.count === 0}
             title="Baixa só os CVEs modificados na NVD desde a última atualização (rápido).">

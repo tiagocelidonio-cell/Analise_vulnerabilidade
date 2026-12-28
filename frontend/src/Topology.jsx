@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import Icon from "./Icon.jsx";
 import cytoscape from "cytoscape";
 import fcose from "cytoscape-fcose";
 import { api } from "./api.js";
@@ -52,23 +53,23 @@ function buildActions(node, eng) {
   const isWeb = d.type === "service" ? WEB_PORTS.has(port) : true;
   const expl = !!eng.allow_exploitation;
   const A = [];
-  A.push({ key: "ports", label: "Descoberta de portas", icon: "🔌", host, collectors: ["port_scan"], profile: "full" });
-  A.push({ key: "ot", label: "Inventário OT/IoT", icon: "🏭", host, collectors: ["ot_scan"], profile: "full" });
+  A.push({ key: "ports", label: "Descoberta de portas", icon: "ports", host, collectors: ["port_scan"], profile: "full" });
+  A.push({ key: "ot", label: "Inventário OT/IoT", icon: "ot", host, collectors: ["ot_scan"], profile: "full" });
   if (isWeb)
-    A.push({ key: "web", label: "Varredura web completa", icon: "🌐", host, port,
+    A.push({ key: "web", label: "Varredura web completa", icon: "webscan", host, port,
       collectors: ["http_probe", "web_content", "content_discovery", "tech_detect", "web_vuln"], profile: "full" });
   if (isDomain) {
-    A.push({ key: "sub", label: "Enumeração de ativos", icon: "🧭", host, collectors: ["subdomain_enum"], profile: "full" });
-    A.push({ key: "net", label: "Rede e proteções", icon: "🛰", host, collectors: ["net_recon"], profile: "full" });
+    A.push({ key: "sub", label: "Enumeração de ativos", icon: "assets", host, collectors: ["subdomain_enum"], profile: "full" });
+    A.push({ key: "net", label: "Rede e proteções", icon: "netdef", host, collectors: ["net_recon"], profile: "full" });
   }
   if (isWeb)
-    A.push({ key: "shot", label: "Captura de tela", icon: "📸", host, port, collectors: ["screenshot"], profile: "full" });
-  A.push({ key: "val", label: "Validar exposição", icon: "🎯", host, validate: true });
+    A.push({ key: "shot", label: "Captura de tela", icon: "camera", host, port, collectors: ["screenshot"], profile: "full" });
+  A.push({ key: "val", label: "Validar exposição", icon: "target", host, validate: true });
   // Ofensivas (gated).
-  A.push({ key: "creds", label: "Ataque de credenciais", icon: "🔑", host, port, collectors: ["cred_attack"], gated: true });
+  A.push({ key: "creds", label: "Ataque de credenciais", icon: "creds", host, port, collectors: ["cred_attack"], gated: true });
   if (isWeb) {
-    A.push({ key: "webx", label: "Exploração web (XSS/SQLi)", icon: "💥", host, port, collectors: ["web_exploit"], gated: true });
-    A.push({ key: "apix", label: "Exploração de API", icon: "🧬", host, port, collectors: ["api_exploit"], gated: true });
+    A.push({ key: "webx", label: "Exploração web (XSS/SQLi)", icon: "webexp", host, port, collectors: ["web_exploit"], gated: true });
+    A.push({ key: "apix", label: "Exploração de API", icon: "apiexp", host, port, collectors: ["api_exploit"], gated: true });
   }
   return A.map((a) => ({ ...a, locked: a.gated && !expl }));
 }
@@ -457,7 +458,7 @@ export default function Topology({ engagement, onScanStarted }) {
                     borderLeft: a.gated ? "3px solid #7f1d1d" : "3px solid transparent" }}
                   onMouseEnter={(e) => { if (!a.locked) e.currentTarget.style.background = "#16233a"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
-                  <span style={{ width: 18, textAlign: "center" }}>{a.icon}</span>
+                  <span style={{ width: 18, display: "inline-flex", justifyContent: "center" }}><Icon name={a.icon} size={15} /></span>
                   <span style={{ flex: 1 }}>{a.label}</span>
                   {a.locked && <span style={{ fontSize: 11 }}>🔒</span>}
                 </div>
@@ -479,15 +480,15 @@ export default function Topology({ engagement, onScanStarted }) {
           <button title="Aproximar" onClick={() => zoomBy(1.3)}>＋</button>
           <button title="Afastar" onClick={() => zoomBy(1 / 1.3)}>－</button>
           <button title="Ajustar à tela" onClick={() => cyRef.current && cyRef.current.fit(undefined, 30)}>⤢</button>
-          <button title={fs ? "Sair da tela cheia" : "Tela cheia"} onClick={toggleFs}>{fs ? "✕" : "⛶"}</button>
+          <button title={fs ? "Sair da tela cheia" : "Tela cheia"} onClick={toggleFs}>{fs ? <Icon name="close" size={15} /> : <Icon name="expand" size={15} />}</button>
           <span className="sep" />
           <button title="Realçar a cadeia de ataque (achados confirmados/expostos)"
             onClick={toggleChain} style={chain ? { background: "#fee2e2", borderColor: "#dc2626" } : undefined}>
-            ⚡ Cadeia</button>
+            <Icon name="zap" size={14} /> Cadeia</button>
           <span className="sep" />
-          <button title="Exportar imagem PNG" onClick={exportPng}>🖼️ PNG</button>
+          <button title="Exportar imagem PNG" onClick={exportPng}><Icon name="image" size={14} /> PNG</button>
           <button title="Exportar PowerPoint editável (.pptx)" onClick={exportPpt} disabled={busy === "ppt"}>
-            {busy === "ppt" ? "…" : "📊 PPT"}</button>
+            {busy === "ppt" ? "…" : <><Icon name="chart" size={14} /> PPT</>}</button>
         </div>
         {/* Legenda sobre a tela preta (canto inferior esquerdo). */}
         {data && data.nodes.length > 0 && (
@@ -518,7 +519,7 @@ export default function Topology({ engagement, onScanStarted }) {
             cursor: "pointer" }} onClick={() => setChainsOpen((v) => !v)}>
             <h3 style={{ margin: 0 }}>
               <span style={{ display: "inline-block", width: 16 }}>{chainsOpen ? "▾" : "▸"}</span>
-              ⚡ Cadeias de ataque ({data.attack_paths.length})
+              <Icon name="zap" size={14} /> Cadeias de ataque ({data.attack_paths.length})
             </h3>
             <span className="muted" style={{ fontSize: 12 }}>
               {chainsOpen ? "caminhos provados (CONFIRMADO) ou alcançáveis (EXPOSTO)"

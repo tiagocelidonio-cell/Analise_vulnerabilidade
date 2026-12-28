@@ -120,6 +120,8 @@ function Users({ me, appMode }) {
   const [form, setForm] = useState({ email: "", name: "", password: "", role: "analyst" });
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null);
 
   const load = useCallback(async () => {
     try { setUsers(await api.listUsers()); } catch (e) { setErr(e.message); }
@@ -131,6 +133,7 @@ function Users({ me, appMode }) {
     try {
       await api.createUser(form);
       setForm({ email: "", name: "", password: "", role: "analyst" });
+      setShowCreate(false);
       setMsg("Usuário criado."); await load();
     } catch (e) { setErr(e.message); }
   }
@@ -162,57 +165,40 @@ function Users({ me, appMode }) {
   });
 
   return (
-    <div>
+    <div onClick={() => setOpenMenu(null)}>
       <div className="head"><div>
         <h3 style={{ margin: 0 }}>Usuários e acesso</h3>
         <p className="muted" style={{ margin: "3px 0 0" }}>{roleHelp}</p>
       </div></div>
 
-      <form className="card" onSubmit={create}>
-        <h3 style={{ marginTop: 0 }}>Novo usuário</h3>
-        <div className="row">
-          <div style={{ flex: 1, minWidth: 180 }}>
-            <label className="fieldlbl">E-mail de acesso</label>
-            <input placeholder="nome@empresa.com" type="email" value={form.email} style={{ width: "100%" }}
-              onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-          </div>
-          <div style={{ flex: 1, minWidth: 160 }}>
-            <label className="fieldlbl">Nome</label>
-            <input placeholder="Nome e sobrenome" value={form.name} style={{ width: "100%" }}
-              onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </div>
-        </div>
-        <div className="row" style={{ alignItems: "flex-end" }}>
-          <div style={{ flex: 1, minWidth: 160 }}>
-            <label className="fieldlbl">Senha inicial</label>
-            <input placeholder="mínimo 6 caracteres" type="password" value={form.password} style={{ width: "100%" }}
-              onChange={(e) => setForm({ ...form, password: e.target.value })} required />
-          </div>
-          <div style={{ minWidth: 150 }}>
-            <label className="fieldlbl">Papel</label>
-            <select value={form.role} style={{ width: "100%" }}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}>
-              <option value="analyst">{roleName("analyst")}</option>
-              <option value="admin">{roleName("admin")}</option>
-            </select>
-          </div>
-          <button className="btn primary" type="submit">Criar usuário</button>
-        </div>
-        {err && <div className="err">{err}</div>}
-        {msg && <div className="info">{msg}</div>}
-      </form>
+      {err && <div className="err">{err}</div>}
+      {msg && <div className="info">{msg}</div>}
 
-      <div className="head" style={{ marginTop: 18 }}>
-        <div><b>{filtered.length}</b> <span className="muted">de {users.length} usuário(s)</span></div>
-        <input placeholder="Buscar por nome ou e-mail…" value={q}
-          onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 260 }} />
+      <div className="admtoolbar">
+        <div className="searchwrap">
+          <Icon name="search" size={15} className="si" />
+          <input placeholder="Buscar por nome ou e-mail…" value={q}
+            onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <div className="toolbarright">
+          <span className="muted" style={{ fontSize: 13 }}>
+            <b>{filtered.length}</b> de {users.length} usuário(s)</span>
+          <button className="btn primary" onClick={() => {
+            setForm({ email: "", name: "", password: "", role: "analyst" });
+            setErr(""); setShowCreate(true);
+          }}><Icon name="useradd" size={15} /> Criar usuário</button>
+        </div>
       </div>
 
-      <table className="t">
-        <thead><tr><th>Pessoa</th><th>Papel</th><th>Status</th><th style={{ textAlign: "right" }}>Ações</th></tr></thead>
+      <table className="t tusers">
+        <thead><tr>
+          <th>Usuário</th><th>Papel</th><th>Status</th>
+          <th style={{ textAlign: "right", width: 60 }}>Ações</th>
+        </tr></thead>
         <tbody>
           {filtered.map((u) => {
             const target = u.role === "admin" ? "analyst" : "admin";
+            const self = u.id === me.id;
             return (
               <tr key={u.id}>
                 <td>
@@ -220,7 +206,7 @@ function Users({ me, appMode }) {
                     <span className="uav">{initials(u)}</span>
                     <span className="ustk">
                       <div className="un">{u.name || u.email.split("@")[0]}
-                        {u.id === me.id && <span className="muted" style={{ fontWeight: 400 }}> · você</span>}</div>
+                        {self && <span className="muted" style={{ fontWeight: 400 }}> · você</span>}</div>
                       <div className="ue">{u.email}</div>
                     </span>
                   </div>
@@ -229,22 +215,31 @@ function Users({ me, appMode }) {
                   <span className="rbadge" style={u.role === "admin"
                     ? { color: "var(--accent)", borderColor: "var(--accent)" }
                     : { color: "var(--muted)" }}>
-                    {u.role === "admin" ? "★" : "•"} {roleName(u.role)}
+                    <Icon name={u.role === "admin" ? "shield" : "user"} size={12}
+                      style={{ verticalAlign: "-2px" }} /> {roleName(u.role)}
                   </span>
                 </td>
                 <td><span className={`sdot ${u.is_active ? "on" : ""}`}>{u.is_active ? "Ativo" : "Inativo"}</span></td>
-                <td>
-                  <div className="row" style={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
-                    <button className="btn" onClick={() => resetPw(u)}
-                      title="Definir uma nova senha para este usuário">🔑 Resetar senha</button>
-                    {u.id !== me.id && (
-                      <>
-                        <button className="btn" onClick={() => toggleRole(u)}
-                          title={`Alterar papel para ${roleName(target)}`}>Tornar {roleName(target).toLowerCase()}</button>
-                        <button className="btn danger" onClick={() => remove(u)}>Excluir</button>
-                      </>
-                    )}
-                  </div>
+                <td style={{ textAlign: "right", position: "relative" }}>
+                  <button className="kebab" title="Ações" aria-haspopup="true"
+                    aria-expanded={openMenu === u.id}
+                    onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === u.id ? null : u.id); }}>
+                    <Icon name="kebab" size={18} />
+                  </button>
+                  {openMenu === u.id && (
+                    <div className="kmenu" onClick={(e) => e.stopPropagation()}>
+                      <button onClick={() => { setOpenMenu(null); resetPw(u); }}>
+                        <Icon name="key" size={15} /> Resetar senha</button>
+                      {!self && (
+                        <button onClick={() => { setOpenMenu(null); toggleRole(u); }}>
+                          <Icon name="userrole" size={15} /> Tornar {roleName(target).toLowerCase()}</button>
+                      )}
+                      {!self && (
+                        <button className="danger" onClick={() => { setOpenMenu(null); remove(u); }}>
+                          <Icon name="trash" size={15} /> Excluir</button>
+                      )}
+                    </div>
+                  )}
                 </td>
               </tr>
             );
@@ -255,6 +250,48 @@ function Users({ me, appMode }) {
           )}
         </tbody>
       </table>
+
+      {showCreate && (
+        <div className="modalOverlay" onClick={() => setShowCreate(false)}>
+          <form className="modal" style={{ maxWidth: 440 }}
+            onClick={(e) => e.stopPropagation()} onSubmit={create}>
+            <div className="modalHead">
+              <h3 style={{ margin: 0 }}>Criar usuário</h3>
+              <button type="button" className="btn" onClick={() => setShowCreate(false)}>
+                <Icon name="close" size={16} /></button>
+            </div>
+            <div style={{ marginTop: 14 }}>
+              <label className="fieldlbl">E-mail de acesso</label>
+              <input placeholder="nome@empresa.com" type="email" value={form.email} style={{ width: "100%" }}
+                onChange={(e) => setForm({ ...form, email: e.target.value })} required autoFocus />
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <label className="fieldlbl">Nome</label>
+              <input placeholder="Nome e sobrenome" value={form.name} style={{ width: "100%" }}
+                onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <label className="fieldlbl">Senha inicial</label>
+              <input placeholder="mínimo 6 caracteres" type="password" value={form.password} style={{ width: "100%" }}
+                onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <label className="fieldlbl">Papel</label>
+              <select value={form.role} style={{ width: "100%" }}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                <option value="analyst">{roleName("analyst")}</option>
+                <option value="admin">{roleName("admin")}</option>
+              </select>
+            </div>
+            {err && <div className="err">{err}</div>}
+            <div className="modalFoot">
+              <button type="button" className="btn" onClick={() => setShowCreate(false)}>Cancelar</button>
+              <button className="btn primary" type="submit">
+                <Icon name="useradd" size={15} /> Criar usuário</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

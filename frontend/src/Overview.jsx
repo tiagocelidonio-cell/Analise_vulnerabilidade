@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
 import CustomDashboard from "./CustomDashboard.jsx";
@@ -103,7 +104,7 @@ export default function Overview({ mode, onReport }) {
           <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Consolidação de risco e benchmarking da base</div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          {onReport && <button className="btn primary" onClick={onReport}>🗎 Gerar relatório</button>}
+          {onReport && <button className="btn primary" onClick={onReport}><Icon name="report" size={15} /> Gerar relatório</button>}
           <button className="btn" onClick={() => { load(); loadCve(); }}>Atualizar</button>
         </div>
       </div>
@@ -158,7 +159,7 @@ export default function Overview({ mode, onReport }) {
             </table>
           </>
         ) },
-        { id: "relev", title: "⚡ Relevantes para a sua carteira", wide: true, node: (
+        { id: "relev", title: "Relevantes para a sua carteira", wide: true, node: (
           !rel ? <p className="muted">Carregando…</p>
             : rel.matches.length === 0 ? (
               <p className="muted">
@@ -248,7 +249,7 @@ export default function Overview({ mode, onReport }) {
                     <td className="mono">{c.clients}</td><td className="mono">{c.prevalence}%</td>
                     <td className="mono">{c.cvss != null ? c.cvss.toFixed(1) : "—"}</td>
                     <td className="mono">{fmtPct(c.epss)}</td>
-                    <td>{c.in_kev ? <span className="kevb">⚡ KEV</span> : <span className="muted">—</span>}</td>
+                    <td>{c.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> KEV</span> : <span className="muted">—</span>}</td>
                   </tr>
                 ))}
                 {cve.top.length === 0 && <tr><td colSpan={6} className="muted">Nenhum CVE detectado ainda.</td></tr>}
@@ -256,7 +257,7 @@ export default function Overview({ mode, onReport }) {
             </table>
           </>
         ) },
-        { id: "recent", title: "📰 CVEs recentes · feed de notícias", wide: true, node: (
+        { id: "recent", title: "CVEs recentes · feed de notícias", wide: true, node: (
           recent.length === 0
             ? <p className="muted">Sem CVEs recentes. Baixe a base completa em <b>Administração › Base de CVEs</b>.</p>
             : (

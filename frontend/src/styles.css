@@ -489,3 +489,30 @@ textarea { resize: vertical; }
 .navbtn .ni { display: inline-flex; align-items: center; justify-content: center; }
 .topbtn svg { display: block; }
 .toolIcon svg { color: var(--text); }
+
+/* Botões com ícone + texto alinham o SVG ao rótulo */
+.btn { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Barra de ferramentas (busca + ação) — padrão das telas de Admin */
+.admtoolbar { display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin: 10px 0 14px; flex-wrap: wrap; }
+.admtoolbar .toolbarright { display: flex; align-items: center; gap: 12px; }
+.searchwrap { position: relative; flex: 1; min-width: 220px; max-width: 420px; }
+.searchwrap .si { position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); pointer-events: none; }
+.searchwrap input { width: 100%; padding-left: 32px; }
+
+/* Ação por linha num menu kebab (⋮) estilo enterprise */
+.tusers td { vertical-align: middle; }
+.kebab { border: 1px solid transparent; background: none; color: var(--muted);
+  border-radius: 8px; padding: 5px; cursor: pointer; display: inline-flex; }
+.kebab:hover { background: var(--bg); color: var(--text); border-color: var(--line); }
+.kmenu { position: absolute; right: 6px; top: calc(100% - 4px); z-index: 30;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 28px #0003; padding: 5px; min-width: 196px; display: flex;
+  flex-direction: column; text-align: left; }
+.kmenu button { display: flex; align-items: center; gap: 9px; width: 100%;
+  background: none; border: none; color: var(--text); font-size: 13.5px;
+  padding: 8px 10px; border-radius: 7px; cursor: pointer; text-align: left; }
+.kmenu button:hover { background: var(--bg); }
+.kmenu button.danger { color: #dc2626; }

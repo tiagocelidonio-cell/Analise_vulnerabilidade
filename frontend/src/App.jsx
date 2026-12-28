@@ -1187,17 +1187,17 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                   {running && <button className="btn" style={{ padding: "3px 10px" }}
                     disabled={busyScan.has(s.id)}
                     title="Pausa e preserva os achados; dá para retomar depois"
-                    onClick={() => pauseScan(s.id)}>⏸ Pausar</button>}
+                    onClick={() => pauseScan(s.id)}><Icon name="pause" size={13} /> Pausar</button>}
                   {paused && <button className="btn primary" style={{ padding: "3px 10px" }}
                     disabled={busyScan.has(s.id)}
                     title="Continua as fases pendentes (sem duplicar achados)"
                     onClick={() => resumeScan(s.id)}>▶ Retomar</button>}
                   {!running && !paused && <button className="btn" style={{ padding: "3px 10px" }}
                     disabled={busyScan.has(s.id)} title="Excluir scan do histórico (mantém achados)"
-                    onClick={() => deleteScan(s.id)}>🗑</button>}
+                    onClick={() => deleteScan(s.id)}><Icon name="trash" size={14} /></button>}
                   {(running || paused) && <button className="btn danger" style={{ padding: "3px 10px" }}
                     disabled={busyScan.has(s.id)}
-                    onClick={() => cancelScan(s.id)}>{busyScan.has(s.id) ? "Cancelando…" : "⏹ Cancelar"}</button>}
+                    onClick={() => cancelScan(s.id)}>{busyScan.has(s.id) ? "Cancelando…" : <><Icon name="stop" size={13} /> Cancelar</>}</button>}
                 </div>
               </td>
             </tr>
@@ -1286,12 +1286,12 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
             onClick={reenrichCves}>{reenriching ? "Associando…" : "⟳ Re-associar CVEs"}</button>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
             title="AEV: recalcula o nível de exposição (confirmado/exposto/mitigado/inferido) para priorizar o que está realmente explorável"
-            onClick={revalidateExposure}>{reenriching ? "…" : "🎯 Validar exposição"}</button>
+            onClick={revalidateExposure}>{reenriching ? "…" : <><Icon name="target" size={14} /> Validar exposição</>}</button>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
             title="Re-testa as explorações confirmadas com as sondas atuais (endurecidas); as que não reproduzem viram falso-positivo. Limpa falsos-positivos antigos."
-            onClick={recheckExploits}>{reenriching ? "…" : "♻ Revalidar explorações"}</button>
+            onClick={recheckExploits}>{reenriching ? "…" : <><Icon name="refresh" size={14} /> Revalidar explorações</>}</button>
           <button className="btn" style={{ padding: "4px 10px" }} title="Exportar achados (CSV)"
-            onClick={() => exportFindings()}>⬇ CSV</button>
+            onClick={() => exportFindings()}><Icon name="download" size={14} /> CSV</button>
         </div>
       </div>
 
@@ -1529,7 +1529,7 @@ export default function App() {
             if (selected?.id === e.id) { setSelected(null); setView("overview"); }
             load();
           } catch (err) { setError(err.message); }
-        }}>🗑</button>
+        }}><Icon name="trash" size={14} /></button>
     </div>
   );
 
@@ -1546,7 +1546,7 @@ export default function App() {
     }
     return Object.keys(groups).sort((a, b) => a.localeCompare(b)).map((consultor) => (
       <div key={consultor} className="cgroup">
-        <div className="cgrouphead">👤 {consultor} <span className="muted">({groups[consultor].length})</span></div>
+        <div className="cgrouphead"><Icon name="user" size={13} /> {consultor} <span className="muted">({groups[consultor].length})</span></div>
         {groups[consultor].map(clientRow)}
       </div>
     ));

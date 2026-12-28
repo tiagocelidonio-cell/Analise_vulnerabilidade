@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { captureTopologyPng } from "./topoImage.js";
 import CustomDashboard from "./CustomDashboard.jsx";
@@ -290,7 +291,7 @@ export default function Dashboard({ engagement }) {
         </div>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn" onClick={load}>Atualizar</button>
-          <button className="btn primary" onClick={() => setCfgOpen(true)}>📄 Gerar relatório</button>
+          <button className="btn primary" onClick={() => setCfgOpen(true)}><Icon name="report" size={15} /> Gerar relatório</button>
         </div>
       </div>
 
@@ -404,7 +405,7 @@ export default function Dashboard({ engagement }) {
                         : <span className="muted">—</span>}</td>
                       <td className="mono">{r.cvss != null ? r.cvss.toFixed(1) : "—"}</td>
                       <td className="mono">{r.epss != null ? r.epss.toFixed(2) : "—"}</td>
-                      <td>{r.in_kev ? <span className="kevb">⚡ KEV</span> : <span className="muted">—</span>}</td>
+                      <td>{r.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> KEV</span> : <span className="muted">—</span>}</td>
                       <td><span className="sevpill" style={{ background: st.c }}>{st.l}</span></td>
                       <td><span className="sevpill" style={{ background: scoreColor(r.score) }}>{r.level[0].toUpperCase() + r.level.slice(1)}</span></td>
                     </tr>
@@ -443,7 +444,7 @@ export default function Dashboard({ engagement }) {
               </table>
             )
         ) },
-        { id: "cves", title: "⚡ CVEs potenciais · por tecnologia", node: (
+        { id: "cves", title: "CVEs potenciais · por tecnologia", node: (
           !rel ? <p className="muted">Carregando…</p>
             : (rel.matches || []).length === 0 ? (
               <p className="muted">

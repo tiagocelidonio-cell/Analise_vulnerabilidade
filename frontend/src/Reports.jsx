@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { downloadCsv } from "./csv.js";
 import { fmtDateTime } from "./branding.js";
@@ -102,8 +103,8 @@ export default function Reports({ me, onBack }) {
           Consolidação anônima de risco e benchmarking — sem expor nomes de clientes.
         </p>
         <div className="row" style={{ gap: 8 }}>
-          <a className="btn" href={api.overviewReportHtmlUrl()} target="_blank" rel="noreferrer">👁 Preview</a>
-          <a className="btn primary" href={api.overviewReportPdfUrl()}>📄 Relatório PDF</a>
+          <a className="btn" href={api.overviewReportHtmlUrl()} target="_blank" rel="noreferrer"><Icon name="eye" size={14} /> Preview</a>
+          <a className="btn primary" href={api.overviewReportPdfUrl()}><Icon name="report" size={14} /> Relatório PDF</a>
         </div>
       </div>
 
@@ -112,11 +113,11 @@ export default function Reports({ me, onBack }) {
         <p className="muted" style={{ fontSize: 13 }}>Baixe os dados para planilha (abre no Excel).</p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <button className="btn primary" onClick={exportAllFindings} disabled={!!busy}>
-            ⬇ Achados ({scopeLabel})
+            <Icon name="download" size={14} /> Achados ({scopeLabel})
           </button>
-          <button className="btn" onClick={exportClients}>⬇ Clientes (resumo)</button>
-          <button className="btn" onClick={exportBenchmark}>⬇ Benchmarking</button>
-          <button className="btn" onClick={exportCves}>⬇ Base de CVEs</button>
+          <button className="btn" onClick={exportClients}><Icon name="download" size={14} /> Clientes (resumo)</button>
+          <button className="btn" onClick={exportBenchmark}><Icon name="download" size={14} /> Benchmarking</button>
+          <button className="btn" onClick={exportCves}><Icon name="download" size={14} /> Base de CVEs</button>
         </div>
         {busy && <div className="info" style={{ marginTop: 8 }}>{busy}</div>}
       </div>

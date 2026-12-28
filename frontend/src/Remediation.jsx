@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 
 // Ciclo de vida (espelha FINDING_STATUS do App.jsx / do backend).
@@ -160,13 +161,13 @@ export default function Remediation({ engagement }) {
           {slaOverdue > 0 && (
             <button className="btn" style={{ padding: "3px 10px", borderColor: "#dc2626", color: "#b91c1c" }}
               onClick={() => { setFSla("overdue"); setFStatus(""); }}>
-              ⏰ {slaOverdue} com SLA vencido</button>
+              <Icon name="target" size={13} /> {slaOverdue} com SLA vencido</button>
           )}
           {slaSoon > 0 && <span className="muted" style={{ fontSize: 13 }}>· {slaSoon} vencendo em breve</span>}
           {acceptExpired > 0 && (
             <button className="btn" style={{ padding: "3px 10px", borderColor: "#d97706", color: "#b45309" }}
               onClick={() => { setFSla("expired"); setFStatus(""); }}>
-              🔁 {acceptExpired} aceite(s) de risco a revisar</button>
+              <Icon name="refresh" size={13} /> {acceptExpired} aceite(s) de risco a revisar</button>
           )}
         </div>
       )}
@@ -243,7 +244,7 @@ export default function Remediation({ engagement }) {
                 <td><span className="sevpill" style={{ background: (SEVC[f.severity] || {}).c || "#64748b", fontSize: 10 }}>{(SEVC[f.severity] || {}).l || f.severity}</span></td>
                 <td className="mono">{f.cvss != null ? f.cvss.toFixed(1) : "—"}</td>
                 <td className="mono">{f.epss != null ? f.epss.toFixed(2) : "—"}</td>
-                <td>{f.in_kev ? <span className="kevb">⚡ KEV</span> : <span className="muted">—</span>}</td>
+                <td>{f.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> KEV</span> : <span className="muted">—</span>}</td>
                 <td>
                   <select value={f.status || "open"} disabled={busy}
                     onChange={(e) => setRowStatus(f, e.target.value)}
