@@ -7,6 +7,7 @@ import Assets from "./Assets.jsx";
 import Remediation from "./Remediation.jsx";
 import Cycle from "./Cycle.jsx";
 import Documents from "./Documents.jsx";
+import { terms } from "./terms.js";
 // Valor de negócio do ativo (Prioritize "Assign value" da Gartner).
 const BUSINESS_VALUE = [
   { k: "critical", l: "Crítico", c: "#7f1d1d" },
@@ -88,7 +89,8 @@ function Pill({ sev }) {
   );
 }
 
-function NewEngagement({ onCreated }) {
+function NewEngagement({ onCreated, mode }) {
+  const T = terms(mode);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     client_name: "", name: "", engagement_type: "vuln_analysis", scope: "",
@@ -115,14 +117,14 @@ function NewEngagement({ onCreated }) {
   }
 
   if (!open)
-    return <button className="btn block" onClick={() => setOpen(true)}>+ Adicionar outro cliente</button>;
+    return <button className="btn block" onClick={() => setOpen(true)}>+ Adicionar {T.unit}</button>;
 
   return (
     <form className="card" onSubmit={submit} autoComplete="off">
       <h3>Novo engagement</h3>
       {/* input isca invisivel: absorve o autofill do navegador */}
       <input type="text" name="fakeusernameremembered" style={{ display: "none" }} />
-      <input placeholder="Cliente" value={form.client_name} name="eng_client"
+      <input placeholder={T.Unit} value={form.client_name} name="eng_client"
         autoComplete="off" autoCorrect="off" spellCheck="false"
         onChange={(e) => setForm({ ...form, client_name: e.target.value })} required />
       <input placeholder="Nome do trabalho (ex: Externo Q4)" value={form.name} name="eng_name"
@@ -1348,6 +1350,7 @@ export default function App() {
   if (!user) return <Login onLogin={(u) => { setView("overview"); setSelected(null); setUser(u); }} />;
   const isAdmin = user.role === "admin";
   const isEmpresa = appMode === "empresa"; // Fase 7: tenant unico, sem consultores.
+  const T = terms(appMode); // camada de vocabulário (cliente ↔ unidade de negócio)
   const roleLabel = isEmpresa ? (isAdmin ? "gestor" : "analista")
                               : (isAdmin ? "admin" : "consultor");
   // Defesa: consultor nunca vê a tela de Administração (nem por estado residual).
@@ -1478,7 +1481,7 @@ export default function App() {
             onClick={() => { setView("cycle"); setSelected(null); }}>
             <span className="ni">🔄</span><span className="nl">Ciclo</span></button>
         </nav>
-        <div className="clientshead">{isEmpresa ? "Clientes" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>
+        <div className="clientshead">{isEmpresa ? "Unidades de negócio" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>
         <div className="list">
           {renderClients()}
         </div>
@@ -1488,14 +1491,14 @@ export default function App() {
           </button>
         ) : (
           <>
-            <NewEngagement onCreated={(e) => { load(); setSelected(e); setView("client"); }} />
+            <NewEngagement mode={appMode} onCreated={(e) => { load(); setSelected(e); setView("client"); }} />
             {error && <div className="err">{error}</div>}
             <div className="api muted">API: {api.base}</div>
           </>
         )}
       </aside>
       <main className="main">
-        {curView === "overview" && <Overview />}
+        {curView === "overview" && <Overview mode={appMode} />}
         {curView === "reports" && <Reports me={user} />}
         {curView === "netlookup" && <NetLookup />}
         {curView === "cycle" && <Cycle />}

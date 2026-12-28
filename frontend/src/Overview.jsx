@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
+import { terms } from "./terms.js";
 
 const SEV = [
   { key: "critical", label: "Crítico", color: "#7f1d1d" },
@@ -59,7 +60,8 @@ function SevDonut({ dist, total }) {
   );
 }
 
-export default function Overview() {
+export default function Overview({ mode }) {
+  const T = terms(mode);
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
   const [cveSt, setCveSt] = useState(null);
@@ -132,12 +134,12 @@ export default function Overview() {
           <SevDonut dist={d.severity_dist} total={d.total_findings} />
         </div>
         <div className="card2">
-          <h3>Clientes com maior risco</h3>
+          <h3>{T.topUnits}</h3>
           <div className="muted" style={{ fontSize: 12, marginTop: -6, marginBottom: 8 }}>
-            Ordenado por risco ponderado pelo valor de negócio do ativo (Prioritize).
+            Ordenado por risco ponderado pelo valor de negócio {T.empresa ? "da unidade" : "do cliente"} (Prioritize).
           </div>
           <table className="t">
-            <thead><tr><th>Cliente</th><th>Valor</th><th>Achados</th><th>Crít/Alto</th><th>Score</th><th>Ponderado</th></tr></thead>
+            <thead><tr><th>{T.Unit}</th><th>Valor</th><th>Achados</th><th>Crít/Alto</th><th>Score</th><th>Ponderado</th></tr></thead>
             <tbody>
               {d.top_clients.map((c, i) => {
                 const BV = { critical: ["Crítico", "#7f1d1d"], high: ["Alto", "#b91c1c"], medium: ["Médio", "#c2410c"], low: ["Baixo", "#15803d"] };
