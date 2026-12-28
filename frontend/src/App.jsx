@@ -284,6 +284,49 @@ function findingType(f) {
   return "other";
 }
 
+// Chips de uma letra para a coluna "Achado" + legenda embaixo da tabela.
+const EXPO_LETTER = { Confirmado: "C", Exposto: "E", Mitigado: "M", Inferido: "F", Informativo: "I" };
+function Lchip({ l, bg, fg, count, title }) {
+  return (
+    <span className="lchip" style={{ background: bg, color: fg }} title={title}>
+      {l}{count != null && <sup>{count}</sup>}
+    </span>
+  );
+}
+function findingChips(f) {
+  const cx = [];
+  if (f.data?.kind === "coverage") cx.push({ l: "I", bg: "#1c476b", fg: "#dbeafe", title: tr("Relatório de cobertura: o que foi testado e o resultado. Não é uma vulnerabilidade.") });
+  if (f.data?.kind === "api_surface") cx.push({ l: "I", bg: "#1c476b", fg: "#dbeafe", title: tr("Superfície exposta mapeada (informativo)") });
+  if (f.times_seen > 1) cx.push({ l: "P", bg: "#3f3f46", fg: "#e4e4e7", count: f.times_seen, title: tr("encontrado em múltiplos scans") });
+  if (f.ai_assessment?.exploit_available) cx.push({ l: "X", bg: "#7f1d1d", fg: "#fecaca", title: tr("existe exploit público conhecido") });
+  if (f.data?.potential_cves?.length > 0) cx.push({ l: "V", bg: "#78350f", fg: "#fde68a", count: f.data.potential_cves.length, title: tr("CVEs conhecidos do produto — versão não confirmada") });
+  if (f.data?.exposure) cx.push({ l: EXPO_LETTER[f.data.exposure.level_pt] || f.data.exposure.level_pt[0], bg: f.data.exposure.color, fg: "#fff", title: f.data.exposure.reason });
+  return cx;
+}
+function FindingsLegend() {
+  const items = [
+    { l: "I", bg: "#1c476b", fg: "#dbeafe", label: tr("Informativo — não é vulnerabilidade") },
+    { l: "P", bg: "#3f3f46", fg: "#e4e4e7", label: tr("Persiste — visto em vários scans") },
+    { l: "X", bg: "#7f1d1d", fg: "#fecaca", label: tr("Exploit público conhecido") },
+    { l: "V", bg: "#78350f", fg: "#fde68a", label: tr("CVEs potenciais do produto") },
+    { l: "C", bg: "#7f1d1d", fg: "#fff", label: tr("Exposição: Confirmado") },
+    { l: "E", bg: "#b91c1c", fg: "#fff", label: tr("Exposição: Exposto") },
+    { l: "M", bg: "#15803d", fg: "#fff", label: tr("Exposição: Mitigado") },
+    { l: "F", bg: "#64748b", fg: "#fff", label: tr("Exposição: Inferido") },
+  ];
+  return (
+    <div className="legend">
+      <span className="legtitle">{tr("Legenda")}</span>
+      {items.map((c) => (
+        <span className="legitem" key={c.l + c.label}>
+          <span className="lchip" style={{ background: c.bg, color: c.fg }}>{c.l}</span>
+          <span className="legtext">{c.label}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function FindingRow({ f, selected, onToggle, onUpdated }) {
   const [open, setOpen] = useState(false);
   const [assignee, setAssignee] = useState(f.assignee || "");
@@ -318,28 +361,7 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
         <td><span className="pill" style={{ background: st.c, fontSize: 10 }}>{st.l}</span></td>
         <td>{f.target}{f.port ? `:${f.port}` : ""}</td>
         <td>{f.title}
-          {(f.data?.kind === "coverage") && <span className="persist"
-            title={tr("Relatório de cobertura: o que foi testado e o resultado. Não é uma vulnerabilidade.")}
-            style={{ background: "#1c476b", color: "#dbeafe", borderColor: "#1c476b" }}>
-            {tr("ℹ cobertura")}</span>}
-          {(f.data?.kind === "api_surface") && <span className="persist"
-            title={tr("Superfície exposta mapeada (informativo)")}
-            style={{ background: "#1c476b", color: "#dbeafe", borderColor: "#1c476b" }}>
-            {tr("ℹ superfície")}</span>}
-          {f.times_seen > 1 && <span className="persist" title={tr("encontrado em múltiplos scans")}>
-            {tr("persiste ×")}{f.times_seen}</span>}
-          {f.ai_assessment?.exploit_available && <span className="persist"
-            title={tr("existe exploit público conhecido")} style={{ background: "#7f1d1d", color: "#fecaca", borderColor: "#7f1d1d" }}>
-            {tr("exploit público")}</span>}
-          {(f.data?.potential_cves?.length > 0) && <span className="persist"
-            title={tr("CVEs conhecidos do produto — versão não confirmada")}
-            style={{ background: "#78350f", color: "#fde68a", borderColor: "#78350f" }}>
-            {f.data.potential_cves.length} {tr("CVE? potenciais")}</span>}
-          {f.data?.exposure && (
-            <span className="persist" title={f.data.exposure.reason}
-              style={{ background: f.data.exposure.color, color: "#fff", borderColor: f.data.exposure.color }}>
-              {f.data.exposure.level_pt}</span>
-          )}
+          {findingChips(f).map((c, i) => <Lchip key={i} {...c} />)}
         </td>
         <td>{f.cvss?.toFixed(1) ?? "-"}</td>
         <td>{f.epss?.toFixed(2) ?? "-"}</td>
@@ -1400,6 +1422,8 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           </div>
         );
       })()}
+
+      {findings.length > 0 && <FindingsLegend />}
 
       {/* Escanear os alvos dos achados selecionados */}
       {pickOpen && !pickedTool && (

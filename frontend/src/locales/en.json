@@ -1108,5 +1108,14 @@
 "Sondas intrusivas": "Intrusive probes",
 "Sondas ativas, porém não-destrutivas. Opt-in — habilita checagens mais fundas sem alterar dados.": "Active but non-destructive probes. Opt-in — enables deeper checks without altering data.",
 "Habilita os passos ofensivos; o operador confirma cada ação antes de executar. Nada roda sozinho.": "Enables the offensive steps; the operator confirms each action before it runs. Nothing runs on its own.",
-"Varre sozinho os subdomínios descobertos durante o scan.": "Automatically scans the subdomains discovered during the scan."
+"Varre sozinho os subdomínios descobertos durante o scan.": "Automatically scans the subdomains discovered during the scan.",
+"Legenda": "Legend",
+"Informativo — não é vulnerabilidade": "Informational — not a vulnerability",
+"Persiste — visto em vários scans": "Persists — seen across multiple scans",
+"Exploit público conhecido": "Known public exploit",
+"CVEs potenciais do produto": "Potential CVEs for the product",
+"Exposição: Confirmado": "Exposure: Confirmed",
+"Exposição: Exposto": "Exposure: Exposed",
+"Exposição: Mitigado": "Exposure: Mitigated",
+"Exposição: Inferido": "Exposure: Inferred"
 }
