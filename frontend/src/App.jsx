@@ -1282,6 +1282,14 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [dragClient, setDragClient] = useState(null);
   const [orderTick, setOrderTick] = useState(0);
+  const [navCollapsed, setNavCollapsed] = useState(() => {
+    try { return localStorage.getItem("nav_collapsed_v1") === "1"; } catch { return false; }
+  });
+  const toggleNav = () => setNavCollapsed((v) => {
+    const n = !v;
+    try { localStorage.setItem("nav_collapsed_v1", n ? "1" : "0"); } catch { /* */ }
+    return n;
+  });
 
   // Re-renderiza quando a marca (logo/nome/cores) muda.
   useEffect(() => onBrandingChange(() => setBrandV((v) => v + 1)), []);
@@ -1339,6 +1347,9 @@ export default function App() {
     setOrderTick((t) => t + 1);
   }
 
+  const clientInitials = (name) => (name || "?").trim().split(/\s+/).slice(0, 2)
+    .map((w) => w[0]).join("").toUpperCase() || "?";
+
   const clientRow = (e) => (
     <div key={e.id} className={`engrow ${selected?.id === e.id && view === "client" ? "active" : ""} ${dragClient === e.id ? "dragging" : ""}`}
       draggable
@@ -1346,10 +1357,13 @@ export default function App() {
       onDragEnd={() => setDragClient(null)}
       onDragOver={(ev) => ev.preventDefault()}
       onDrop={(ev) => { ev.preventDefault(); reorderClient(dragClient, e.id); setDragClient(null); }}
-      title="Arraste para reordenar">
+      title={navCollapsed ? `${e.client_name} — ${e.name}` : "Arraste para reordenar"}>
       <button className="eng" onClick={() => { setSelected(e); setView("client"); }}>
-        <div className="ename">{e.name}</div>
-        <div className="eclient muted">{e.client_name}{e.authorized ? "" : " · não autorizado"}</div>
+        <span className="eav">{clientInitials(e.client_name)}</span>
+        <span className="etext">
+          <div className="ename">{e.name}</div>
+          <div className="eclient muted">{e.client_name}{e.authorized ? "" : " · não autorizado"}</div>
+        </span>
       </button>
       <button className="engdel" title="Excluir cliente"
         onClick={async () => {
@@ -1419,22 +1433,40 @@ export default function App() {
         </div>
       </header>
       <div className="app">
-      <aside className="sidebar">
+      <aside className={`sidebar ${navCollapsed ? "collapsed" : ""}`}>
+        <div className="sidehead">
+          <button className="navcollapse" onClick={toggleNav}
+            title={navCollapsed ? "Expandir menu" : "Recolher menu"}>
+            {navCollapsed ? "»" : "«"}
+          </button>
+        </div>
+        <div className="navgrouphead">Navegação</div>
         <nav className="nav">
-          <button className={`navbtn ${view === "overview" ? "active" : ""}`}
-            onClick={() => { setView("overview"); setSelected(null); }}>Visão geral</button>
-          <button className={`navbtn ${view === "reports" ? "active" : ""}`}
-            onClick={() => { setView("reports"); setSelected(null); }}>Relatório</button>
-          <button className={`navbtn ${view === "netlookup" ? "active" : ""}`}
-            onClick={() => { setView("netlookup"); setSelected(null); }}>Rede / DNS</button>
+          <button className={`navbtn ${view === "overview" ? "active" : ""}`} title="Visão geral"
+            onClick={() => { setView("overview"); setSelected(null); }}>
+            <span className="ni">▦</span><span className="nl">Visão geral</span></button>
+          <button className={`navbtn ${view === "reports" ? "active" : ""}`} title="Relatório"
+            onClick={() => { setView("reports"); setSelected(null); }}>
+            <span className="ni">🗎</span><span className="nl">Relatório</span></button>
+          <button className={`navbtn ${view === "netlookup" ? "active" : ""}`} title="Rede / DNS"
+            onClick={() => { setView("netlookup"); setSelected(null); }}>
+            <span className="ni">🌐</span><span className="nl">Rede / DNS</span></button>
         </nav>
         <div className="clientshead">{isEmpresa ? "Clientes" : (user.role === "admin" ? "Clientes por consultor" : "Meus clientes")}</div>
         <div className="list">
           {renderClients()}
         </div>
-        <NewEngagement onCreated={(e) => { load(); setSelected(e); setView("client"); }} />
-        {error && <div className="err">{error}</div>}
-        <div className="api muted">API: {api.base}</div>
+        {navCollapsed ? (
+          <button className="navbtn addmini" title="Novo cliente — expandir menu" onClick={() => setNavCollapsed(false)}>
+            <span className="ni">＋</span>
+          </button>
+        ) : (
+          <>
+            <NewEngagement onCreated={(e) => { load(); setSelected(e); setView("client"); }} />
+            {error && <div className="err">{error}</div>}
+            <div className="api muted">API: {api.base}</div>
+          </>
+        )}
       </aside>
       <main className="main">
         {curView === "overview" && <Overview />}
