@@ -469,3 +469,19 @@ textarea { resize: vertical; }
 .vbadge { display: inline-flex; align-items: center; gap: 5px; border-radius: 10px; padding: 2px 9px;
   font-size: 11px; font-weight: 700; color: #fff; }
 @media (max-width: 1000px) { .cyclanes { grid-template-columns: 1fr; } .cystages { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---- Screenshot: miniatura + lightbox (zoom) ---- */
+.shotthumb { position: relative; display: inline-block; padding: 0; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--card); cursor: zoom-in; overflow: hidden; line-height: 0; }
+.shotthumb img { max-height: 150px; max-width: 320px; width: auto; display: block; }
+.shotthumb:hover { border-color: var(--accent); }
+.shotzoom { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.65); color: #fff;
+  border-radius: 6px; padding: 1px 6px; font-size: 13px; line-height: 1.4; }
+.lightbox { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.82);
+  display: flex; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+.lightbox img { max-width: 95vw; max-height: 92vh; border-radius: 8px; cursor: default;
+  box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.lightbox-x { position: fixed; top: 16px; right: 20px; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.5); color: #fff; font-size: 18px;
+  cursor: pointer; }
+.lightbox-x:hover { background: rgba(0,0,0,.8); }

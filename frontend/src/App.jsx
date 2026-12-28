@@ -277,8 +277,16 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
   const [open, setOpen] = useState(false);
   const [assignee, setAssignee] = useState(f.assignee || "");
   const [notes, setNotes] = useState(f.notes || "");
+  const [zoom, setZoom] = useState(null);  // src da screenshot ampliada (lightbox)
   const a = f.ai_assessment || {};
   const st = FSTATUS[f.status] || FSTATUS.open;
+
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e) => { if (e.key === "Escape") setZoom(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoom]);
 
   async function setStatus(status) {
     try { await api.updateFinding(f.id, { status }); onUpdated && onUpdated(); }
@@ -471,13 +479,24 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
               <div key={ev.id}>
                 <p className="muted">Evidência ({ev.kind}):</p>
                 {ev.kind === "screenshot" && ev.content?.startsWith("data:image")
-                  ? <img src={ev.content} alt="screenshot"
-                      style={{ maxWidth: "100%", border: "1px solid var(--line)", borderRadius: 6 }} />
+                  ? (
+                    <button type="button" className="shotthumb" title="Clique para ampliar"
+                      onClick={() => setZoom(ev.content)}>
+                      <img src={ev.content} alt="screenshot" />
+                      <span className="shotzoom">🔍</span>
+                    </button>
+                  )
                   : <pre className="evi">{ev.content || ev.s3_key || "(sem conteudo)"}</pre>}
               </div>
             ))}
           </td>
         </tr>
+      )}
+      {zoom && (
+        <div className="lightbox" onClick={() => setZoom(null)} role="dialog" aria-label="Screenshot ampliada">
+          <button type="button" className="lightbox-x" onClick={() => setZoom(null)} title="Fechar (Esc)">✕</button>
+          <img src={zoom} alt="screenshot ampliada" onClick={(e) => e.stopPropagation()} />
+        </div>
       )}
     </>
   );
