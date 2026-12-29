@@ -290,41 +290,43 @@ function findingType(f) {
 
 // Chips de uma letra para a coluna "Achado" + legenda embaixo da tabela.
 const EXPO_LETTER = { Confirmado: "C", Exposto: "E", Mitigado: "M", Inferido: "F", Informativo: "I" };
-function Lchip({ l, bg, fg, count, title }) {
+// Chips tintados (minimalistas): fundo bem fraco na cor + letra na cor, peso leve.
+function Lchip({ l, c, count, title }) {
   return (
-    <span className="lchip" style={{ background: bg, color: fg }} title={title}>
+    <span className="lchip" style={{ background: c + "1f", color: c }} title={title}>
       {l}{count != null && <sup>{count}</sup>}
     </span>
   );
 }
+const EXPO_COLOR = { Confirmado: "#b91c1c", Exposto: "#dc2626", Mitigado: "#15803d", Inferido: "#64748b", Informativo: "#2563eb" };
 function findingChips(f) {
   const cx = [];
-  if (f.data?.kind === "coverage") cx.push({ l: "I", bg: "#1c476b", fg: "#dbeafe", title: tr("Relatório de cobertura: o que foi testado e o resultado. Não é uma vulnerabilidade.") });
-  if (f.data?.kind === "api_surface") cx.push({ l: "I", bg: "#1c476b", fg: "#dbeafe", title: tr("Superfície exposta mapeada (informativo)") });
-  if (f.times_seen > 1) cx.push({ l: "P", bg: "#3f3f46", fg: "#e4e4e7", count: f.times_seen, title: tr("encontrado em múltiplos scans") });
-  if (f.ai_assessment?.exploit_available) cx.push({ l: "X", bg: "#7f1d1d", fg: "#fecaca", title: tr("existe exploit público conhecido") });
-  if (f.data?.potential_cves?.length > 0) cx.push({ l: "V", bg: "#78350f", fg: "#fde68a", count: f.data.potential_cves.length, title: tr("CVEs conhecidos do produto — versão não confirmada") });
-  if (f.data?.exposure) cx.push({ l: EXPO_LETTER[f.data.exposure.level_pt] || f.data.exposure.level_pt[0], bg: f.data.exposure.color, fg: "#fff", title: f.data.exposure.reason });
+  if (f.data?.kind === "coverage") cx.push({ l: "I", c: "#2563eb", title: tr("Relatório de cobertura: o que foi testado e o resultado. Não é uma vulnerabilidade.") });
+  if (f.data?.kind === "api_surface") cx.push({ l: "I", c: "#2563eb", title: tr("Superfície exposta mapeada (informativo)") });
+  if (f.times_seen > 1) cx.push({ l: "P", c: "#475569", count: f.times_seen, title: tr("encontrado em múltiplos scans") });
+  if (f.ai_assessment?.exploit_available) cx.push({ l: "X", c: "#b91c1c", title: tr("existe exploit público conhecido") });
+  if (f.data?.potential_cves?.length > 0) cx.push({ l: "V", c: "#b45309", count: f.data.potential_cves.length, title: tr("CVEs conhecidos do produto — versão não confirmada") });
+  if (f.data?.exposure) cx.push({ l: EXPO_LETTER[f.data.exposure.level_pt] || f.data.exposure.level_pt[0], c: EXPO_COLOR[f.data.exposure.level_pt] || f.data.exposure.color, title: f.data.exposure.reason });
   return cx;
 }
 function FindingsLegend() {
   const items = [
-    { l: "I", bg: "#1c476b", fg: "#dbeafe", label: tr("Informativo — não é vulnerabilidade") },
-    { l: "P", bg: "#3f3f46", fg: "#e4e4e7", label: tr("Persiste — visto em vários scans") },
-    { l: "X", bg: "#7f1d1d", fg: "#fecaca", label: tr("Exploit público conhecido") },
-    { l: "V", bg: "#78350f", fg: "#fde68a", label: tr("CVEs potenciais do produto") },
-    { l: "C", bg: "#7f1d1d", fg: "#fff", label: tr("Exposição: Confirmado") },
-    { l: "E", bg: "#b91c1c", fg: "#fff", label: tr("Exposição: Exposto") },
-    { l: "M", bg: "#15803d", fg: "#fff", label: tr("Exposição: Mitigado") },
-    { l: "F", bg: "#64748b", fg: "#fff", label: tr("Exposição: Inferido") },
+    { l: "I", c: "#2563eb", label: tr("Informativo — não é vulnerabilidade") },
+    { l: "P", c: "#475569", label: tr("Persiste — visto em vários scans") },
+    { l: "X", c: "#b91c1c", label: tr("Exploit público conhecido") },
+    { l: "V", c: "#b45309", label: tr("CVEs potenciais do produto") },
+    { l: "C", c: "#b91c1c", label: tr("Exposição: Confirmado") },
+    { l: "E", c: "#dc2626", label: tr("Exposição: Exposto") },
+    { l: "M", c: "#15803d", label: tr("Exposição: Mitigado") },
+    { l: "F", c: "#64748b", label: tr("Exposição: Inferido") },
   ];
   return (
     <div className="legend">
       <span className="legtitle">{tr("Legenda")}</span>
-      {items.map((c) => (
-        <span className="legitem" key={c.l + c.label}>
-          <span className="lchip" style={{ background: c.bg, color: c.fg }}>{c.l}</span>
-          <span className="legtext">{c.label}</span>
+      {items.map((it) => (
+        <span className="legitem" key={it.l + it.label}>
+          <span className="lchip" style={{ background: it.c + "1f", color: it.c }}>{it.l}</span>
+          <span className="legtext">{it.label}</span>
         </span>
       ))}
     </div>
