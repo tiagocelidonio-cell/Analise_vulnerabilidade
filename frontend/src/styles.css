@@ -232,9 +232,10 @@ select { background: var(--bg); border: 1px solid var(--line); color: var(--text
 .eclient, .muted { color: var(--muted); font-size: 12px; }
 .api { margin-top: 12px; font-size: 11px; }
 
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-  padding: 14px; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
-.card h3 { margin: 0 0 4px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; margin: 12px 0;
+  box-shadow: 0 1px 2px #0000002e; }
+.card h3 { margin: 0 0 4px; font-size: 15px; }
 input, textarea { background: var(--bg); border: 1px solid var(--line); color: var(--text);
   border-radius: 7px; padding: 8px 10px; font: inherit; width: 100%; }
 textarea { resize: vertical; }
@@ -258,18 +259,23 @@ textarea { resize: vertical; }
   gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .head h2 { margin: 0; }
 
-.kpis { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
-.kpi { flex: 1; min-width: 110px; background: var(--card); border: 1px solid var(--line);
-  border-radius: 9px; padding: 9px 10px; text-align: center; }
-.kpi .n { font-size: 20px; font-weight: 800; }
-.kpi .l { font-size: 10px; color: var(--muted); letter-spacing: .3px; }
+.kpis { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+.kpi { flex: 1; min-width: 120px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 11px; padding: 12px 14px; text-align: left; box-shadow: 0 1px 2px #0000002e; }
+.kpi .n { font-size: 24px; font-weight: 800; font-family: var(--heading-font, inherit);
+  letter-spacing: -.02em; line-height: 1.1; }
+.kpi .l { font-size: 10px; color: var(--muted); letter-spacing: .4px; text-transform: uppercase;
+  font-weight: 600; margin-top: 3px; }
 
-.t { width: 100%; border-collapse: collapse; margin: 8px 0 24px; }
-.t th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted);
-  border-bottom: 1px solid var(--line); padding: 8px; }
-.t td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.t { width: 100%; border-collapse: separate; border-spacing: 0; margin: 10px 0 24px;
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.t th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .4px;
+  color: var(--muted); font-weight: 700; background: var(--card);
+  border-bottom: 1px solid var(--line); padding: 10px 12px; }
+.t td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.t tbody tr:last-child td { border-bottom: none; }
 .t tr.click { cursor: pointer; }
-.t tr.click:hover td { background: var(--card); }
+.t tr.click:hover td { background: var(--overlay-hover); }
 .t tr.detail td { background: var(--bg); color: var(--text); }
 
 .pill { color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;
