@@ -2,25 +2,29 @@
    em tempo real (variáveis completas em THEMES). Nada é pintado fora destas
    variáveis, para que a troca de tema não deixe nenhum elemento "sumir". */
 :root {
-  --bg: #15130F; --panel: #1E1B15; --card: #262219; --line: #3A3429;
-  --text: #F1EADB; --muted: #A89E8B; --accent: #2FB873; --accent2: #D98A5A;
-  --accent-ink: #07210f;
-  --overlay-bg: #211D16; --overlay-text: #F1EADB; --overlay-line: #3A3429;
-  --overlay-hover: #2C271E;
-  --glass-bg: rgba(30,27,21,.92); --glass-line: #3A3429; --glass-hover: rgba(255,255,255,.07);
-  --topo-bg: #17140F;
+  --bg: #1F2226; --panel: #272B30; --card: #2C3136; --line: #3A4047;
+  --text: #EEF1F4; --muted: #9AA3AE; --accent: #2DB877; --accent2: #F3A02C;
+  --accent-ink: #06210f;
+  --overlay-bg: #2C3136; --overlay-text: #EEF1F4; --overlay-line: #3A4047;
+  --overlay-hover: #353B42;
+  --glass-bg: rgba(39,43,48,.93); --glass-line: #3A4047; --glass-hover: rgba(255,255,255,.07);
+  --topo-bg: #22262B;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
   font-family: var(--font, system-ui, -apple-system, Segoe UI, Roboto, sans-serif);
   font-size: 14px; }
 
-/* Títulos na fonte da marca (IBM Plex Mono) */
-h1, h2, h3, h4 { font-family: var(--heading-font, inherit); font-weight: 600;
-  letter-spacing: -.01em; }
+/* Títulos na fonte da marca (Lato, humanista — estilo corporativo limpo) */
+h1, h2, h3, h4 { font-family: var(--heading-font, inherit); font-weight: 700;
+  letter-spacing: -.005em; }
 h1 { font-size: 22px; }
 h2 { font-size: 18px; margin: 0 0 2px; }
 h3 { font-size: 14px; margin: 4px 0; }
+/* Acento âmbar curto sob os títulos de seção (eco da referência corporativa). */
+h2.sec { padding-bottom: 7px; position: relative; }
+h2.sec::after { content: ""; position: absolute; left: 0; bottom: 0;
+  width: 34px; height: 3px; border-radius: 2px; background: var(--accent2); }
 
 .shell { display: flex; flex-direction: column; min-height: 100vh; }
 .app { display: flex; flex: 1; min-height: 0; }

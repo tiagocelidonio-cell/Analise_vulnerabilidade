@@ -23,31 +23,31 @@ export const THEMES = {
   dark: {
     name: "Escuro",
     vars: {
-      bg: "#15130F", panel: "#1E1B15", card: "#262219", line: "#3A3429",
-      text: "#F1EADB", muted: "#A89E8B", accent: "#2FB873", accent2: "#D98A5A",
-      "accent-ink": "#07210f",
-      "overlay-bg": "#211D16", "overlay-text": "#F1EADB", "overlay-line": "#3A3429",
-      "overlay-hover": "#2C271E",
-      "glass-bg": "rgba(30,27,21,.92)", "glass-line": "#3A3429", "glass-hover": "rgba(255,255,255,.07)",
-      "topo-bg": "#17140F",
+      bg: "#1F2226", panel: "#272B30", card: "#2C3136", line: "#3A4047",
+      text: "#EEF1F4", muted: "#9AA3AE", accent: "#2DB877", accent2: "#F3A02C",
+      "accent-ink": "#06210f",
+      "overlay-bg": "#2C3136", "overlay-text": "#EEF1F4", "overlay-line": "#3A4047",
+      "overlay-hover": "#353B42",
+      "glass-bg": "rgba(39,43,48,.93)", "glass-line": "#3A4047", "glass-hover": "rgba(255,255,255,.07)",
+      "topo-bg": "#22262B",
     },
   },
   light: {
     name: "Claro",
     vars: {
-      bg: "#F6F2EA", panel: "#FFFFFF", card: "#FFFFFF", line: "#E6DED1",
-      text: "#1C1A15", muted: "#6B6355", accent: "#0E8E4E", accent2: "#C2703C",
+      bg: "#F4F6F8", panel: "#FFFFFF", card: "#FFFFFF", line: "#E3E7EC",
+      text: "#1F2733", muted: "#667085", accent: "#15A35B", accent2: "#F3A02C",
       "accent-ink": "#FFFFFF",
-      "overlay-bg": "#FFFFFF", "overlay-text": "#1C1A15", "overlay-line": "#E6DED1",
-      "overlay-hover": "#F1ECE2",
-      "glass-bg": "rgba(255,255,255,.93)", "glass-line": "#E6DED1", "glass-hover": "#F1ECE2",
-      "topo-bg": "#FAF7F0",
+      "overlay-bg": "#FFFFFF", "overlay-text": "#1F2733", "overlay-line": "#E3E7EC",
+      "overlay-hover": "#EEF1F5",
+      "glass-bg": "rgba(255,255,255,.93)", "glass-line": "#E3E7EC", "glass-hover": "#EEF1F5",
+      "topo-bg": "#FFFFFF",
     },
   },
 };
 
-const FONT = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
-const HEADING_FONT = "'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace";
+const FONT = "'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const HEADING_FONT = "'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 const STORE_KEY = "expoz.theme";
 function initialTheme() {

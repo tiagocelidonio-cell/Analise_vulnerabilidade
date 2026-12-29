@@ -301,7 +301,7 @@ export default function Topology({ engagement, onScanStarted }) {
             "background-fit": "none", "background-clip": "none",
             "background-width": "56%", "background-height": "56%",
             "label": "data(label)", "color": "#0f172a", "font-size": 10.5,
-            "font-family": "'IBM Plex Mono', ui-monospace, monospace",
+            "font-family": "'Lato', system-ui, -apple-system, sans-serif",
             "font-weight": 600, "text-valign": "bottom", "text-margin-y": 5,
             "text-background-color": "#ffffff", "text-background-opacity": 0.9,
             "text-background-padding": 2.5, "text-background-shape": "roundrectangle",
