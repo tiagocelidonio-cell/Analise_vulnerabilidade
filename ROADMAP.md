@@ -437,6 +437,39 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 > **Recomendação para o nosso caso:** imagens com token por cliente + licença
 > assinada offline + marca d'água + EULA. Sem ativação online.
 
+#### Onda Empacotamento Dev/Prod & Atualização ⚪
+> Separar **dois trilhos** claros: **Desenvolvimento** (tudo que o time precisa para
+> desenvolver) e **Produção** (só o que vai ao cliente). Habilita a "distribuição por
+> imagens" da Onda Licenciamento e define como o ambiente do cliente **se atualiza**
+> com segurança. **Hoje é um trilho só (dev) — manter como está até esta onda.**
+- [ ] **Compose por ambiente**: `docker-compose.dev.yml` (atual — código-fonte
+  montado, hot-reload, porta do banco exposta para debug) × `docker-compose.prod.yml`
+  (**imagens do registry**, sem bind mount de código, sem `--reload`, banco/fila
+  **não** expostos, limites de recurso).
+- [ ] **Scripts separados por trilho**: dev (build local, testes, seed) × produção
+  (só `install`/`start`/`stop`/`update`/`backup`/`restore`, higienizados). O pacote de
+  produção **não** leva `ROADMAP.md`, `docs/*`, `CLAUDE.md` nem o código-fonte.
+- [ ] **Build & publicação de imagens versionadas**: pipeline que builda e publica
+  `expoz-api`/`expoz-web`/`expoz-worker` num **registry próprio** (ex.: GHCR) com
+  **tag por versão** (imutável) + canal `stable`. Cliente baixa com **token/pull secret**.
+- [ ] **Docs de deploy higienizadas**: versão cliente de `INSTALL`/`BACKUP` **sem IP
+  interno e sem nomes de ferramenta** (só capacidades funcionais).
+
+**Fluxo de atualização de PRODUÇÃO (no cliente):**
+- [ ] **Sem `git pull` e sem build local**: o `update.sh` de produção faz
+  `docker compose pull` da nova tag + `up -d`; as **migrações do banco rodam no boot**
+  (init_db idempotente — já existe). Nada de recompilar na VM do cliente.
+- [ ] **Backup automático ANTES de atualizar**: o update chama o `backup.sh` e só
+  então troca as imagens — rede de segurança embutida.
+- [ ] **Rollback**: se o healthcheck falhar após subir, volta para a **tag anterior**
+  (pin da última versão boa) e, se preciso, restaura o backup pré-update.
+- [ ] **Versão fixada + changelog**: o cliente roda uma **tag fixa** (nunca `latest`);
+  o fornecedor **promove** a `stable`. Cada atualização traz **notas de versão**.
+- [ ] **Compatibilidade de migração**: migrações **forward-only e idempotentes**;
+  mudança incompatível exige passo de migração versionado e testado antes de publicar.
+- [ ] **Licença no update/boot**: a atualização revalida a licença (amarra com a Onda
+  Licenciamento) — conforme o rigor escolhido.
+
 #### Onda IA-Sec — Pentest de aplicações de IA/LLM (nova linha vendável) 🔵
 > Serviço novo que quase ninguém no mercado local oferece.
 - [ ] **Teste de apps/agentes de IA** do cliente seguindo **OWASP Agentic Top 10 +
@@ -475,6 +508,9 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 6. **Agente de endpoint**: **construir** o nosso ou **integrar um open-source**
    (osquery/Wazuh) sob a nossa UI? E escopo inicial: só **servidores** ou já incluir
    **desktops**?
+7. **Empacotamento/atualização**: **registry próprio** (GHCR) com tag por versão e
+   canal `stable`? E **rollback automático** por healthcheck — sim, ou atualização
+   manual com backup prévio?
 
 ---
 
