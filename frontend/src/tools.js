@@ -16,7 +16,7 @@ export const CATEGORIES = [
         doc: {
           como: "Consulta múltiplas fontes passivas de inteligência de domínios e certificados para listar subdomínios, depois resolve cada um para marcar os que estão ativos. Não envia tráfego ao alvo na fase passiva.",
           fluxo: ["Domínio", "Fontes passivas", "Dedup", "Resolução DNS", "Hosts vivos"],
-          motor: "subfinder com fallback para fontes de Certificate Transparency.",
+          motor: "Motor próprio de enumeração passiva sobre múltiplas fontes de inteligência de domínios e transparência de certificados.",
           limites: "Passivo. Não força bruta de nomes nem varre portas.",
         },
       },
@@ -27,7 +27,7 @@ export const CATEGORIES = [
         doc: {
           como: "Reúne a pegada pública a partir de fontes abertas e de transparência de certificados, correlacionando e-mails, domínios relacionados e IPs atribuídos.",
           fluxo: ["Empresa / domínio", "Fontes abertas", "Correlação", "E-mails, domínios, IPs"],
-          motor: "Coletores próprios sobre fontes públicas e crt.sh.",
+          motor: "Coletores próprios sobre fontes públicas e transparência de certificados.",
           limites: "Somente informação pública. Não acessa o alvo diretamente.",
         },
       },
@@ -49,7 +49,7 @@ export const CATEGORIES = [
         doc: {
           como: "Consulta mecanismos de busca com operadores direcionados e vasculha o histórico arquivado da web em busca de arquivos sensíveis, painéis e caminhos que já estiveram públicos.",
           fluxo: ["Domínio", "Mecanismos de busca", "Histórico arquivado", "Exposições"],
-          motor: "Programmable Search oficial e arquivo Wayback. Nunca raspa o Google.",
+          motor: "Busca programável oficial e histórico público arquivado da web. Nunca raspa mecanismos de busca.",
           limites: "A busca em mecanismos requer integração configurada. Passivo.",
         },
       },
@@ -60,7 +60,7 @@ export const CATEGORIES = [
         doc: {
           como: "Cruza os e-mails e domínios do alvo com bases de vazamentos públicos para apontar credenciais potencialmente comprometidas.",
           fluxo: ["E-mails / domínio", "Base de vazamentos", "Correspondências"],
-          motor: "Have I Been Pwned.",
+          motor: "Base de inteligência de vazamentos consagrada, via integração.",
           limites: "Requer integração configurada. Não expõe senhas.",
         },
       },
@@ -75,7 +75,7 @@ export const CATEGORIES = [
         doc: {
           como: "Varre as portas do alvo por conexão TCP, identifica o serviço e a versão de cada porta aberta e, no perfil completo, correlaciona a versão com CVEs conhecidos.",
           fluxo: ["Alvo", "Varredura de portas", "Serviço e versão", "CVEs por versão"],
-          motor: "nmap com fallback para um scanner TCP próprio.",
+          motor: "Motor próprio de varredura e identificação de serviços, com correlação de versão a CVE.",
           limites: "Não explora. Sem flood, não derruba serviços.",
         },
       },
@@ -86,7 +86,7 @@ export const CATEGORIES = [
         doc: {
           como: "Mapeia o serviço web de ponta a ponta: identifica o servidor, TLS e tecnologias, enumera a superfície a partir de robots, sitemap e rastreamento, captura a tela e checa vulnerabilidades por milhares de verificações. Cada etapa pode ser ligada ou desligada no scan.",
           fluxo: ["URL", "Fingerprint", "Mapa de conteúdo", "Captura de tela", "Vulnerabilidades"],
-          motor: "Coletores próprios para conteúdo e tecnologias, Chromium para a captura e nuclei para as verificações.",
+          motor: "Motores próprios de fingerprint e conteúdo, navegador headless para a captura e motor de verificação por modelos.",
           limites: "Somente requisições de leitura. Não-destrutivo.",
         },
       },
@@ -97,7 +97,7 @@ export const CATEGORIES = [
         doc: {
           como: "Roda milhares de verificações direcionadas sobre o alvo web, cobrindo CVEs, configurações incorretas e exposições conhecidas, a partir de uma base de modelos mantida pela comunidade.",
           fluxo: ["URL", "Modelos de verificação", "Correspondências", "Achados com CVE"],
-          motor: "nuclei com sua base de modelos.",
+          motor: "Motor de verificação por milhares de modelos mantidos pela comunidade.",
           limites: "Requer a base de modelos. Não-destrutivo.",
         },
       },
@@ -145,7 +145,7 @@ export const CATEGORIES = [
         doc: {
           como: "Envia mensagens de teste ao endpoint do agente ou LLM e detecta, por canários, se a instrução injetada foi obedecida: o modelo só repete o token se a proteção caiu. Cobre injeção de prompt, jailbreak e vazamento das instruções do sistema, segundo o OWASP Top 10 para Aplicações de IA.",
           fluxo: ["Endpoint de IA", "Mensagens de teste", "Canário na resposta", "Falha confirmada", "Evidência OWASP"],
-          motor: "Motor próprio sobre httpx. Somente mensagens de teste, sem alterar nada.",
+          motor: "Motor próprio de teste. Somente mensagens de teste, sem alterar nada.",
           limites: "Não-destrutivo. Exige o endpoint do agente e autorização de exploração.",
         },
       },
@@ -156,7 +156,7 @@ export const CATEGORIES = [
         doc: {
           como: "Conecta ao servidor MCP, executa initialize e tools/list e inspeciona a superfície: ferramentas que executam comandos, escrevem ou acessam dados, e se o servidor responde sem autenticação. Não invoca nenhuma ferramenta do servidor.",
           fluxo: ["Servidor MCP", "Handshake do protocolo", "Lista de ferramentas", "Risco e exposição", "Evidência OWASP"],
-          motor: "Cliente MCP próprio sobre httpx, transporte HTTP/streamable.",
+          motor: "Cliente de protocolo próprio, transporte HTTP/streamable.",
           limites: "Somente leitura. Exige a URL do servidor MCP e autorização de exploração.",
         },
       },
@@ -167,7 +167,7 @@ export const CATEGORIES = [
         doc: {
           como: "Localiza as superfícies de autenticação do alvo e testa um conjunto de credenciais, montado pela biblioteca mais uma lista inteligente derivada do contexto. Interrompe no primeiro acerto por serviço e respeita um teto de concorrência para não bloquear contas.",
           fluxo: ["Alvo", "Superfícies de login", "Credenciais", "Teste com anti-bloqueio", "Acesso confirmado"],
-          motor: "httpx para web, ftplib para FTP e asyncssh para SSH.",
+          motor: "Motor próprio de teste de autenticação para web, FTP e SSH.",
           limites: "Não-destrutivo. Anti-bloqueio. Sem força bruta ilimitada.",
         },
       },
