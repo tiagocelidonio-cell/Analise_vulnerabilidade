@@ -83,6 +83,10 @@ const SEV_COLOR = {
   critical: "#7f1d1d", high: "#b91c1c", medium: "#c2410c",
   low: "#a16207", info: "#334155",
 };
+const SEV_LABEL = {
+  critical: tr("Crítico"), high: tr("Alto"), medium: tr("Médio"),
+  low: tr("Baixo"), info: tr("Info"),
+};
 
 function Pill({ sev }) {
   return (
@@ -1301,14 +1305,59 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
         );
       })()}
 
+      {findings.length > 0 && (() => {
+        const sc = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
+        findings.forEach((f) => { if (sc[f.severity] != null) sc[f.severity]++; });
+        const total = findings.length;
+        let acc = 0;
+        const segs = SEV_ORDER.map((s) => {
+          const from = total ? (acc / total) * 100 : 0;
+          acc += sc[s];
+          const to = total ? (acc / total) * 100 : 0;
+          return `${SEV_COLOR[s]} ${from}% ${to}%`;
+        }).join(", ");
+        const donutBg = total && acc > 0 ? `conic-gradient(${segs})` : "var(--line)";
+        const lastScan = scans.find((s) => !["queued", "running", "paused"].includes(s.status)) || scans[0];
+        return (
+          <div className="resultTop">
+            <div className="sevtiles">
+              {SEV_ORDER.map((s) => (
+                <button key={s} className={`sevtile ${sevFilter === s ? "active" : ""}`}
+                  style={{ background: SEV_COLOR[s] }}
+                  onClick={() => setSevFilter(sevFilter === s ? "" : s)}>
+                  <span className="n">{sc[s]}</span>
+                  <span className="l">{SEV_LABEL[s]}</span>
+                </button>
+              ))}
+              <button className={`sevtile total ${sevFilter === "" ? "active" : ""}`}
+                onClick={() => setSevFilter("")}>
+                <span className="n">{total}</span>
+                <span className="l">{tr("Total")}</span>
+              </button>
+            </div>
+            {lastScan && (
+              <div className="scancard">
+                <div className="scdonut" style={{ background: donutBg }}><b>{total}</b></div>
+                <div className="scmeta">
+                  <div className="sctt">{tr("Detalhes do scan")}</div>
+                  <div className="scrow"><span className="k">{tr("Status")}</span>
+                    <span className="v"><span className={`status ${lastScan.status}`} style={{ minWidth: 0 }}>{STATUS_PT[lastScan.status] || lastScan.status}</span></span></div>
+                  <div className="scrow"><span className="k">{tr("Tipo")}</span>
+                    <span className="v">{lastScan.profile === "basic" ? tr("Básico") : tr("Completo")}</span></div>
+                  <div className="scrow"><span className="k">{tr("Quando")}</span>
+                    <span className="v">{lastScan.created_at ? fmtDateTime(lastScan.created_at) : "—"}</span></div>
+                  <div className="scrow"><span className="k">{tr("Engagement")}</span>
+                    <span className="v" title={engagement.name}>{engagement.client_name || engagement.name}</span></div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center", marginTop: 8, flexWrap: "wrap" }}>
         <h3 style={{ margin: 0 }}>{tr("Achados (")}{findings.length})</h3>
         <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-          {["", "critical", "high", "medium", "low", "info"].map((s) => (
-            <button key={s || "all"}
-              className={`chip ${sevFilter === s ? "active" : ""}`}
-              onClick={() => setSevFilter(s)}>{s ? s.toUpperCase() : "TODOS"}</button>
-          ))}
           <button className={`chip ${groupByType ? "active" : ""}`}
             title={tr("Agrupar os achados por tipo (e-mails, tecnologias, portas…)")}
             onClick={() => setGroupByType((v) => !v)}>{tr("⊞ Por tipo")}</button>
