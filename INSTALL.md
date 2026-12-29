@@ -6,8 +6,8 @@ Numa VM **Ubuntu 22.04/24.04 LTS** limpa, com internet:
 
 ```bash
 # 1) Baixe o projeto (repositório privado — precisa de um token do GitHub)
-git clone https://github.com/tiagocelidonio-cell/analise_vulnerabilidade.git
-cd analise_vulnerabilidade
+git clone https://github.com/tiagocelidonio-cell/Analise_vulnerabilidade.git
+cd Analise_vulnerabilidade
 
 # 2) Rode o instalador único (faz TUDO: Docker, ferramentas, banco, subida)
 sudo bash deploy.sh
@@ -21,11 +21,11 @@ O passo a passo detalhado (incluindo como gerar o token do GitHub) está abaixo.
 ---
 
 Este guia leva você do zero até o sistema rodando, mesmo sem experiência.
-São **5 etapas**. Siga na ordem.
+Siga as etapas na ordem.
 
-> Resumo do que vai acontecer: você instala **um** programa (o Docker), baixa o
-> projeto e roda **dois comandos**. O Docker cuida sozinho do banco de dados e
-> de todos os serviços — você não instala nada disso manualmente.
+> Resumo do que vai acontecer: você baixa o projeto e roda **um comando**
+> (`deploy.sh`). Ele instala o Docker, configura, pergunta o que precisa decidir e
+> sobe tudo — banco, serviços e painel. Você não instala nada disso manualmente.
 
 ---
 
@@ -152,9 +152,9 @@ gh repo clone tiagocelidonio-cell/Analise_vulnerabilidade
 cd Analise_vulnerabilidade
 ```
 
-> No Ubuntu, o `gh` é instalado junto pelo `install.sh` da Etapa 2. Se precisar
-> clonar **antes** da Etapa 2, instale com: `sudo apt install gh` (ou veja
-> https://cli.github.com).
+> O `gh` **não** vem por padrão no Ubuntu. Instale antes de clonar com:
+> `sudo apt update && sudo apt install -y gh` (ou veja https://cli.github.com).
+> Se preferir não instalar o `gh`, use a **Forma A** (ZIP) ou a **Forma C** (token).
 
 ### Forma C — Token de acesso pessoal (PAT)
 
@@ -180,34 +180,35 @@ Todos os comandos seguintes são rodados aqui.
 
 ---
 
-## Etapa 2 — Instalar os pré-requisitos (um script)
+## Etapa 2 — Docker
 
-Aqui você instala o **Docker** (o único programa necessário).
+**No Ubuntu/Debian você pode PULAR esta etapa:** o `deploy.sh` da Etapa 3 instala
+o Docker sozinho. Vá direto para a Etapa 3.
 
-### No Ubuntu/Debian (recomendado)
+Faça esta etapa só se estiver no **Windows/macOS**, ou se quiser instalar o Docker
+separadamente:
 
-Rode o script que instala tudo automaticamente:
+### Ubuntu/Debian — instalar só os pré-requisitos (opcional)
 
 ```bash
 sudo bash install.sh
 ```
 
-Ele instala Docker + Docker Compose + Git. Ao terminar, aparece a mensagem
-`Pronto! Docker instalado`.
+Instala Docker + Docker Compose + Git. Depois, **faça logout e login** uma vez
+para usar o Docker sem `sudo`.
 
-> Depois disso, **faça logout e login** (ou reinicie a máquina) uma vez. Isso
-> libera o uso do Docker sem `sudo`.
+### Windows ou macOS
 
-### No Windows ou macOS
-
-O script acima é só para Linux. No Windows/Mac o processo é visual:
+Os scripts são para Linux. No Windows/Mac:
 
 1. Baixe o **Docker Desktop**: https://www.docker.com/products/docker-desktop/
-2. Instale com as opções padrão (no Windows ele pode pedir para ativar o WSL2 —
-   aceite).
+2. Instale com as opções padrão (no Windows aceite ativar o WSL2).
 3. **Abra o Docker Desktop** e espere o ícone ficar verde ("Engine running").
-
-Pronto. Você já tem os pré-requisitos.
+4. Na pasta do projeto, crie a configuração e suba:
+   ```bash
+   cp .env.example .env     # edite APP_MODE=empresa se for o caso
+   docker compose up -d --build
+   ```
 
 ---
 
@@ -236,12 +237,13 @@ O que ele faz sozinho:
 > Na **primeira vez** o build demora alguns minutos (baixa imagens e monta as
 > ferramentas). Nas próximas é rápido — fica em cache.
 
-Quando terminar, aparece:
+Quando terminar, aparece algo como:
 
 ```
- EXPOZ ESTA NO AR!
-   Painel:   http://localhost:5173
-   API/docs: http://localhost:8000/docs
+ ✅ EXPOZ ESTÁ NO AR!
+   Acesse de outro computador na mesma rede:  http://IP_DA_VM:5173
+   Nesta própria VM:                          http://localhost:5173
+ PRIMEIRO ACESSO:  admin@expoz.local / changeme
 ```
 
 ---
@@ -249,8 +251,8 @@ Quando terminar, aparece:
 ## Etapa 4 — Acessar e usar
 
 1. Abra o navegador. De outro computador na mesma rede, use o **IP da VM**:
-   **http://IP_DA_VM:5173**, por exemplo `http://IP_DA_VM:5173`. O `deploy.sh`
-   mostra esse endereço no final. Na própria VM, `http://localhost:5173`.
+   `http://IP_DA_VM:5173` — o `deploy.sh` mostra o endereço exato no final. Na
+   própria VM, `http://localhost:5173`.
 2. **Faça login** com as credenciais iniciais:
    - E-mail: `admin@expoz.local`
    - Senha: `changeme`
@@ -299,9 +301,12 @@ Escolha [1-2] (padrão 1):
 
 | Ação | Comando |
 |------|---------|
-| **Parar** o sistema (mantém os dados) | `bash stop.sh` |
+| **Parar** o sistema (mantém os dados) | `sudo bash stop.sh` |
 | **Subir** de novo | `sudo bash deploy.sh` |
-| **Atualizar** para a versão mais nova | `bash update.sh` |
+| **Atualizar** para a versão mais nova | `sudo bash deploy.sh` |
+| **Trocar o modo** (consultoria/empresa) ou a chave de IA | `sudo bash deploy.sh --reconfigurar` |
+| **Fazer backup** | `sudo bash backup.sh` |
+| **Restaurar backup** | `sudo bash restore.sh` |
 | **Ver o que está acontecendo** (logs) | `docker compose logs -f` |
 | **Apagar tudo, inclusive os dados** | `docker compose down -v` |
 
@@ -314,8 +319,9 @@ Escolha [1-2] (padrão 1):
 Windows/Mac: abra o Docker Desktop e espere ficar verde.
 
 **"permission denied" ao usar docker (Linux)**
-→ Você ainda não relogou depois do `install.sh`. Faça logout/login ou reinicie.
-Como alternativa rápida, use `sudo` antes do comando.
+→ Você ainda não relogou depois de instalar o Docker. Faça logout/login ou
+reinicie. Como alternativa rápida, use `sudo` antes do comando (os scripts já
+são rodados com `sudo`).
 
 **O painel não abre em http://localhost:5173**
 → Espere 1 minuto (na 1ª vez os serviços demoram a iniciar) e recarregue. Para
