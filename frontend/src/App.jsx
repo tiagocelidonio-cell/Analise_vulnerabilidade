@@ -21,6 +21,7 @@ const BUSINESS_VALUE = [
 ];
 const bvMeta = (k) => BUSINESS_VALUE.find((v) => v.k === k) || BUSINESS_VALUE[2];
 import Topology from "./Topology.jsx";
+import OtIot from "./OtIot.jsx";
 import ToolForm from "./ToolForm.jsx";
 import { FLAT_TOOLS } from "./tools.js";
 import { downloadCsv } from "./csv.js";
@@ -1065,10 +1066,11 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
     dashboard: tr("Dashboard"), cycle: tr("Ciclo"), tools: tr("Nova varredura"),
     agent: tr("Agente"), assets: tr("Ativos"), ops: tr("Achados"),
     remed: tr("Remediação"), rootcause: tr("Causa-raiz"), topo: tr("Topologia"), docs: tr("Documentos"),
+    otiot: tr("OT / IoT"),
   };
   const NAV_GROUPS = [
     { key: "varredura", label: tr("Varredura"), tabs: ["tools", "agent"] },
-    { key: "analise", label: tr("Análise"), tabs: ["assets", "ops", "rootcause", "remed", "topo"] },
+    { key: "analise", label: tr("Análise"), tabs: ["assets", "ops", "rootcause", "remed", "topo", "otiot"] },
     { key: "programa", label: tr("Programa"), tabs: ["cycle", "docs"] },
   ];
   const goTab = (tk) => { setTab(tk); setNavMenu(null); };
@@ -1107,6 +1109,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       {tab === "agent" && <AgentPanel engagement={engagement} onUpdated={onUpdated}
         onRan={() => refresh()} />}
       {tab === "assets" && <Assets engagement={engagement} onUpdated={onUpdated} />}
+      {tab === "otiot" && <OtIot engagement={engagement} />}
       {tab === "remed" && <Remediation engagement={engagement} />}
       {tab === "rootcause" && <RootCause engagement={engagement} onOpen={(t) => setTab(t)} />}
       {tab === "topo" && <Topology engagement={engagement}
