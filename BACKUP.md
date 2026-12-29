@@ -7,6 +7,89 @@ Guia completo e simples. Dois scripts:
 
 ---
 
+## 0. Começo rápido (passo a passo do zero)
+
+> **Você NÃO precisa criar nenhuma pasta na mão.** O `backup.sh` cria a pasta
+> `backups/` sozinho na primeira vez. Só siga os passos abaixo.
+
+**Passo 1 — Entre na pasta do projeto** (a mesma de onde você rodou o `deploy.sh`):
+
+```bash
+cd ~/analise_vulnerabilidade
+```
+
+Não lembra o caminho? Ache com:
+
+```bash
+find ~ -name docker-compose.yml -path '*analise_vulnerabilidade*' 2>/dev/null
+```
+
+**Passo 2 — Gere o backup:**
+
+```bash
+sudo bash backup.sh
+```
+
+**Passo 3 — Veja o arquivo que foi criado** (fica dentro de `backups/`):
+
+```bash
+ls -lh backups/
+```
+
+Você verá algo como `expoz-backup-20261229-140501.tar.gz`. **Pronto, esse arquivo é o seu backup.**
+
+**Passo 4 — Para restaurar depois**, aponte para esse arquivo:
+
+```bash
+sudo bash restore.sh backups/expoz-backup-20261229-140501.tar.gz
+```
+
+Ou rode `sudo bash restore.sh` sem nada, que ele **lista os backups** e você escolhe pelo número.
+
+---
+
+## 0.1. Onde o arquivo é salvo e quais pastas existem
+
+| Pasta | Para que serve | Quem cria |
+|---|---|---|
+| `analise_vulnerabilidade/` | O projeto (onde ficam os scripts). | Você, no `git clone` (INSTALL.md). |
+| `analise_vulnerabilidade/backups/` | **Onde os backups são salvos.** | **O `backup.sh` cria sozinho.** |
+
+- O backup **sempre** cai em `backups/`, dentro da pasta do projeto. O caminho
+  completo é, por exemplo: `/home/SEU_USUARIO/analise_vulnerabilidade/backups/expoz-backup-DATA.tar.gz`.
+- Para ver o caminho completo da pasta de backups a qualquer momento:
+
+  ```bash
+  cd ~/analise_vulnerabilidade && echo "$(pwd)/backups"
+  ```
+
+### Quero salvar os backups em OUTRO lugar (HD externo, pen drive, pasta de rede)
+
+Aí sim você cria a pasta de destino e aponta com `--saida`. Exemplo com um disco
+montado em `/mnt/backup`:
+
+```bash
+# 1) cria a pasta de destino (só na primeira vez)
+sudo mkdir -p /mnt/backup/expoz
+
+# 2) gera o backup já com uma cópia nesse disco
+sudo bash backup.sh --saida /mnt/backup/expoz
+```
+
+O backup fica nos **dois lugares**: em `backups/` e em `/mnt/backup/expoz/`.
+
+> Dica: `mkdir -p` cria a pasta e os pais que faltarem, e não dá erro se já existir.
+
+### Levar o backup para fora da VM (recomendado)
+
+Para proteção de verdade, copie o arquivo para outra máquina. Do **seu computador**:
+
+```bash
+scp SEU_USUARIO@IP_DA_VM:~/analise_vulnerabilidade/backups/expoz-backup-DATA.tar.gz .
+```
+
+---
+
 ## 1. O que entra no backup
 
 Tudo do sistema mora no **PostgreSQL**, então o backup é basicamente o banco + a
@@ -59,6 +142,10 @@ sudo bash restore.sh
 
 O modo guiado faz três perguntas: **qual arquivo**, **tudo ou parcial**, e (se parcial)
 **quais grupos**. No fim pede uma confirmação digitando `restaurar`.
+
+> **Como apontar o arquivo:** o caminho pode ser de `backups/` ou de qualquer outro
+> lugar — um disco externo, por exemplo: `sudo bash restore.sh /mnt/backup/expoz/expoz-backup-DATA.tar.gz`.
+> Se não passar nenhum caminho, o script lista os backups de `backups/` e você escolhe pelo número.
 
 ### 3.1. Restauração TOTAL
 
