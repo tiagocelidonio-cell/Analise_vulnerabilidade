@@ -88,6 +88,13 @@ fallback para os coletores Python:
 - Repositório é PRIVADO. Atualização na VM: `git pull && docker compose up -d --build`.
 - Identidade visual (Lozinsky) em `frontend/src/branding.js`; logo em
   `frontend/public/logo.svg`. Cores: verde #0fdb2b, fundo preto, títulos IBM Plex Mono.
+- **Manutenção/teste dos motores na VM**: `bash scripts/manutencao.sh` — testa cada
+  motor REAL (entra no container do backend via `docker compose exec`, roda os
+  binarios contra um alvo de teste) com progresso visual. Uso do OPERADOR (SSH),
+  NAO e tela de cliente -> aqui PODE mostrar o nome real da ferramenta (nmap/
+  nuclei/subfinder/...), porque o operador precisa saber o que corrigir. Sugere
+  alvo (scanme.nmap.org liberado pelo nmap; example.com reservado). Flags:
+  `--ip`, `--dom`, `--sim-perguntas` (nao-interativo).
 
 ## Regra de ouro
 
