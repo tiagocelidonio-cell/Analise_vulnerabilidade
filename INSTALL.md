@@ -1,5 +1,25 @@
 # Guia de instalação — passo a passo (para iniciantes)
 
+## ⚡ Atalho — deploy em 1 comando (recomendado)
+
+Numa VM **Ubuntu 22.04/24.04 LTS** limpa, com internet:
+
+```bash
+# 1) Baixe o projeto (repositório privado — precisa de um token do GitHub)
+git clone https://github.com/tiagocelidonio-cell/analise_vulnerabilidade.git
+cd analise_vulnerabilidade
+
+# 2) Rode o instalador único (faz TUDO: Docker, ferramentas, banco, subida)
+sudo bash deploy.sh
+```
+
+O `deploy.sh` instala os pré-requisitos, baixa a versão mais nova, pergunta o
+que precisa decidir (modo de deploy, e-mail/senha do admin, chave de IA) e sobe
+tudo. **Para atualizar depois, rode o mesmo comando de novo:** `sudo bash deploy.sh`.
+O passo a passo detalhado (incluindo como gerar o token do GitHub) está abaixo.
+
+---
+
 Este guia leva você do zero até o sistema rodando, mesmo sem experiência.
 São **5 etapas**. Siga na ordem.
 
