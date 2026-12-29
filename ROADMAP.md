@@ -61,14 +61,20 @@ os itens conforme forem concluídos. Nada aqui quebra o que já existe.
 - **Normalização:** cada saída (XML/JSON/texto) é convertida para um formato único
   (`CollectedFact`) e vira `Finding` com evidência bruta reproduzível.
 
-### "Agente" — 3 significados diferentes (para não confundir)
+### "Agente" — 4 significados diferentes (para não confundir)
 1. **Agente de IA (Claude):** *analisa*, não ataca. Lê os fatos **já provados**,
    avalia severidade, escreve risco/remediação. Nunca executa exploração. (já existe)
 2. **Agente de rede (futuro, Onda 3):** um coletor leve que o **cliente roda na
    rede interna dele** e devolve resultados com segurança — alternativa à VPN.
+   Varre a rede a partir de dentro.
 3. **Agente orquestrador (futuro, Onda 1/5):** o motor que encadeia a descoberta
    (acha um IP → enfileira varredura dele → acha subdomínio → enfileira... ) e
    roda muitos módulos em paralelo. É "automação orquestrada", não IA.
+4. **Agente de endpoint (futuro, Onda Endpoint):** software leve instalado **em
+   cada servidor/desktop** do cliente, que inventaria SO/software/versões/patch e
+   monitora vulnerabilidades **de dentro do host**, continuamente. Difere do *agente
+   de rede* (que varre a rede): este vive **no próprio host**. **Somente leitura —
+   nunca altera o host.**
 
 ### Scripts, sim — e quais ferramentas (mapa técnico interno)
 > Na UI tudo aparece como capacidade. Esta tabela é só para quem mantém o código.
@@ -372,6 +378,36 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 - [ ] **Proposta/SOW e escopo** guiados; catálogo de serviços (one-shot vs contínuo).
 - [ ] **SLAs e alertas**: achado crítico novo → notifica; reteste sob demanda.
 
+#### Onda Agentes de Endpoint — monitoramento contínuo de vulnerabilidades 🟤
+> Instalar **agentes nos servidores e desktops** do cliente para monitorar
+> vulnerabilidades **de dentro**, continuamente — a categoria "agent-based /
+> authenticated vulnerability management" (estilo Qualys Cloud Agent, Tenable/Nessus
+> Agent, Rapid7 Insight, Wazuh). **Complementa** o scan remoto: visão autenticada é
+> muito mais precisa, gera menos falso-positivo e cobre host **sem porta exposta**.
+- [ ] **Agente leve multiplataforma** (Windows/Linux/macOS): inventaria SO + nível
+  de patch + software instalado e versões. **Somente leitura — nunca altera o host**
+  (mesma linha vermelha do OT). Assinado, mínimo, sem abrir portas de entrada.
+- [ ] **Canal seguro de telemetria**: o agente **sai** para a plataforma (mTLS,
+  autenticado, por engagement) — reaproveita o canal do agente interno/VPN (Onda 3).
+  **Nada de inbound** no host do cliente.
+- [ ] **Correlação contínua com a base de CVE**: cruza o inventário com a base local
+  (CVE/EPSS/KEV, que já temos) → **postura de vulnerabilidade por host**, sempre
+  atualizada, com "o que mudou desde ontem".
+- [ ] **Priorização por exposição (AEV)**: um CVE num host **alcançável** pesa mais
+  que num host isolado — reusa o motor de validação de exposição.
+- [ ] **Ciclo de correção e reteste por host**: o achado entra no ciclo de vida
+  (aberto → corrigido → reteste) e alimenta o **portal do cliente** (Onda Serviço).
+- [ ] **Checagens de hardening (opcional)**: benchmarks CIS por host (config insegura,
+  serviço exposto, conta fraca) — somente leitura/relato.
+- [ ] **Gestão de frota**: lista de agentes, versão, último check-in e saúde;
+  atualização do próprio agente controlada pela plataforma.
+- [ ] **Governança**: instalação só em hosts **autorizados no escopo**, auditoria de
+  cada coleta, desinstalação limpa. Opt-in por engagement.
+> **Pré-requisitos honestos:** é software **privilegiado** rodando na máquina do
+> cliente — exige confiança, assinatura de código e canal seguro. Decisão em aberto:
+> **construir** o agente ou **integrar um open-source** (osquery/Wazuh) sob nossa UI.
+> Começar por **servidores Linux + Windows** (maior valor); desktop depois.
+
 #### Onda Licenciamento & Anti-pirataria 🟣
 > Proteger o produto contra instalação/uso sem licença. **Verdade de base:** sendo
 > auto-hospedado e com o cliente tendo acesso à máquina, **não existe proteção 100%**
@@ -436,6 +472,9 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 5. **Licença**: quando faltar/expirar, a ferramenta **bloqueia o acesso** ou entra
    em **modo limitado** (lê, não roda scan)? E ativação **offline** (recomendado)
    vs **online** (revogável, mas depende de rede)?
+6. **Agente de endpoint**: **construir** o nosso ou **integrar um open-source**
+   (osquery/Wazuh) sob a nossa UI? E escopo inicial: só **servidores** ou já incluir
+   **desktops**?
 
 ---
 
