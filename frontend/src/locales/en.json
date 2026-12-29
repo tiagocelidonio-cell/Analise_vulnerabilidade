@@ -1194,5 +1194,12 @@
 "Repita a nova senha": "Repeat the new password",
 "Redefinir": "Reset",
 "Validação intrusiva": "Intrusive validation",
-"Confirmo a autorização": "I confirm authorization"
+"Confirmo a autorização": "I confirm authorization",
+"Nova unidade de negócio": "New business unit",
+"Ciência": "Acknowledgment",
+"Estou ciente de que a análise de vulnerabilidades é um mecanismo de segurança e deve ser executada com cuidado, para não gerar indisponibilidade de sistemas.": "I am aware that vulnerability analysis is a security mechanism and must be carried out carefully, to avoid causing system unavailability.",
+" · sem ciência": " · acknowledgment pending",
+"confirmada": "confirmed",
+"autorizado": "authorized",
+"pendente": "pending"
 }

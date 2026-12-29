@@ -42,7 +42,8 @@ function programHealth({ total, open, slaOverdue, unassigned, fixed }) {
 }
 
 // ---------- Cockpit de UM engajamento (aba dentro do cliente/unidade) ----------
-export function CycleCockpit({ engagement, onOpen }) {
+export function CycleCockpit({ engagement, onOpen, mode }) {
+  const empresa = mode === "empresa";
   const [risk, setRisk] = useState(null);
   const [assets, setAssets] = useState(null);
   const [cfg, setCfg] = useState(null);
@@ -82,7 +83,7 @@ export function CycleCockpit({ engagement, onOpen }) {
           <div className="pwi"><span className="cyic" style={chk((engagement.scope || []).length > 0)}>{(engagement.scope || []).length > 0 ? "✓" : "○"}</span>
             <span>{tr("Escopo definido")} <span className="muted" style={{ fontSize: 11 }}>{(engagement.scope || []).length} {tr("alvo(s)")}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(!!engagement.authorized)}>{engagement.authorized ? "✓" : "○"}</span>
-            <span>{tr("Autorização")} <span className="muted" style={{ fontSize: 11 }}>{engagement.authorized ? "autorizado" : "pendente"}</span></span></div>
+            <span>{empresa ? tr("Ciência") : tr("Autorização")} <span className="muted" style={{ fontSize: 11 }}>{engagement.authorized ? (empresa ? tr("confirmada") : tr("autorizado")) : tr("pendente")}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(true)}>✓</span>
             <span>{tr("Valor de negócio")} <span className="muted" style={{ fontSize: 11 }}>{tr("por ativo — aba Ativos")}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(!!slaConfigured)}>{slaConfigured ? "✓" : "○"}</span>

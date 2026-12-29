@@ -146,7 +146,7 @@ function NewEngagement({ onCreated, mode }) {
 
   return (
     <form className="card" onSubmit={submit} autoComplete="off">
-      <h3>{tr("Novo engagement")}</h3>
+      <h3>{T.empresa ? tr("Nova unidade de negócio") : tr("Novo engagement")}</h3>
       {/* input isca invisivel: absorve o autofill do navegador */}
       <input type="text" name="fakeusernameremembered" style={{ display: "none" }} />
       <input placeholder={T.Unit} value={form.client_name} name="eng_client"
@@ -163,14 +163,19 @@ function NewEngagement({ onCreated, mode }) {
       <textarea placeholder={tr("Escopo (um por linha): 10.0.0.0/24, example.com, 1.2.3.4")}
         value={form.scope} rows={3} autoComplete="off"
         onChange={(e) => setForm({ ...form, scope: e.target.value })} />
-      <input placeholder={tr("Autorizado por (email/nome)")} value={form.authorized_by} name="eng_auth_by"
-        autoComplete="off"
-        onChange={(e) => setForm({ ...form, authorized_by: e.target.value })} />
+      {!T.empresa && (
+        <input placeholder={tr("Autorizado por (email/nome)")} value={form.authorized_by} name="eng_auth_by"
+          autoComplete="off"
+          onChange={(e) => setForm({ ...form, authorized_by: e.target.value })} />
+      )}
       <div className="perms">
         <div className="permhd">{tr("Opções do escopo")}</div>
         {[
-          { key: "authorized", label: tr("Autorização"), req: true,
-            desc: tr("Confirmo que estou autorizado a escanear este escopo. Obrigatório para iniciar o scan.") },
+          T.empresa
+            ? { key: "authorized", label: tr("Ciência"), req: true,
+                desc: tr("Estou ciente de que a análise de vulnerabilidades é um mecanismo de segurança e deve ser executada com cuidado, para não gerar indisponibilidade de sistemas.") }
+            : { key: "authorized", label: tr("Autorização"), req: true,
+                desc: tr("Confirmo que estou autorizado a escanear este escopo. Obrigatório para iniciar o scan.") },
           { key: "allow_intrusive", label: tr("Sondas intrusivas"),
             desc: tr("Sondas ativas, porém não-destrutivas. Opt-in — habilita checagens mais fundas sem alterar dados.") },
           { key: "allow_exploitation", label: tr("Exploração"),
@@ -1126,7 +1131,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       </div>
 
       {tab === "dashboard" && <Dashboard engagement={engagement} />}
-      {tab === "cycle" && <CycleCockpit engagement={engagement} onOpen={(t) => setTab(t)} />}
+      {tab === "cycle" && <CycleCockpit engagement={engagement} mode={mode} onOpen={(t) => setTab(t)} />}
       {tab === "tools" && <ToolCatalog engagement={engagement}
         onUpdated={onUpdated} onRan={() => { setTab("ops"); refresh(); }} />}
       {tab === "agent" && <AgentPanel engagement={engagement} onUpdated={onUpdated}
@@ -1627,7 +1632,7 @@ export default function App() {
         <span className="eav">{clientInitials(e.client_name)}</span>
         <span className="etext">
           <div className="ename">{e.name}</div>
-          <div className="eclient muted">{e.client_name}{e.authorized ? "" : tr(" · não autorizado")}</div>
+          <div className="eclient muted">{e.client_name}{e.authorized ? "" : (isEmpresa ? tr(" · sem ciência") : tr(" · não autorizado"))}</div>
         </span>
       </button>
       <button className="engdel" title={isEmpresa ? tr("Excluir unidade de negócio") : tr("Excluir cliente")}
