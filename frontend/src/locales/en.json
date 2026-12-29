@@ -1170,5 +1170,6 @@
 "Logotipo impresso no topo do relatório em PDF — ex.: a marca do cliente ou da consultoria. Não altera a identidade do painel.": "Logo printed at the top of the PDF report — e.g. the client's or the consultancy's brand. Does not change the panel's identity.",
 "logo do relatório": "report logo",
 "sem logo": "no logo",
-"Análise de vulnerabilidade e exposição": "Vulnerability & exposure analysis"
+"Análise de vulnerabilidade e exposição": "Vulnerability & exposure analysis",
+"Ativos sem valor": "Assets without value"
 }

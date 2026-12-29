@@ -6,7 +6,6 @@ import { terms } from "./terms.js";
 // Cockpit do ciclo de gestão (Gartner VM) com dados REAIS.
 //  - CycleCockpit: um engajamento (aba dentro do cliente/unidade).
 //  - Cycle (default): carteira agregada (modo empresa, no menu global).
-const BV = { critical: [tr("Crítico"), "#7f1d1d"], high: [tr("Alto"), "#b91c1c"], medium: [tr("Médio"), "#c2410c"], low: [tr("Baixo"), "#15803d"] };
 
 function Kpi({ label, value, color, strong }) {
   return (
@@ -106,7 +105,8 @@ export function CycleCockpit({ engagement, onOpen }) {
               kpis={[
                 { label: tr("Crít/Alto"), value: critAlto, color: critAlto ? "#b91c1c" : "var(--text)", strong: true },
                 { label: tr("Em catálogo KEV"), value: risk.kev_count || 0, color: risk.kev_count ? "#7f1d1d" : "var(--text)" },
-                { label: tr("Valor do ativo"), value: bv[0], color: bv[1] },
+                { label: tr("Ativos sem valor"), value: assets ? assets.pending : 0,
+                  color: (assets && assets.pending) ? "#b45309" : "var(--text)" },
               ]} />
             <Stage title={tr("Agir")} actionLabel={tr("Remediação")} onAction={() => go("remed")}
               kpis={[
