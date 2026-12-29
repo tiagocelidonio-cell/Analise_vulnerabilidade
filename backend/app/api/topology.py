@@ -207,7 +207,8 @@ async def topology(
                                      _sr.get(p["severity"], 5)))
 
     node_ids = set(nodes.keys())
+    # s != t: descarta laço (origem = destino), que polui o grafo com uma "volta".
     edge_list = [{"source": s, "target": t} for (s, t) in edges
-                 if s in node_ids and t in node_ids]
+                 if s != t and s in node_ids and t in node_ids]
     return {"nodes": list(nodes.values()), "edges": edge_list,
             "attack_paths": attack_paths}

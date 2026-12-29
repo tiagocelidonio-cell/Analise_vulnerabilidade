@@ -12,15 +12,41 @@ const RISK_COLOR = {
   low: "#a16207", info: "#64748b",
 };
 const TYPE_SHAPE = {
-  domain: "round-rectangle", subdomain: "ellipse", host: "ellipse",
-  ip: "diamond", service: "hexagon", protection: "tag",
+  domain: "round-rectangle", subdomain: "round-rectangle", host: "round-rectangle",
+  ip: "diamond", service: "round-rectangle", protection: "round-rectangle",
+};
+
+// Tom claro do nó (fundo) — a cor cheia de risco vira o ANEL (borda), estilo Tenable.
+const TINT = {
+  critical: "#f9e4e4", high: "#fbe4e4", medium: "#fbe7da",
+  low: "#f7edcf", info: "#eceff3",
 };
 
 const RISK_HEX = {
   critical: "7f1d1d", high: "b91c1c", medium: "c2410c", low: "a16207", info: "64748b",
 };
+const TINT_HEX = {
+  critical: "F9E4E4", high: "FBE4E4", medium: "FBE7DA", low: "F7EDCF", info: "ECEFF3",
+};
 
 const _SEV_ORD = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
+const SEV_LETTER = { critical: "C", high: "A", medium: "M", low: "B", info: "I" };
+
+// Ícones vetoriais por tipo (stroke) — nítidos em qualquer zoom e no export, sem
+// depender de fonte de emoji. Viram background-image data-URI do nó.
+const ICON_PATHS = {
+  domain: '<circle cx="20" cy="20" r="11"/><path d="M9 20h22M20 9c5 4 5 18 0 22M20 9c-5 4-5 18 0 22"/>',
+  subdomain: '<circle cx="20" cy="20" r="11"/><path d="M9 20h22M20 9c4 4 4 18 0 22M20 9c-4 4-4 18 0 22"/>',
+  host: '<rect x="7" y="9" width="26" height="17" rx="2"/><path d="M15 30h10M20 26v4"/>',
+  ip: '<rect x="7" y="18" width="26" height="10" rx="2"/><path d="M12 23h.01M16 23h.01M20 12l5 6M20 12l-5 6"/>',
+  service: '<rect x="13" y="8" width="14" height="12" rx="2"/><path d="M17 20v4M23 20v4M15 11v3M25 11v3"/>',
+  protection: '<path d="M20 8l11 4v6c0 8-5 11-11 14-6-3-11-6-11-14v-6z"/>',
+};
+function typeIcon(type, color) {
+  const p = ICON_PATHS[type] || ICON_PATHS.host;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
 
 // Texto do balão sobre o nó — MESMO nível de informação em todos:
 // o achado principal (título) + quantos outros há; proteção mostra a camada.
@@ -86,6 +112,10 @@ export default function Topology({ engagement, onScanStarted }) {
   const [flash, setFlash] = useState(null);  // feedback curto {ok|err, msg}
   const [stats, setStats] = useState({ nodes: 0, edges: 0, orphans: 0 });
   const [busy, setBusy] = useState("");
+  const [hideSev, setHideSev] = useState(() => new Set());  // severidades ocultas
+  const toggleSev = (s) => setHideSev((prev) => {
+    const n = new Set(prev); n.has(s) ? n.delete(s) : n.add(s); return n;
+  });
   const [chain, setChain] = useState(false);
   const [chainsOpen, setChainsOpen] = useState(false);  // painel de cadeias recolhido
   const [tip, setTip] = useState(null);   // balão sobre o nó clicado {x,y,text,protection}
@@ -224,10 +254,10 @@ export default function Topology({ engagement, onScanStarted }) {
         const shp = prot ? S.roundRect : shapeFor(d.type);
         slide.addShape(shp, {
           x: cx - sz / 2, y: cy2 - sz / 2, w: sz, h: sz,
-          fill: { color: prot ? "15803D" : (orphan ? "3B2F0A" : (RISK_HEX[d.risk] || "475569")) },
-          line: prot ? { color: "22C55E", width: 1.5 }
-            : orphan ? { color: "F59E0B", width: 1.5, dashType: "dash" }
-            : { color: "0B0B0C", width: 0.5 },
+          fill: { color: prot ? "E7F7ED" : (orphan ? "FDF3D6" : (TINT_HEX[d.risk] || "ECEFF3")) },
+          line: prot ? { color: "16A34A", width: 1.75 }
+            : orphan ? { color: "D97706", width: 1.75, dashType: "dash" }
+            : { color: RISK_HEX[d.risk] || "64748B", width: 1.75 },
         });
         slide.addText(String(d.label || ""), {
           x: cx - 1.0, y: cy2 + sz / 2, w: 2.0, h: 0.22, align: "center",
@@ -257,55 +287,71 @@ export default function Topology({ engagement, onScanStarted }) {
         {
           selector: "node",
           style: {
-            "background-color": (n) => RISK_COLOR[n.data("risk")] || "#64748b",
-            "background-opacity": 0.95,
+            "background-color": (n) => TINT[n.data("risk")] || "#eceff3",
+            "background-opacity": 1,
             "shape": (n) => TYPE_SHAPE[n.data("type")] || "ellipse",
-            // Rótulo escuro com contorno e caixa branca -> nítido em qualquer fundo.
-            "label": "data(label)", "color": "#0f172a", "font-size": 11,
+            // Ícone do tipo ao centro; o ANEL (borda) carrega o risco.
+            "background-image": (n) => typeIcon(n.data("type"), RISK_COLOR[n.data("risk")] || "#334155"),
+            "background-fit": "none", "background-clip": "none",
+            "background-width": "56%", "background-height": "56%",
+            "label": "data(label)", "color": "#0f172a", "font-size": 10.5,
             "font-family": "'IBM Plex Mono', ui-monospace, monospace",
             "font-weight": 600, "text-valign": "bottom", "text-margin-y": 5,
-            "text-background-color": "#ffffff", "text-background-opacity": 0.92,
-            "text-background-padding": 3, "text-background-shape": "roundrectangle",
-            "text-outline-color": "#ffffff", "text-outline-width": 1, "text-outline-opacity": 0.9,
-            "text-max-width": "120px", "text-wrap": "ellipsis",
+            "text-background-color": "#ffffff", "text-background-opacity": 0.9,
+            "text-background-padding": 2.5, "text-background-shape": "roundrectangle",
+            "text-wrap": "wrap", "text-max-width": "130px",
             "min-zoomed-font-size": 7,
-            "width": (n) => 18 + Math.min(30, (n.data("findings") || 0) * 3),
-            "height": (n) => 18 + Math.min(30, (n.data("findings") || 0) * 3),
-            "border-width": 2.5, "border-color": "#ffffff",
+            "width": (n) => 34 + Math.min(26, (n.data("findings") || 0) * 4),
+            "height": (n) => 34 + Math.min(26, (n.data("findings") || 0) * 4),
+            "border-width": 3.2, "border-color": (n) => RISK_COLOR[n.data("risk")] || "#64748b",
             "overlay-color": (n) => RISK_COLOR[n.data("risk")] || "#64748b",
-            "overlay-opacity": 0.1, "overlay-padding": 3,
-            "transition-property": tr("width height border-color overlay-opacity"),
+            "overlay-opacity": 0, "overlay-padding": 6,
+            "transition-property": "width height border-color overlay-opacity",
             "transition-duration": "0.15s",
+          },
+        },
+        {
+          selector: 'node[type="service"]',
+          style: {
+            "width": 26, "height": 26, "font-size": 9.5, "border-width": 2.4,
+            "background-width": "60%", "background-height": "60%", "text-max-width": "92px",
           },
         },
         {
           selector: "edge",
           style: {
             "width": 1.6, "line-color": "#cbd5e1", "curve-style": "bezier",
-            "opacity": 0.75, "line-cap": "round",
+            "opacity": 0.8, "line-cap": "round",
             "target-arrow-color": "#cbd5e1", "target-arrow-shape": "none",
           },
         },
+        // Aresta host→serviço: reta e clara (sem curva que vira "laço").
+        {
+          selector: "edge.leaf",
+          style: { "curve-style": "straight", "line-color": "#dde3ea", "width": 1.2, "opacity": 0.9 },
+        },
         // Camada de proteção (DNS/WAF/e-mail): verde (defesa = mérito).
         {
-          selector: tr('node[protection = 1]'),
+          selector: 'node[protection = 1]',
           style: {
-            "background-color": "#16a34a", "shape": "tag",
-            "border-color": "#166534", "border-width": 2,
-            "width": 22, "height": 16,
+            "background-color": "#e7f7ed", "shape": "round-rectangle",
+            "border-color": "#16a34a", "border-width": 2.6,
+            "background-image": (n) => typeIcon("protection", "#15803d"),
+            "background-width": "58%", "background-height": "58%",
+            "width": 30, "height": 30, "font-size": 9.5,
           },
         },
-        // Ativo SEM conexão: destaque (borda tracejada âmbar).
+        // Ativo SEM conexão: destaque (borda tracejada âmbar), fundo claro.
         {
           selector: "node.orphan",
           style: {
             "border-width": 3, "border-color": "#d97706", "border-style": "dashed",
-            "background-color": "#fbbf24",
+            "background-color": "#fdf3d6",
           },
         },
         // Nó de ENTRADA de cadeia de ataque (achado confirmado/exposto): anel vermelho.
         {
-          selector: tr('node[entry = 1]'),
+          selector: 'node[entry = 1]',
           style: { "border-width": 4, "border-color": "#dc2626", "border-style": "double" },
         },
         { selector: "node:selected", style: { "border-width": 4, "border-color": "#0a7d2b", "border-style": "solid" } },
@@ -325,6 +371,11 @@ export default function Topology({ engagement, onScanStarted }) {
     // Após o layout (fcose pode ser assíncrono): organiza os nós sem conexão
     // numa COLUNA à direita (resultado igual sempre) e ajusta à tela.
     function afterLayout() {
+      // Marca arestas folha (host→serviço) para estilo reto (sem curva/laço).
+      cy.edges().forEach((e) => {
+        if (e.source().data("type") === "service" || e.target().data("type") === "service")
+          e.addClass("leaf");
+      });
       let orphans = 0;
       const orphanNodes = cy.nodes().filter((n) => n.degree(false) === 0);
       const connected = cy.nodes().filter((n) => n.degree(false) > 0);
@@ -336,6 +387,21 @@ export default function Topology({ engagement, onScanStarted }) {
         const y0 = bb.y1 + (bb.h - gap * (orphanNodes.length - 1)) / 2;
         orphanNodes.forEach((n, i) => n.position({ x, y: y0 + gap * i }));
       }
+      // Portas em ANEL justo ao redor do host; raio cresce com o nº de portas
+      // para o rótulo não colidir. Arestas retas = leitura limpa.
+      cy.nodes().forEach((h) => {
+        const t = h.data("type");
+        if (t === "service" || t === "protection") return;
+        const svc = h.connectedEdges().connectedNodes()
+          .filter((n) => n.data("type") === "service" && n.degree(false) === 1);
+        if (!svc.length) return;
+        const c = h.position();
+        const R = Math.max(h.width() / 2 + 30, (svc.length * 62) / (2 * Math.PI));
+        svc.forEach((s, i) => {
+          const a = -Math.PI / 2 + (2 * Math.PI * i) / svc.length;
+          s.position({ x: c.x + R * Math.cos(a), y: c.y + R * Math.sin(a) });
+        });
+      });
       cy.fit(undefined, 40);
       setStats({ nodes: cy.nodes().length, edges: cy.edges().length, orphans });
     }
@@ -343,9 +409,13 @@ export default function Topology({ engagement, onScanStarted }) {
     // Fallback: roda o layout e, se já estiver parado, garante o pós-processo.
     const _lay = cy.layout({
       name: "fcose", quality: "proof", animate: false, randomize: true,
-      packComponents: true, nodeDimensionsIncludeLabels: true,
-      nodeSeparation: 130, idealEdgeLength: () => 95, nodeRepulsion: () => 9000,
-      gravity: 0.2, gravityRangeCompound: 1.5, numIter: 2500, padding: 30,
+      packComponents: true, nodeDimensionsIncludeLabels: true, tile: true,
+      nodeSeparation: 150,
+      // Portas colam no host (aresta curta); estrutura (domínio↔IP) se espalha.
+      idealEdgeLength: (e) => (e.source().data("type") === "service"
+        || e.target().data("type") === "service") ? 48 : 135,
+      nodeRepulsion: () => 9500,
+      gravity: 0.22, gravityRangeCompound: 1.5, numIter: 2600, padding: 40,
     });
     _lay.run();
 
@@ -395,6 +465,18 @@ export default function Topology({ engagement, onScanStarted }) {
     cyRef.current = cy;
     return () => cy.destroy();
   }, [data]);
+
+  // Filtro de severidade: oculta nós do risco escolhido (proteção sempre visível).
+  useEffect(() => {
+    const cy = cyRef.current;
+    if (!cy) return;
+    cy.batch(() => {
+      cy.nodes().forEach((n) => {
+        const vis = n.data("protection") || !hideSev.has(n.data("risk"));
+        n.style("display", vis ? "element" : "none");
+      });
+    });
+  }, [hideSev, data]);
 
   if (err) return <div className="err">{err}</div>;
 
@@ -486,6 +568,16 @@ export default function Topology({ engagement, onScanStarted }) {
           <button title={tr("Realçar a cadeia de ataque (achados confirmados/expostos)")}
             onClick={toggleChain} style={chain ? { background: "#fee2e2", borderColor: "#dc2626" } : undefined}>
             <Icon name="zap" size={14} /> {tr("Cadeia")}</button>
+          <span className="sep" />
+          {/* Filtro por severidade: clique para ocultar/mostrar cada nível. */}
+          {["critical", "high", "medium", "low", "info"].map((s) => (
+            <button key={s} title={(hideSev.has(s) ? tr("Mostrar ") : tr("Ocultar ")) + s}
+              onClick={() => toggleSev(s)}
+              style={{ color: RISK_COLOR[s], fontWeight: 700, minWidth: 22,
+                opacity: hideSev.has(s) ? 0.3 : 1,
+                textDecoration: hideSev.has(s) ? "line-through" : "none" }}>
+              {SEV_LETTER[s]}</button>
+          ))}
           <span className="sep" />
           <button title={tr("Exportar imagem PNG")} onClick={exportPng}><Icon name="image" size={14} /> {tr("PNG")}</button>
           <button title={tr("Exportar PowerPoint editável (.pptx)")} onClick={exportPpt} disabled={busy === "ppt"}>
