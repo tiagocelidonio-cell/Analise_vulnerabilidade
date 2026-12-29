@@ -1662,6 +1662,7 @@ export default function App() {
             onClick={() => { setView("overview"); setSelected(null); setMenuOpen(false); }}>
             {branding.appName}
           </button>
+          <span className="brandtag">{tr("Análise de vulnerabilidade e exposição")}</span>
         </div>
         <div className="topright">
           <button className="brandlink logolink" title={tr("Ir para a tela inicial")}
