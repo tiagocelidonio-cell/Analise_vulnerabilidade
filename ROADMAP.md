@@ -372,6 +372,35 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 - [ ] **Proposta/SOW e escopo** guiados; catálogo de serviços (one-shot vs contínuo).
 - [ ] **SLAs e alertas**: achado crítico novo → notifica; reteste sob demanda.
 
+#### Onda Licenciamento & Anti-pirataria 🟣
+> Proteger o produto contra instalação/uso sem licença. **Verdade de base:** sendo
+> auto-hospedado e com o cliente tendo acesso à máquina, **não existe proteção 100%**
+> — a meta é **encarecer muito** a cópia e torná-la **rastreável e sem suporte**.
+> Defesa em camadas, da mais efetiva à mais técnica.
+- [ ] **Distribuição por imagens (não o fonte)** 🔴: publicar imagens Docker num
+  registry próprio (ex.: GHCR) com **token/pull secret por cliente** — tira o
+  código-fonte da mão do cliente e barra a cópia casual. Maior ganho, menor esforço.
+- [ ] **Licença assinada offline**: par de chaves (Ed25519); arquivo `license.key`
+  assinado contendo licenciado, **validade**, limites (usuários/engajamentos/recursos)
+  e, opcional, **impressão digital da máquina**. O backend valida no boot com a chave
+  pública embutida; se faltar/expirar/não bater → **bloqueia ou entra em modo limitado**.
+  Status na Administração. **Funciona sem internet** (essencial para VMs em LAN).
+- [ ] **CLI privado de emissão** (só do fornecedor): gera e assina as licenças com a
+  chave privada; nunca vai no que é entregue ao cliente.
+- [ ] **Marca d'água nos relatórios**: licenciado + id da licença embutidos de forma
+  discreta em todo relatório — **rastreabilidade e dissuasão** (cópia pirata estampa
+  o nome de quem licenciou).
+- [ ] **EULA / termo de licença** nominal: licenciado, escopo e prazo — a base legal
+  que sustenta a cobrança e a ação contra uso indevido.
+- [ ] **(Opcional, tier alto) Ativação online**: check-in periódico com tolerância
+  offline, para **revogação remota**. Evitar por padrão — depende de rede e atrapalha
+  ambiente fechado de segurança.
+- [ ] **Blindagem do código** (ao distribuir binário): compilar módulos críticos
+  (Nuitka/Cython) e espalhar a verificação em vários pontos, para a checagem não ser
+  trivial de remover.
+> **Recomendação para o nosso caso:** imagens com token por cliente + licença
+> assinada offline + marca d'água + EULA. Sem ativação online.
+
 #### Onda IA-Sec — Pentest de aplicações de IA/LLM (nova linha vendável) 🔵
 > Serviço novo que quase ninguém no mercado local oferece.
 - [ ] **Teste de apps/agentes de IA** do cliente seguindo **OWASP Agentic Top 10 +
@@ -404,6 +433,9 @@ cloud** (ou exige presença na rede do cliente). Legenda: ✅ adota · 🔒 gate
 2. **Exploração**: confirmo a abordagem *operador-no-loop* (nada autônomo). OK?
 3. **Topologia**: biblioteca de grafo (ex.: Cytoscape.js) — leve e poderosa.
 4. **Internal agent**: interessa um coletor que o cliente roda na rede dele?
+5. **Licença**: quando faltar/expirar, a ferramenta **bloqueia o acesso** ou entra
+   em **modo limitado** (lê, não roda scan)? E ativação **offline** (recomendado)
+   vs **online** (revogável, mas depende de rede)?
 
 ---
 
