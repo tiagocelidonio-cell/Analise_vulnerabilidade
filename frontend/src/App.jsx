@@ -209,64 +209,6 @@ function NewEngagement({ onCreated, mode }) {
   );
 }
 
-function NewScan({ engagement, onStarted }) {
-  const [form, setForm] = useState({ targets: "", ports: "", collectors: [] });
-  const [err, setErr] = useState("");
-
-  function toggleCollector(c) {
-    setForm((f) => ({
-      ...f,
-      collectors: f.collectors.includes(c)
-        ? f.collectors.filter((x) => x !== c)
-        : [...f.collectors, c],
-    }));
-  }
-
-  async function submit(e) {
-    e.preventDefault();
-    setErr("");
-    try {
-      const body = {
-        targets: form.targets.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean),
-        ports: form.ports.split(/[\s,]+/).map((s) => parseInt(s, 10)).filter((n) => !isNaN(n)),
-        collectors: form.collectors,
-      };
-      const scan = await api.createScan(engagement.id, body);
-      setForm({ targets: "", ports: "", collectors: [] });
-      onStarted(scan);
-    } catch (e) { setErr(e.message); }
-  }
-
-  return (
-    <form className="card" onSubmit={submit}>
-      <h3>{tr("Novo scan")}</h3>
-      {!engagement.authorized && (
-        <div className="err">{tr("Engagement nao autorizado — o scan sera bloqueado.")}</div>
-      )}
-      <input placeholder={tr("Alvos (separados por espaco/virgula)")} value={form.targets}
-        onChange={(e) => setForm({ ...form, targets: e.target.value })} required />
-      <input placeholder={tr("Portas (vazio = padrao)")} value={form.ports}
-        onChange={(e) => setForm({ ...form, ports: e.target.value })} />
-      <div className="row collectors">
-        {["port_scan", "http_probe", "subdomain_enum", "wayback", "google_dorks"].map((c) => (
-          <label key={c} className="check">
-            <input type="checkbox" checked={form.collectors.includes(c)}
-              onChange={() => toggleCollector(c)} />
-            {c}
-          </label>
-        ))}
-        <span className="muted">{tr("(nenhum marcado = port_scan + http_probe)")}</span>
-      </div>
-      <p className="muted" style={{ marginTop: "-2px" }}>
-        {tr("Recon (subdomain_enum, wayback, google_dorks) usa o alvo como")} <b>{tr("domínio")}</b>
-        {" "}{tr("(ex.: example.com).")}
-      </p>
-      {err && <div className="err">{err}</div>}
-      <button className="btn primary" type="submit">{tr("Disparar scan")}</button>
-    </form>
-  );
-}
-
 // Classificacao FUNCIONAL dos achados por tipo (para agrupar na aba Achados).
 const TYPE_ORDER = ["vuln", "ports", "web", "tech", "assets", "emails", "exposure", "ot", "leaks", "other"];
 const TYPE_LABEL = {
