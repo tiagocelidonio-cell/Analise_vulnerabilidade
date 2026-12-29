@@ -18,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models import Engagement, Finding
+from app.models import Engagement, Finding, PlatformConfig
 from app.risk import build_matrix
 
 _SEV_ORDER = ["critical", "high", "medium", "low", "info"]
@@ -66,9 +66,9 @@ _TEMPLATE = Template(
   @page { size: A4; margin: 2cm; @bottom-center { content: counter(page); color:#64748b; } }
   body { font-family: 'DejaVu Sans', sans-serif; color:#0f172a; font-size:11px; line-height:1.5; }
   h1 { font-size:26px; margin:0; color:#052e16; }
-  h2 { font-size:17px; border-bottom:2px solid #0fdb2b; padding-bottom:4px; margin-top:26px; color:#052e16; }
+  h2 { font-size:17px; border-bottom:2px solid #13B863; padding-bottom:4px; margin-top:26px; color:#052e16; }
   h3 { font-size:13px; margin:14px 0 4px; } h4 { font-size:12px; margin:10px 0 2px; color:#334155; }
-  .cover { margin-top:22%; border-left:6px solid #0fdb2b; padding-left:16px; }
+  .cover { margin-top:22%; border-left:6px solid #13B863; padding-left:16px; }
   .muted { color:#64748b; } .small { font-size:9px; }
   .pill { display:inline-block; padding:2px 8px; border-radius:10px; color:#fff; font-size:10px; font-weight:bold; }
   table { width:100%; border-collapse:collapse; margin-top:8px; table-layout:fixed; }
@@ -93,6 +93,7 @@ _TEMPLATE = Template(
 </style></head><body>
 
 <div class="cover">
+  {% if report_logo %}<img src="{{ report_logo }}" style="max-height:72px; max-width:300px; margin-bottom:18px;">{% endif %}
   <div class="muted">RELATÓRIO DE ANÁLISE DE VULNERABILIDADES / PENTEST</div>
   <h1>{{ eng.name }}</h1>
   <p class="muted">Cliente: <strong>{{ eng.client_name }}</strong><br>
@@ -652,6 +653,10 @@ async def render_html(
     if eng is None:
         return None
 
+    # Logo configuravel do relatorio (Admin -> Logo do relatorio). data URI.
+    cfg = await session.get(PlatformConfig, "main")
+    report_logo = (cfg.logo if cfg else None) or None
+
     # Separa VULNERABILIDADES dos achados de COBERTURA/diagnóstico — os testes
     # realizados, inclusive os de resultado negativo. A cobertura vira uma seção
     # de EVIDÊNCIA: o que foi testado, o resultado e o porquê, com print quando há.
@@ -777,7 +782,7 @@ async def render_html(
         sev_pt=_SEV_PT, exec_line=_exec_line(counts), risk=risk, risk_rows=risk_rows,
         opt=opt, surface=surface, topology=topology, conclusion=conclusion,
         anexos=anexos, premissas=_PREMISSAS, by_host=by_host, topo_png=topo_png,
-        coverage=coverage,
+        coverage=coverage, report_logo=report_logo,
         generated_at=datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC"),
     )
 

@@ -8,7 +8,7 @@ import {
   Plus, MoreVertical, X, Shield, UserCog, Search, Download, FileText,
   Crosshair, Camera, Image as ImageIcon, Eye, EyeOff, Play, Pause, Square,
   Zap, BarChart3, Maximize2, Minimize2, Check, CircleStop, Share2, UserPlus,
-  FlaskConical, Folder,
+  FlaskConical, Folder, Sun, Moon,
 } from "lucide-react";
 
 // Mapa central nome -> ícone (Lucide, linha arredondada, embutido no build:
@@ -23,7 +23,7 @@ const MAP = {
   // grupos do Admin
   access: Lock, data: Database, system: Settings, health: Stethoscope,
   // navegação
-  cycle: RefreshCw, overview: LayoutGrid, settings: Settings,
+  cycle: RefreshCw, overview: LayoutGrid, settings: Settings, sun: Sun, moon: Moon,
   user: User, trash: Trash2,
   // ações / botões
   plus: Plus, kebab: MoreVertical, close: X, key: KeyRound, shield: Shield,

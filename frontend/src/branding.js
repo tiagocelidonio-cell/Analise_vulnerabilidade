@@ -1,54 +1,71 @@
-// Identidade visual — padrao Lozinsky, sobrescrito pela config da plataforma.
+// Identidade visual EXPOZ — dois temas (claro/escuro). A marca é FIXA; o
+// usuário só alterna o tema, e tudo que o app pinta sai das variáveis abaixo,
+// então ao trocar nada "some" (superfícies, textos, tags, balões, grafo).
+// O logo do RELATÓRIO é configurável à parte (Admin → Logo do relatório) e
+// não afeta o app.
+import { useEffect, useState } from "react";
 import { api } from "./api.js";
 
-const DEFAULTS = {
-  appName: "Lozinsky VulnScope",
-  logo: "/logo.svg",
-  colors: {
-    bg: "#000000", panel: "#0b0b0c", card: "#121214", line: "#26262b",
-    text: "#f2f2f2", muted: "#9aa3ad", accent: "#0fdb2b", accent2: "#1c476b",
-  },
-  font: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
-  headingFont: "'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace",
-  timezone: "America/Sao_Paulo",
+export const APP_NAME = "EXPOZ";
+
+// Assets de logo (em public/). A MARCA (alvo verde) serve nos dois temas e é
+// usada compacta no topo. O LOCKUP completo (EXP⊕Z) acompanha o tema e é usado
+// grande na tela de login.
+const MARK = "/logo.svg";
+const LOCKUP = {
+  dark: "/logo-lockup.svg",        // wordmark claro p/ fundo escuro
+  light: "/logo-lockup-light.svg", // wordmark escuro p/ fundo claro
 };
 
-// Skins predefinidas — cada uma com o conjunto COMPLETO de cores, garantindo
-// contraste texto/fundo em TODAS as telas (texto claro em fundo escuro e
-// vice-versa). O usuario pode escolher uma e depois ajustar cores individuais.
-export const SKINS = {
+// Conjunto COMPLETO de variáveis por tema. Contraste texto/fundo garantido
+// nas duas identidades.
+export const THEMES = {
   dark: {
-    name: "Escuro (padrão)",
-    colors: { bg: "#000000", panel: "#0b0b0c", card: "#121214", line: "#26262b",
-      text: "#f2f2f2", muted: "#9aa3ad", accent: "#0fdb2b", accent2: "#1c476b" },
+    name: "Escuro",
+    vars: {
+      bg: "#0A0E12", panel: "#121821", card: "#161F2A", line: "#223041",
+      text: "#EEF3F1", muted: "#7E8C9A", accent: "#1FE07A", accent2: "#3B82F6",
+      "accent-ink": "#06210f",
+      "overlay-bg": "#0F1722", "overlay-text": "#EEF3F1", "overlay-line": "#2A3A4D",
+      "overlay-hover": "#1B2A3D",
+      "glass-bg": "rgba(18,24,33,.92)", "glass-line": "#2A3A4D", "glass-hover": "rgba(255,255,255,.08)",
+      "topo-bg": "#0E141C",
+    },
   },
   light: {
     name: "Claro",
-    colors: { bg: "#f3f4f6", panel: "#ffffff", card: "#ffffff", line: "#d7dbe2",
-      text: "#14181f", muted: "#596270", accent: "#0a7d2b", accent2: "#1c476b" },
-  },
-  slate: {
-    name: "Azul-ardósia",
-    colors: { bg: "#0b1220", panel: "#0f1a2e", card: "#15223c", line: "#273449",
-      text: "#e8edf6", muted: "#94a3b8", accent: "#38bdf8", accent2: "#6366f1" },
-  },
-  midnight: {
-    name: "Meia-noite (roxo)",
-    colors: { bg: "#13111c", panel: "#1b1830", card: "#221d3a", line: "#352d53",
-      text: "#ece9f6", muted: "#a79fc4", accent: "#a855f7", accent2: "#22d3ee" },
-  },
-  contrast: {
-    name: "Alto contraste",
-    colors: { bg: "#000000", panel: "#000000", card: "#0a0a0a", line: "#ffffff",
-      text: "#ffffff", muted: "#d4d4d4", accent: "#00ff66", accent2: "#ffd400" },
+    vars: {
+      bg: "#F5F7F6", panel: "#FFFFFF", card: "#FFFFFF", line: "#E2E8E5",
+      text: "#0A0E12", muted: "#5B6770", accent: "#13B863", accent2: "#2563EB",
+      "accent-ink": "#FFFFFF",
+      "overlay-bg": "#FFFFFF", "overlay-text": "#0A0E12", "overlay-line": "#E2E8E5",
+      "overlay-hover": "#EEF2F7",
+      "glass-bg": "rgba(255,255,255,.92)", "glass-line": "#D7DBE2", "glass-hover": "#EEF2F7",
+      "topo-bg": "#FFFFFF",
+    },
   },
 };
 
-// Estado "vivo" da marca (mutavel): a tela de admin atualiza e re-aplica.
+const FONT = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
+const HEADING_FONT = "'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace";
+
+const STORE_KEY = "expoz.theme";
+function initialTheme() {
+  try {
+    const s = localStorage.getItem(STORE_KEY);
+    if (s === "light" || s === "dark") return s;
+  } catch { /* */ }
+  return "dark";
+}
+
+// Estado vivo da marca.
 export const branding = {
-  appName: DEFAULTS.appName, logo: DEFAULTS.logo,
-  colors: { ...DEFAULTS.colors }, font: DEFAULTS.font,
-  headingFont: DEFAULTS.headingFont, timezone: DEFAULTS.timezone,
+  appName: APP_NAME,
+  theme: initialTheme(),
+  get logo() { return MARK; },                                 // marca compacta (topo)
+  get lockup() { return LOCKUP[this.theme] || LOCKUP.dark; },  // lockup completo (login)
+  timezone: "America/Sao_Paulo",
+  font: FONT, headingFont: HEADING_FONT,
 };
 
 const _listeners = new Set();
@@ -56,35 +73,44 @@ export function onBrandingChange(cb) { _listeners.add(cb); return () => _listene
 
 function apply() {
   const r = document.documentElement;
-  const c = branding.colors;
-  for (const k of ["bg", "panel", "card", "line", "text", "muted", "accent", "accent2"]) {
-    if (c[k]) r.style.setProperty(`--${k}`, c[k]);
-  }
+  const t = THEMES[branding.theme] || THEMES.dark;
+  for (const [k, v] of Object.entries(t.vars)) r.style.setProperty(`--${k}`, v);
   r.style.setProperty("--font", branding.font);
   r.style.setProperty("--heading-font", branding.headingFont);
+  r.setAttribute("data-theme", branding.theme);
   document.title = branding.appName;
   _listeners.forEach((cb) => { try { cb(); } catch { /* */ } });
 }
 
 export function applyBranding() { apply(); }
 
-// Mescla uma config vinda do backend no estado e re-aplica.
+export function getTheme() { return branding.theme; }
+export function setTheme(name) {
+  if (name !== "light" && name !== "dark") return;
+  branding.theme = name;
+  try { localStorage.setItem(STORE_KEY, name); } catch { /* */ }
+  apply();
+}
+export function toggleTheme() { setTheme(branding.theme === "dark" ? "light" : "dark"); }
+
+// Hook React: re-renderiza o componente quando a marca/tema muda.
+export function useBranding() {
+  const [, force] = useState(0);
+  useEffect(() => onBrandingChange(() => force((n) => n + 1)), []);
+  return branding;
+}
+
+// Mescla config pública do backend — hoje só o fuso horário influencia o app.
+// Nome/logo/cores do app são FIXOS (marca EXPOZ).
 export function applyConfig(cfg) {
   if (!cfg) return;
-  if (cfg.platform_name) branding.appName = cfg.platform_name;
-  if (cfg.logo) branding.logo = cfg.logo;
-  if (cfg.colors && typeof cfg.colors === "object") {
-    branding.colors = { ...DEFAULTS.colors, ...cfg.colors };
-  }
-  if (cfg.font) branding.font = cfg.font;
-  if (cfg.heading_font) branding.headingFont = cfg.heading_font;
   if (cfg.timezone) branding.timezone = cfg.timezone;
   apply();
 }
 
 // Busca a config publica e aplica (chamado no boot).
 export async function loadBranding() {
-  apply(); // aplica defaults primeiro (evita flash)
+  apply(); // aplica o tema primeiro (evita flash)
   try { applyConfig(await api.getConfig()); } catch { /* usa defaults */ }
 }
 

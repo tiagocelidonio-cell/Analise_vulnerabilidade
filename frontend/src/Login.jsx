@@ -32,14 +32,12 @@ export default function Login({ onLogin }) {
 
   useLang();   // re-renderiza ao trocar o idioma
   const name = (branding.appName || "").trim();
-  const showName = name.length > 1;
 
   return (
     <div className="loginWrap">
       <div className="loginLang"><LangSwitcher /></div>
       <form className="loginCard" onSubmit={submit}>
-        <img src={branding.logo} alt={name || "logo"} className="loginLogo" />
-        {showName && <div className="loginName">{name}</div>}
+        <img src={branding.lockup} alt={name || "EXPOZ"} className="loginLogo" />
         <p className="muted" style={{ textAlign: "center", margin: "2px 0 14px" }}>
           {t("login.restricted")}
         </p>

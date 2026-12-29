@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { api, getToken } from "./api.js";
-import { branding, onBrandingChange, fmtDate, fmtDateTime } from "./branding.js";
+import { branding, onBrandingChange, fmtDate, fmtDateTime, useBranding, toggleTheme } from "./branding.js";
 import Icon from "./Icon.jsx";
 import LangSwitcher from "./LangSwitcher.jsx";
 import {t, useLang, tr, lang } from "./i18n.js";
@@ -88,6 +88,22 @@ const SEV_LABEL = {
   critical: tr("Crítico"), high: tr("Alto"), medium: tr("Médio"),
   low: tr("Baixo"), info: tr("Info"),
 };
+
+// Alterna tema claro/escuro (marca EXPOZ é fixa). Re-renderiza via useBranding.
+function ThemeToggle() {
+  const b = useBranding();
+  const dark = b.theme === "dark";
+  return (
+    <button className="topbtn" title={dark ? tr("Tema claro") : tr("Tema escuro")}
+      onClick={toggleTheme}><Icon name={dark ? "sun" : "moon"} size={17} /></button>
+  );
+}
+
+// Logo EXPOZ que acompanha o tema (claro/escuro).
+function BrandLogo({ className, alt }) {
+  const b = useBranding();
+  return <img src={b.logo} alt={alt || b.appName} className={className} />;
+}
 
 function Pill({ sev }) {
   return (
@@ -1650,8 +1666,9 @@ export default function App() {
         <div className="topright">
           <button className="brandlink logolink" title={tr("Ir para a tela inicial")}
             onClick={() => { setView("overview"); setSelected(null); setMenuOpen(false); }}>
-            <img src={branding.logo} alt={branding.appName} className="brandLogo" />
+            <BrandLogo className="brandLogo" />
           </button>
+          <ThemeToggle />
           <LangSwitcher compact />
           {user.role === "admin" && (
             <button className={`topbtn ${view === "admin" ? "active" : ""}`} title={t("nav.admin")}

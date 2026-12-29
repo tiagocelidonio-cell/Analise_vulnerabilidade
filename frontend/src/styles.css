@@ -1,6 +1,14 @@
+/* EXPOZ — tema escuro é o default pré-JS; branding.js aplica claro/escuro
+   em tempo real (variáveis completas em THEMES). Nada é pintado fora destas
+   variáveis, para que a troca de tema não deixe nenhum elemento "sumir". */
 :root {
-  --bg: #0b1120; --panel: #111a2e; --card: #16213a; --line: #243049;
-  --text: #e2e8f0; --muted: #94a3b8; --accent: #2563eb;
+  --bg: #0A0E12; --panel: #121821; --card: #161F2A; --line: #223041;
+  --text: #EEF3F1; --muted: #7E8C9A; --accent: #1FE07A; --accent2: #3B82F6;
+  --accent-ink: #06210f;
+  --overlay-bg: #0F1722; --overlay-text: #EEF3F1; --overlay-line: #2A3A4D;
+  --overlay-hover: #1B2A3D;
+  --glass-bg: rgba(18,24,33,.92); --glass-line: #2A3A4D; --glass-hover: rgba(255,255,255,.08);
+  --topo-bg: #0E141C;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
@@ -439,24 +447,24 @@ textarea { resize: vertical; }
 /* Barra de ferramentas flutuante da topologia (sobre o grafo preto) */
 /* Painéis flutuantes sobre o grafo CLARO (fundo branco) */
 .topoTools { position: absolute; top: 10px; right: 10px; display: flex;
-  align-items: center; gap: 4px; background: rgba(255,255,255,.92);
-  border: 1px solid #d7dbe2; border-radius: 10px; padding: 4px 6px; z-index: 5;
-  backdrop-filter: blur(3px); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  align-items: center; gap: 4px; background: var(--glass-bg);
+  border: 1px solid var(--glass-line); border-radius: 10px; padding: 4px 6px; z-index: 5;
+  backdrop-filter: blur(3px); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 .topoTools button { background: transparent; border: 1px solid transparent;
-  color: #14181f; cursor: pointer; font-size: 13px; line-height: 1;
+  color: var(--text); cursor: pointer; font-size: 13px; line-height: 1;
   padding: 5px 8px; border-radius: 7px; font-weight: 600; white-space: nowrap; }
-.topoTools button:hover { background: #eef2f7; border-color: #0a7d2b; }
+.topoTools button:hover { background: var(--glass-hover); border-color: var(--accent); }
 .topoTools button:disabled { opacity: .5; cursor: default; }
-.topoTools .sep { width: 1px; height: 18px; background: #d7dbe2; margin: 0 2px; }
+.topoTools .sep { width: 1px; height: 18px; background: var(--glass-line); margin: 0 2px; }
 /* Legenda sobre o grafo (canto inferior esquerdo) */
 .topoLegend { position: absolute; left: 10px; bottom: 10px; z-index: 5;
-  background: rgba(255,255,255,.92); border: 1px solid #d7dbe2; border-radius: 10px;
-  padding: 7px 10px; backdrop-filter: blur(3px); color: #14181f; font-size: 11px;
-  max-width: calc(100% - 20px); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  background: var(--glass-bg); border: 1px solid var(--glass-line); border-radius: 10px;
+  padding: 7px 10px; backdrop-filter: blur(3px); color: var(--text); font-size: 11px;
+  max-width: calc(100% - 20px); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 .topoLegend span { display: inline-flex; align-items: center; white-space: nowrap; }
 .topoLegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
-.topoLegend .sh { color: #596270; margin-top: 5px; }
-.topoLegend .st { color: #14181f; margin-top: 3px; }
+.topoLegend .sh { color: var(--muted); margin-top: 5px; }
+.topoLegend .st { color: var(--text); margin-top: 3px; }
 
 .loginWrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
 .loginCard { background: var(--card); border: 1px solid var(--line); border-radius: 12px;

@@ -505,7 +505,7 @@ export default function Topology({ engagement, onScanStarted }) {
       </div>
 
       <div ref={boxWrap} onContextMenu={(e) => e.preventDefault()}
-        style={{ position: "relative", background: "#ffffff",
+        style={{ position: "relative", background: "var(--topo-bg)",
         border: "1px solid var(--line)", borderRadius: 10, overflow: "hidden",
         height: fs ? "100vh" : "66vh" }}>
         <div ref={box} style={{ width: "100%", height: "100%" }} />
@@ -513,10 +513,11 @@ export default function Topology({ engagement, onScanStarted }) {
         {tip && tip.text && (
           <div style={{ position: "absolute", left: tip.x, top: tip.y,
             transform: "translate(-50%, calc(-100% - 16px))", maxWidth: 250,
-            background: tip.protection ? "#065f46" : "#111827", color: "#fff",
+            background: tip.protection ? "#065f46" : "var(--overlay-bg)",
+            color: tip.protection ? "#fff" : "var(--overlay-text)",
             fontSize: 11.5, lineHeight: 1.35, padding: "7px 10px", borderRadius: 8,
             boxShadow: "0 6px 18px rgba(0,0,0,.35)", pointerEvents: "none", zIndex: 30,
-            border: `1px solid ${tip.protection ? "#10b981" : "#374151"}` }}>
+            border: `1px solid ${tip.protection ? "#10b981" : "var(--overlay-line)"}` }}>
             <span style={{ fontWeight: 700 }}>
               {tip.protection ? tr("🛡 Proteção") : `Risco ${(tip.risk || "info").toUpperCase()}`}
             </span>
@@ -525,7 +526,7 @@ export default function Topology({ engagement, onScanStarted }) {
             <span style={{ position: "absolute", left: "50%", top: "100%",
               transform: "translateX(-50%)", width: 0, height: 0,
               borderLeft: "7px solid transparent", borderRight: "7px solid transparent",
-              borderTop: `7px solid ${tip.protection ? "#065f46" : "#111827"}` }} />
+              borderTop: `7px solid ${tip.protection ? "#065f46" : "var(--overlay-bg)"}` }} />
           </div>
         )}
         {/* MENU DE CONTEXTO (clique direito no nó) — operacional, alvo travado. */}
@@ -536,14 +537,14 @@ export default function Topology({ engagement, onScanStarted }) {
               style={{ position: "absolute", inset: 0, zIndex: 40 }} />
             <div style={{ position: "absolute", left: Math.min(menu.x + 12, (boxWrap.current?.clientWidth || 600) - 240),
               top: Math.max(8, Math.min(menu.y, (boxWrap.current?.clientHeight || 400) - 40)),
-              width: 226, background: "#0b1220", color: "#e5e7eb", zIndex: 41,
-              border: "1px solid #233046", borderRadius: 10, overflow: "hidden",
+              width: 226, background: "var(--overlay-bg)", color: "var(--overlay-text)", zIndex: 41,
+              border: "1px solid var(--overlay-line)", borderRadius: 10, overflow: "hidden",
               boxShadow: "0 10px 30px rgba(0,0,0,.5)", fontSize: 12.5 }}>
-              <div style={{ padding: "8px 11px", borderBottom: "1px solid #233046",
-                background: "linear-gradient(90deg,#0f1b2e,#0b1220)" }}>
+              <div style={{ padding: "8px 11px", borderBottom: "1px solid var(--overlay-line)",
+                background: "var(--overlay-hover)" }}>
                 <div style={{ fontSize: 10, letterSpacing: 1, color: "#ef4444", fontWeight: 700 }}>{tr("⌖ ALVO TRAVADO")}</div>
-                <div style={{ fontWeight: 700, overflowWrap: "anywhere", color: "#fff" }}>{menu.title}</div>
-                <div style={{ fontSize: 10, color: "#7c8aa3" }}>{menu.sub}</div>
+                <div style={{ fontWeight: 700, overflowWrap: "anywhere", color: "var(--overlay-text)" }}>{menu.title}</div>
+                <div style={{ fontSize: 10, color: "var(--muted)" }}>{menu.sub}</div>
               </div>
               {menu.actions.map((a) => (
                 <div key={a.key} onClick={() => runAction(a)}
@@ -551,7 +552,7 @@ export default function Topology({ engagement, onScanStarted }) {
                   style={{ display: "flex", alignItems: "center", gap: 9, padding: "7px 11px",
                     cursor: a.locked ? "not-allowed" : "pointer", opacity: a.locked ? 0.45 : 1,
                     borderLeft: a.gated ? "3px solid #7f1d1d" : "3px solid transparent" }}
-                  onMouseEnter={(e) => { if (!a.locked) e.currentTarget.style.background = "#16233a"; }}
+                  onMouseEnter={(e) => { if (!a.locked) e.currentTarget.style.background = "var(--overlay-hover)"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
                   <span style={{ width: 18, display: "inline-flex", justifyContent: "center" }}><Icon name={a.icon} size={15} /></span>
                   <span style={{ flex: 1 }}>{a.label}</span>

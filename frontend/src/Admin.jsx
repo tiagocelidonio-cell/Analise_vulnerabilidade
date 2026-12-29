@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
-import { applyConfig, branding, fmtDateTime, SKINS } from "./branding.js";
+import { applyConfig, branding, fmtDateTime } from "./branding.js";
 import Icon from "./Icon.jsx";
 import CveBase from "./CveBase.jsx";
 import CveBrowser from "./CveBrowser.jsx";
@@ -83,25 +83,6 @@ const TIMEZONES = [
   "America/Noronha", "America/New_York", "America/Chicago", "America/Los_Angeles",
   "Europe/Lisbon", "Europe/London", "Europe/Madrid", "UTC",
 ];
-const COLOR_FIELDS = [
-  ["accent", tr("Destaque (verde/ação)")], ["bg", "Fundo"], ["panel", tr("Painel lateral")],
-  ["card", tr("Cartão")], ["line", "Bordas"], ["text", "Texto"], ["muted", tr("Texto suave")],
-  ["accent2", tr("Secundária")],
-];
-const FONT_SUGGESTIONS = [
-  "'Plus Jakarta Sans', system-ui, sans-serif",
-  "'Inter', system-ui, sans-serif",
-  "system-ui, -apple-system, sans-serif",
-  "Arial, Helvetica, sans-serif",
-  "Georgia, 'Times New Roman', serif",
-];
-const HEADING_SUGGESTIONS = [
-  "'IBM Plex Mono', ui-monospace, monospace",
-  "'Plus Jakarta Sans', system-ui, sans-serif",
-  "'Space Grotesk', system-ui, sans-serif",
-  "Georgia, serif",
-];
-
 /* ---------------- Usuários ---------------- */
 function Users({ me, appMode }) {
   const empresa = appMode === "empresa";
@@ -348,7 +329,7 @@ function Sla() {
   );
 }
 
-/* ---------------- Plataforma (nome + logo) ---------------- */
+/* ---------------- Logo do relatório ---------------- */
 function Platform() {
   const { cfg, setCfg, save, msg, err } = useConfig();
   if (!cfg) return <div className="muted">{tr("Carregando…")}</div>;
@@ -361,15 +342,17 @@ function Platform() {
   }
   return (
     <div className="card" style={{ maxWidth: 560 }}>
-      <h3>{tr("Nome e logotipo")}</h3>
-      <label className="muted" style={{ fontSize: 12 }}>{tr("Nome da plataforma")}</label>
-      <input value={cfg.platform_name || ""} onChange={(e) => setCfg({ ...cfg, platform_name: e.target.value })} />
-      <label className="muted" style={{ fontSize: 12, marginTop: 10 }}>{tr("Logotipo")}</label>
+      <h3>{tr("Logo do relatório")}</h3>
+      <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>
+        {tr("Logotipo impresso no topo do relatório em PDF — ex.: a marca do cliente ou da consultoria. Não altera a identidade do painel.")}
+      </p>
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
         <div style={{ width: 280, height: 64, background: "var(--panel)", border: "1px solid var(--line)",
           borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", padding: 6 }}>
-          <img src={cfg.logo || "/logo.svg"} alt={tr("logo")}
-            style={{ height: "100%", width: "auto", maxWidth: "100%", objectFit: "contain" }} />
+          {cfg.logo
+            ? <img src={cfg.logo} alt={tr("logo do relatório")}
+                style={{ height: "100%", width: "auto", maxWidth: "100%", objectFit: "contain" }} />
+            : <span className="muted" style={{ fontSize: 12 }}>{tr("sem logo")}</span>}
         </div>
         <label className="btn" style={{ cursor: "pointer" }}>
           {tr("Enviar logo (PNG/SVG)")}
@@ -378,7 +361,7 @@ function Platform() {
         {cfg.logo && <button className="btn" onClick={() => setCfg({ ...cfg, logo: "" })}>{tr("Remover")}</button>}
       </div>
       <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn primary" onClick={() => save({ platform_name: cfg.platform_name, logo: cfg.logo || "" })}>{tr("Salvar")}</button>
+        <button className="btn primary" onClick={() => save({ logo: cfg.logo || "" })}>{tr("Salvar")}</button>
       </div>
       {msg && <div className="info">{msg}</div>}
       {err && <div className="err">{err}</div>}
@@ -386,69 +369,6 @@ function Platform() {
   );
 }
 
-/* ---------------- Identidade visual (cores + fontes) ---------------- */
-function Identity() {
-  const { cfg, setCfg, save, msg, err } = useConfig();
-  if (!cfg) return <div className="muted">{tr("Carregando…")}</div>;
-  const colors = { ...branding.colors, ...(cfg.colors || {}) };
-  const setColor = (k, v) => setCfg({ ...cfg, colors: { ...(cfg.colors || {}), [k]: v } });
-  // Pre-visualiza ao vivo.
-  const preview = () => applyConfig({ ...cfg, colors });
-  const applySkin = (sk) => {
-    const next = { ...cfg, colors: { ...SKINS[sk].colors } };
-    setCfg(next);
-    applyConfig(next);  // pré-visualiza na hora
-  };
-  return (
-    <div className="card" style={{ maxWidth: 640 }}>
-      <h3>{tr("Tema (skin)")}</h3>
-      <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>
-        {tr("Escolha um tema pronto (contraste texto/fundo garantido) e, se quiser, ajuste as cores abaixo.")}
-      </p>
-      <div className="row" style={{ gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-        {Object.entries(SKINS).map(([k, sk]) => (
-          <button key={k} className="btn" style={{ padding: "6px 10px", display: "flex", gap: 8, alignItems: "center" }}
-            onClick={() => applySkin(k)} title={sk.name}>
-            <span style={{ display: "flex", gap: 2 }}>
-              {["bg", "card", "text", "accent"].map((c) => (
-                <span key={c} style={{ width: 12, height: 12, borderRadius: 3, background: sk.colors[c], border: "1px solid rgba(128,128,128,.4)" }} />
-              ))}
-            </span>
-            {sk.name}
-          </button>
-        ))}
-      </div>
-      <h3>{tr("Cores")}</h3>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-        {COLOR_FIELDS.map(([k, label]) => (
-          <div key={k} className="row" style={{ gap: 8, alignItems: "center" }}>
-            <input type="color" value={colors[k] || "#000000"} style={{ width: 42, height: 32, padding: 2 }}
-              onChange={(e) => { setColor(k, e.target.value); }} onBlur={preview} />
-            <input value={colors[k] || ""} onChange={(e) => setColor(k, e.target.value)} onBlur={preview}
-              style={{ width: 100 }} />
-            <span className="muted" style={{ fontSize: 12 }}>{label}</span>
-          </div>
-        ))}
-      </div>
-
-      <h3 style={{ marginTop: 16 }}>{tr("Fontes")}</h3>
-      <label className="muted" style={{ fontSize: 12 }}>{tr("Fonte do corpo")}</label>
-      <input list="fonts" value={cfg.font || ""} onChange={(e) => setCfg({ ...cfg, font: e.target.value })} />
-      <datalist id="fonts">{FONT_SUGGESTIONS.map((f) => <option key={f} value={f} />)}</datalist>
-      <label className="muted" style={{ fontSize: 12, marginTop: 8 }}>{tr("Fonte dos títulos")}</label>
-      <input list="hfonts" value={cfg.heading_font || ""} onChange={(e) => setCfg({ ...cfg, heading_font: e.target.value })} />
-      <datalist id="hfonts">{HEADING_SUGGESTIONS.map((f) => <option key={f} value={f} />)}</datalist>
-
-      <div className="row" style={{ marginTop: 14, gap: 8 }}>
-        <button className="btn" onClick={preview}>{tr("Pré-visualizar")}</button>
-        <button className="btn primary" onClick={() => save({ colors, font: cfg.font || "", heading_font: cfg.heading_font || "" })}>{tr("Salvar")}</button>
-      </div>
-      <p className="muted" style={{ fontSize: 11 }}>{tr("As fontes precisam estar disponíveis (sistema ou carregadas). Dica: comece pelo \"Destaque\" (cor dos botões de ação).")}</p>
-      {msg && <div className="info">{msg}</div>}
-      {err && <div className="err">{err}</div>}
-    </div>
-  );
-}
 
 /* ---------------- Data / hora / fuso ---------------- */
 function Clock() {
@@ -488,8 +408,7 @@ const SECTIONS = [
   { k: "cve", label: tr("Base de CVEs"), g: "dados" },
   { k: "cvesearch", label: tr("Consultar CVEs"), g: "dados" },
   { k: "credentials", label: "Credenciais", g: "dados" },
-  { k: "platform", label: "Plataforma", g: "sistema" },
-  { k: "identity", label: tr("Identidade visual"), g: "sistema" },
+  { k: "platform", label: tr("Logo do relatório"), g: "sistema" },
   { k: "clock", label: tr("Data / hora"), g: "sistema" },
   { k: "sla", label: tr("Política de SLA"), g: "saude" },
   { k: "audit", label: "Auditoria", g: "saude" },
@@ -737,7 +656,6 @@ export default function Admin({ me, appMode }) {
           {sec === "cvesearch" && <CveBrowser />}
           {sec === "credentials" && <Credentials />}
           {sec === "platform" && <Platform />}
-          {sec === "identity" && <Identity />}
           {sec === "clock" && <Clock />}
           {sec === "sla" && <Sla />}
           {sec === "audit" && <Audit />}
