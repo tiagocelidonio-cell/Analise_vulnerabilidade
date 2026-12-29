@@ -2,13 +2,13 @@
    em tempo real (variáveis completas em THEMES). Nada é pintado fora destas
    variáveis, para que a troca de tema não deixe nenhum elemento "sumir". */
 :root {
-  --bg: #0A0E12; --panel: #121821; --card: #161F2A; --line: #223041;
-  --text: #EEF3F1; --muted: #7E8C9A; --accent: #1FE07A; --accent2: #3B82F6;
-  --accent-ink: #06210f;
-  --overlay-bg: #0F1722; --overlay-text: #EEF3F1; --overlay-line: #2A3A4D;
-  --overlay-hover: #1B2A3D;
-  --glass-bg: rgba(18,24,33,.92); --glass-line: #2A3A4D; --glass-hover: rgba(255,255,255,.08);
-  --topo-bg: #0E141C;
+  --bg: #15130F; --panel: #1E1B15; --card: #262219; --line: #3A3429;
+  --text: #F1EADB; --muted: #A89E8B; --accent: #2FB873; --accent2: #D98A5A;
+  --accent-ink: #07210f;
+  --overlay-bg: #211D16; --overlay-text: #F1EADB; --overlay-line: #3A3429;
+  --overlay-hover: #2C271E;
+  --glass-bg: rgba(30,27,21,.92); --glass-line: #3A3429; --glass-hover: rgba(255,255,255,.07);
+  --topo-bg: #17140F;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);

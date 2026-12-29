@@ -66,9 +66,9 @@ _TEMPLATE = Template(
   @page { size: A4; margin: 2cm; @bottom-center { content: counter(page); color:#64748b; } }
   body { font-family: 'DejaVu Sans', sans-serif; color:#0f172a; font-size:11px; line-height:1.5; }
   h1 { font-size:26px; margin:0; color:#052e16; }
-  h2 { font-size:17px; border-bottom:2px solid #13B863; padding-bottom:4px; margin-top:26px; color:#052e16; }
+  h2 { font-size:17px; border-bottom:2px solid #0E8E4E; padding-bottom:4px; margin-top:26px; color:#052e16; }
   h3 { font-size:13px; margin:14px 0 4px; } h4 { font-size:12px; margin:10px 0 2px; color:#334155; }
-  .cover { margin-top:22%; border-left:6px solid #13B863; padding-left:16px; }
+  .cover { margin-top:22%; border-left:6px solid #0E8E4E; padding-left:16px; }
   .muted { color:#64748b; } .small { font-size:9px; }
   .pill { display:inline-block; padding:2px 8px; border-radius:10px; color:#fff; font-size:10px; font-weight:bold; }
   table { width:100%; border-collapse:collapse; margin-top:8px; table-layout:fixed; }

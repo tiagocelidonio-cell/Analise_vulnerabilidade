@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" width="560" height="120" fill="none">
-  <g transform="translate(12,12)" stroke="#1FE07A" stroke-width="9" stroke-linecap="round">
+  <g transform="translate(12,12)" stroke="#0E8E4E" stroke-width="9" stroke-linecap="round">
     <circle cx="48" cy="48" r="38"/>
     <circle cx="48" cy="48" r="16"/>
     <line x1="48" y1="3" x2="48" y2="15"/><line x1="48" y1="81" x2="48" y2="93"/>
     <line x1="3" y1="48" x2="15" y2="48"/><line x1="81" y1="48" x2="93" y2="48"/>
-    <circle cx="48" cy="48" r="5" fill="#1FE07A" stroke="none"/>
+    <circle cx="48" cy="48" r="5" fill="#0E8E4E" stroke="none"/>
   </g>
   <text x="138" y="88" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="96" letter-spacing="2" fill="#0A0E12">EXPOZ</text>
 </svg>
