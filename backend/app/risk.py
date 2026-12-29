@@ -94,8 +94,12 @@ def probability(finding: dict) -> int:
     return max(1, min(5, base))
 
 
+# Valor de negócio do ATIVO (manual) desloca o impacto. Pendente/None = neutro.
+_VALUE_BUMP = {"critical": 2, "high": 1, "medium": 0, "low": -1}
+
+
 def impact(finding: dict) -> int:
-    """1..5 — impacto se explorado."""
+    """1..5 — impacto se explorado, deslocado pelo valor de negócio do ativo."""
     cvss = finding.get("cvss")
     base = 0
     if cvss is not None:
@@ -110,7 +114,9 @@ def impact(finding: dict) -> int:
     sev_base = _SEV_IMPACT.get(finding.get("severity", "info"), 1)
     svc = (finding.get("service") or "").lower()
     svc_base = _SENSITIVE_SERVICES.get(svc, 0)
-    return max(base, sev_base, svc_base, 1)
+    imp = max(base, sev_base, svc_base, 1)
+    imp += _VALUE_BUMP.get(finding.get("asset_value"), 0)   # ativo valioso sobe
+    return max(1, min(5, imp))
 
 
 def level_for(score: int) -> str:

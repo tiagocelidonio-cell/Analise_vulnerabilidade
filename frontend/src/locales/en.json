@@ -1154,5 +1154,12 @@
 "· sem autenticação aparente": "· no apparent authentication",
 "Porta": "Port",
 "Visto por último": "Last seen",
-"Evidência": "Evidence"
+"Evidência": "Evidence",
+"Classificar…": "Classify…",
+"Pendente — sem classificação": "Pending — not classified",
+"ativo(s) sem classificação de valor de negócio.": "asset(s) without a business-value classification.",
+"Classifique na coluna": "Classify in the",
+"para priorizar os achados dos ativos mais importantes.": "column to prioritize findings on the most important assets.",
+"Valor de negócio do ativo — classifique para priorizar": "Asset business value — classify to prioritize",
+"por ativo — aba Ativos": "per asset — Assets tab"
 }

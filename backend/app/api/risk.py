@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import require_engagement_access
 from app.db import get_session
-from app.models import Engagement, Finding, PlatformConfig
+from app.models import AssetValue, Engagement, Finding, PlatformConfig
 from app.risk import build_matrix
 from app.sla import acceptance_expired, due_at, sla_state
 
@@ -22,12 +22,19 @@ async def engagement_risk(
     rows = list(await session.scalars(
         select(Finding).where(Finding.engagement_id == eng.id)
     ))
+    # Valor de negócio por ATIVO (manual). Pondera o impacto; pendente = neutro.
+    value_map = {
+        av.target: av.value
+        for av in await session.scalars(
+            select(AssetValue).where(AssetValue.engagement_id == eng.id))
+    }
     findings = [
         {
             "id": f.id, "title": f.title, "target": f.target,
             "service": f.service, "severity": f.severity.value,
             "cvss": f.cvss, "epss": f.epss, "in_kev": f.in_kev,
             "cve_ids": f.cve_ids, "status": f.status, "assignee": f.assignee,
+            "asset_value": value_map.get(f.target),
         }
         for f in rows
     ]

@@ -133,6 +133,7 @@ export const api = {
   risk: (id) => req(`/engagements/${id}/risk`),
   rootCauses: (id) => req(`/engagements/${id}/root-causes`),
   assets: (id) => req(`/engagements/${id}/assets`),
+  setAssetValue: (id, target, value) => req(`/engagements/${id}/assets/value`, { method: "POST", body: JSON.stringify({ target, value }) }),
   surface: (id) => req(`/engagements/${id}/surface`),
   topology: (id) => req(`/engagements/${id}/topology`),
   validate: (id, opts = {}) =>

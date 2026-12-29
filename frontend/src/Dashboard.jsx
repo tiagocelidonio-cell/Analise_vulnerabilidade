@@ -336,11 +336,6 @@ export default function Dashboard({ engagement }) {
           <h1 style={{ margin: 0, fontSize: 24 }}>{tr("Painel de risco —")} {data.engagement.client_name}</h1>
           <div className="muted" style={{ fontSize: 13, marginTop: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <span>{data.engagement.name}{mon.enabled ? tr(" · monitoramento contínuo ativo") : ""}</span>
-            {(() => {
-              const BV = { critical: [tr("Crítico"), "#7f1d1d"], high: [tr("Alto"), "#b91c1c"], medium: [tr("Médio"), "#c2410c"], low: [tr("Baixo"), "#15803d"] };
-              const [lbl, col] = BV[data.engagement.business_value] || BV.medium;
-              return <span className="vbadge" style={{ background: col }} title={tr("Valor de negócio do ativo (Prioritize — Assign value)")}>{tr("◈ Valor:")} {lbl}</span>;
-            })()}
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>

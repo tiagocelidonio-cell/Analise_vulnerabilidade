@@ -1133,16 +1133,6 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           <p className="muted">{engagement.client_name} · {engagement.scope.join(", ") || tr("sem escopo")}</p>
         </div>
         <div className="row" style={{ gap: 8, alignItems: "center" }}>
-          <label className="muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}
-            title={tr("Valor de negócio do ativo (Prioritize — Assign value). Pondera a priorização ") + T.prioritizeAmong + "."}>
-            <span className="vbadge" style={{ background: bvMeta(engagement.business_value).c }}>
-              {tr("◈ Valor")}</span>
-            <select value={engagement.business_value || "medium"}
-              onChange={(e) => api.updateEngagement(engagement.id, { business_value: e.target.value }).then(onUpdated)}
-              style={{ padding: "4px 8px", fontSize: 13 }}>
-              {BUSINESS_VALUE.map((v) => <option key={v.k} value={v.k}>{v.l}</option>)}
-            </select>
-          </label>
           <button className="btn" onClick={() => setEditingScope(!editingScope)}>{tr("Editar escopo")}</button>
         </div>
       </div>

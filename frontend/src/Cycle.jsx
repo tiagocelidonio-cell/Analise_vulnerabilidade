@@ -71,7 +71,6 @@ export function CycleCockpit({ engagement, onOpen }) {
   const openCount = risk.open_count;
   const noPrazo = openCount > 0 ? Math.round((100 * (openCount - risk.sla_overdue)) / openCount) : 100;
   const semAchado = assets ? assets.assets.filter((a) => (a.findings || 0) === 0).length : 0;
-  const bv = BV[engagement.business_value] || BV.medium;
   const slaConfigured = cfg && cfg.sla_days && Object.keys(cfg.sla_days).length > 0;
   const { health, color } = programHealth({ total, open: openCount, slaOverdue: risk.sla_overdue, unassigned: risk.unassigned, fixed: risk.fixed_count });
   const chk = (ok) => ({ color: "#fff", background: ok ? "#15803d" : "#9ca3af" });
@@ -86,7 +85,7 @@ export function CycleCockpit({ engagement, onOpen }) {
           <div className="pwi"><span className="cyic" style={chk(!!engagement.authorized)}>{engagement.authorized ? "✓" : "○"}</span>
             <span>{tr("Autorização")} <span className="muted" style={{ fontSize: 11 }}>{engagement.authorized ? "autorizado" : "pendente"}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(true)}>✓</span>
-            <span>{tr("Valor de negócio")} <span className="vbadge" style={{ background: bv[1], fontSize: 10 }}>{bv[0]}</span></span></div>
+            <span>{tr("Valor de negócio")} <span className="muted" style={{ fontSize: 11 }}>{tr("por ativo — aba Ativos")}</span></span></div>
           <div className="pwi"><span className="cyic" style={chk(!!slaConfigured)}>{slaConfigured ? "✓" : "○"}</span>
             <span>{tr("Política de SLA")} <span className="muted" style={{ fontSize: 11 }}>{slaConfigured ? tr("ativa") : tr("padrão")}</span></span></div>
           <div style={{ borderTop: "1px solid var(--line)", marginTop: 10, paddingTop: 10 }}>

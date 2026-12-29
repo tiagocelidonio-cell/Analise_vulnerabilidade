@@ -12,6 +12,15 @@ const SEV_COLOR = {
 };
 const SEV_RANK = { critical: 5, high: 4, medium: 3, low: 2, info: 1 };
 const TYPE_LABEL = { hostname: "HOSTNAME", ip: "IP", range: "RANGE" };
+// Valor de negócio por ativo (manual). "" = Pendente (sem classificação).
+const VALUE_OPTS = [
+  { k: "", l: tr("Classificar…") },
+  { k: "critical", l: tr("Crítico") },
+  { k: "high", l: tr("Alto") },
+  { k: "medium", l: tr("Médio") },
+  { k: "low", l: tr("Baixo") },
+];
+const VALUE_COLOR = { critical: "#7f1d1d", high: "#b91c1c", medium: "#c2410c", low: "#15803d" };
 
 export default function Assets({ engagement, onUpdated }) {
   const [data, setData] = useState(null);
@@ -61,6 +70,16 @@ export default function Assets({ engagement, onUpdated }) {
       const upd = await api.updateEngagement(engagement.id, { scope });
       onUpdated && onUpdated(upd);
       await load();
+    } catch (e) { setErr(e.message); }
+  }
+
+  async function setValue(target, value) {
+    try {
+      await api.setAssetValue(engagement.id, target, value || "pending");
+      setData((d) => {
+        const assets = d.assets.map((a) => (a.target === target ? { ...a, value: value || null } : a));
+        return { ...d, assets, pending: assets.filter((a) => !a.value).length };
+      });
     } catch (e) { setErr(e.message); }
   }
 
@@ -119,6 +138,13 @@ export default function Assets({ engagement, onUpdated }) {
         </div>
       </div>
 
+      {data.pending > 0 && (
+        <div className="info" style={{ borderColor: "#f2d9b0", background: "#fdf7ec", color: "#92400e",
+          fontSize: 13, margin: "8px 0" }}>
+          ⚠ {data.pending} {tr("ativo(s) sem classificação de valor de negócio.")} {tr("Classifique na coluna")} <b>{tr("Valor")}</b> {tr("para priorizar os achados dos ativos mais importantes.")}
+        </div>
+      )}
+
       {sel.size > 0 && (
         <div className="selbar">
           <span>{sel.size} {tr("ativo(s) selecionado(s)")}</span>
@@ -138,7 +164,9 @@ export default function Assets({ engagement, onUpdated }) {
       <table className="t">
         <thead><tr>
           <th><input type="checkbox" checked={allSel} onChange={toggleAll} /></th>
-          <th>{tr("Alvo")}</th><th>{tr("Tipo")}</th><th>{tr("Risco")}</th><th>{tr("Achados")}</th><th>{tr("Scans")}</th><th>{tr("Identificado em")}</th><th></th></tr></thead>
+          <th>{tr("Alvo")}</th><th>{tr("Tipo")}</th><th>{tr("Risco")}</th>
+          <th title={tr("Valor de negócio do ativo — classifique para priorizar")}>{tr("Valor")}</th>
+          <th>{tr("Achados")}</th><th>{tr("Scans")}</th><th>{tr("Identificado em")}</th><th></th></tr></thead>
         <tbody>
           {sorted.map((a) => (
             <tr key={a.target}>
@@ -148,6 +176,16 @@ export default function Assets({ engagement, onUpdated }) {
               <td>{a.target}</td>
               <td><span className="typeTag">{TYPE_LABEL[a.type] || a.type}</span></td>
               <td><span className="pill" style={{ background: SEV_COLOR[a.risk] }}>{a.risk.toUpperCase()}</span></td>
+              <td onClick={(e) => e.stopPropagation()}>
+                <select value={a.value || ""} onChange={(e) => setValue(a.target, e.target.value)}
+                  title={a.value ? "" : tr("Pendente — sem classificação")}
+                  style={{ width: "auto", padding: "3px 6px", fontSize: 12,
+                    borderColor: a.value ? VALUE_COLOR[a.value] : "#d97706",
+                    color: a.value ? VALUE_COLOR[a.value] : "#b45309",
+                    fontWeight: a.value ? 700 : 600 }}>
+                  {VALUE_OPTS.map((v) => <option key={v.k} value={v.k}>{v.l}</option>)}
+                </select>
+              </td>
               <td>{a.findings}</td>
               <td>{a.scans}</td>
               <td className="muted" style={{ fontSize: 11, whiteSpace: "nowrap" }}>
@@ -158,7 +196,7 @@ export default function Assets({ engagement, onUpdated }) {
               </td>
             </tr>
           ))}
-          {data.assets.length === 0 && <tr><td colSpan={8} className="muted">
+          {data.assets.length === 0 && <tr><td colSpan={9} className="muted">
             {tr("Nenhum ativo. Adicione acima ou rode uma varredura.")}</td></tr>}
         </tbody>
       </table>

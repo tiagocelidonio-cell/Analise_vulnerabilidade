@@ -16,6 +16,7 @@ from sqlalchemy import (
     LargeBinary,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -422,4 +423,22 @@ class CredentialList(Base):
     builtin: Mapped[bool] = mapped_column(Boolean, default=False)
     count: Mapped[int] = mapped_column(Integer, default=0)
     created_by: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AssetValue(Base):
+    """Valor de negócio atribuído MANUALMENTE a um ativo (host/alvo) do engagement.
+
+    Gartner 'Prioritize — Assign value', mas por ATIVO (não pelo cliente inteiro).
+    Quem não estiver aqui fica PENDENTE (sem classificação) — nunca um default
+    silencioso. Pondera o impacto no cálculo de risco (impacto +/- pelo valor).
+    """
+
+    __tablename__ = "asset_values"
+    __table_args__ = (UniqueConstraint("engagement_id", "target", name="uq_asset_value"),)
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    engagement_id: Mapped[str] = mapped_column(ForeignKey("engagements.id"), index=True)
+    target: Mapped[str] = mapped_column(String, index=True)
+    value: Mapped[str] = mapped_column(String)  # critical | high | medium | low
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
