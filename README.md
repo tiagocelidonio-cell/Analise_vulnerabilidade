@@ -8,7 +8,7 @@ provados — nunca inventa**.
 Roda igual no seu desktop, numa VM on-prem ou na nuvem: tudo containerizado.
 
 > 🚀 **É iniciante?** Siga o passo a passo completo em **[INSTALL.md](INSTALL.md)**
-> — instala tudo com dois comandos (`install.sh` e `start.sh`).
+> — instala tudo com um comando (`deploy.sh`).
 
 ## Princípios
 

@@ -119,9 +119,9 @@ localhost. Só **uma** porta precisa ser liberada:
 | 8000/tcp | API | Não. Fica atrás do proxy `/api` na 5173. |
 | 5432/tcp, 6379/tcp | Banco e fila | Não. Restritas ao localhost da VM. |
 
-O `start.sh` **detecta o IP da VM e libera a 5173 no firewall** `ufw`
+O `deploy.sh` **detecta o IP da VM e libera a 5173 no firewall** `ufw`
 automaticamente, e mostra no final o endereço de acesso, por exemplo
-`http://192.168.1.44:5173`. Em nuvem, libere a **5173/tcp** no Grupo de
+`http://IP_DA_VM:5173`. Em nuvem, libere a **5173/tcp** no Grupo de
 Segurança da instância.
 
 ---
@@ -211,25 +211,30 @@ Pronto. Você já tem os pré-requisitos.
 
 ---
 
-## Etapa 3 — Subir o sistema (um script)
+## Etapa 3 — Subir o sistema (um comando)
 
-Ainda dentro da pasta do projeto, rode:
+Ainda dentro da pasta do projeto, rode **o `deploy.sh`** — é ele que faz tudo e
+**faz as perguntas** de configuração:
 
 ```bash
-bash start.sh
+sudo bash deploy.sh
 ```
 
-O que esse script faz sozinho:
-1. Confere se o Docker está rodando.
-2. Cria o arquivo de configuração (`.env`) automaticamente.
-3. **Gera um `JWT_SECRET` aleatório** no `.env`, para a sessão ser segura desde
-   o primeiro acesso.
-4. **Pergunta (opcional)** se você tem uma chave da IA (Claude). Se não tiver,
-   é só apertar **ENTER** — o sistema funciona mesmo assim, em modo básico.
-5. Baixa e sobe **tudo**: banco de dados, fila, API, worker e o painel.
+O que ele faz sozinho:
+1. Confere/instala o Docker e confere se está rodando.
+2. Cria o `.env` e **gera um `JWT_SECRET` aleatório**.
+3. **Pergunta o que você precisa decidir:**
+   - **Modo de deploy:** `consultoria` ou `empresa`.
+   - **Admin inicial:** e-mail e senha — ENTER gera uma senha forte.
+   - **Chave de IA (Claude):** opcional — ENTER pula e roda em modo básico.
+4. Baixa e sobe **tudo**: banco, fila, API, worker e o painel.
 
-> Na **primeira vez** isso demora alguns minutos (ele baixa as imagens). Nas
-> próximas é rápido.
+> ⚠️ Não use o `start.sh` para a primeira instalação: ele é um atalho antigo que
+> **não pergunta o modo** (sobe sempre em `consultoria`). O `deploy.sh` é o
+> caminho completo.
+
+> Na **primeira vez** o build demora alguns minutos (baixa imagens e monta as
+> ferramentas). Nas próximas é rápido — fica em cache.
 
 Quando terminar, aparece:
 
@@ -244,13 +249,13 @@ Quando terminar, aparece:
 ## Etapa 4 — Acessar e usar
 
 1. Abra o navegador. De outro computador na mesma rede, use o **IP da VM**:
-   **http://IP_DA_VM:5173**, por exemplo `http://192.168.1.44:5173`. O `start.sh`
+   **http://IP_DA_VM:5173**, por exemplo `http://IP_DA_VM:5173`. O `deploy.sh`
    mostra esse endereço no final. Na própria VM, `http://localhost:5173`.
 2. **Faça login** com as credenciais iniciais:
    - E-mail: `admin@expoz.local`
    - Senha: `changeme`
    > ⚠️ **Troque a senha no painel, em Administração, logo após o primeiro
-   > acesso.** O `JWT_SECRET` já é gerado aleatoriamente pelo `start.sh`.
+   > acesso.** O `JWT_SECRET` já é gerado aleatoriamente pelo `deploy.sh`.
 3. Clique em **Novo cliente** e preencha:
    - **Cliente** e **Nome do trabalho**
    - **Escopo**: um alvo por linha, por exemplo `scanme.nmap.org`, `127.0.0.1`,
@@ -295,7 +300,7 @@ Escolha [1-2] (padrão 1):
 | Ação | Comando |
 |------|---------|
 | **Parar** o sistema (mantém os dados) | `bash stop.sh` |
-| **Subir** de novo | `bash start.sh` |
+| **Subir** de novo | `sudo bash deploy.sh` |
 | **Atualizar** para a versão mais nova | `bash update.sh` |
 | **Ver o que está acontecendo** (logs) | `docker compose logs -f` |
 | **Apagar tudo, inclusive os dados** | `docker compose down -v` |
