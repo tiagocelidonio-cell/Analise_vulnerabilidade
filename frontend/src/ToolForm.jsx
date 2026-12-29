@@ -326,7 +326,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
     <div className="modalOverlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHead">
-          <h2 style={{ margin: 0 }}>{tool.icon} {tool.name}</h2>
+          <h2 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}><Icon name={tool.icon} size={20} /> {tr(tool.name)}</h2>
           <button className="btn" onClick={onClose}>✕</button>
         </div>
         <p className="muted" style={{ marginBottom: 4 }}>{tool.desc}</p>

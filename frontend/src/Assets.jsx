@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
+import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { confirmDialog, alertDialog } from "./dialogs.jsx";
 import { FLAT_TOOLS } from "./tools.js";
@@ -221,10 +222,10 @@ export default function Assets({ engagement, onUpdated }) {
             <div className="toolGrid">
               {FLAT_TOOLS.filter((t) => !(t.needsIntrusive && !engagement.allow_intrusive)).map((t) => (
                 <button key={t.name} className="toolCard" onClick={() => setPickedTool(t)}>
-                  <div className="toolIcon">{t.icon}</div>
+                  <div className="toolIcon"><Icon name={t.icon} size={22} /></div>
                   <div style={{ flex: 1 }}>
-                    <div className="toolName">{t.name}</div>
-                    <div className="muted" style={{ fontSize: 12 }}>{t.desc}</div>
+                    <div className="toolName">{tr(t.name)}</div>
+                    <div className="muted" style={{ fontSize: 12 }}>{tr(t.desc)}</div>
                   </div>
                 </button>
               ))}

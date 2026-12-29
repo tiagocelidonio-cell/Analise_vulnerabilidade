@@ -1,5 +1,6 @@
 import React from "react";
 import { tr } from "./i18n.js";
+import Icon from "./Icon.jsx";
 
 // Ficha técnica de uma capacidade: resumo, como funciona, fluxo visual, motor e
 // limites. Transparência — o operador consulta no próprio botão da ferramenta.
@@ -71,7 +72,7 @@ export default function FichaTecnica({ tool, onClose }) {
     <div className="modalOverlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHead">
-          <h2 style={{ margin: 0 }}>{tool.icon} {tool.name}</h2>
+          <h2 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}><Icon name={tool.icon} size={20} /> {tr(tool.name)}</h2>
           <button className="btn" onClick={onClose}>✕</button>
         </div>
         <FichaConteudo tool={tool} />

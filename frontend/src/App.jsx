@@ -685,7 +685,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
     if (a.gated && !engagement.allow_exploitation) return;
     const base = FLAT_TOOLS.find((t) => t.name === a.capability);
     const tool = base || {
-      name: a.capability, icon: "📸",
+      name: a.capability, icon: "camera",
       kind: a.kind === "web" ? "url" : "host",
       collectors: a.collectors, needsExploit: a.gated,
     };
@@ -1509,10 +1509,10 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
             <div className="toolGrid">
               {FLAT_TOOLS.filter((t) => !(t.needsIntrusive && !engagement.allow_intrusive)).map((t) => (
                 <button key={t.name} className="toolCard" onClick={() => setPickedTool(t)}>
-                  <div className="toolIcon">{t.icon}</div>
+                  <div className="toolIcon"><Icon name={t.icon} size={22} /></div>
                   <div style={{ flex: 1 }}>
-                    <div className="toolName">{t.name}</div>
-                    <div className="muted" style={{ fontSize: 12 }}>{t.desc}</div>
+                    <div className="toolName">{tr(t.name)}</div>
+                    <div className="muted" style={{ fontSize: 12 }}>{tr(t.desc)}</div>
                   </div>
                 </button>
               ))}
