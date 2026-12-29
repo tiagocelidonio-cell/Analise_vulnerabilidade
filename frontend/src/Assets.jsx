@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import { confirmDialog, alertDialog } from "./dialogs.jsx";
 import { FLAT_TOOLS } from "./tools.js";
 import { downloadCsv } from "./csv.js";
 import { fmtDateTime } from "./branding.js";
@@ -64,7 +65,7 @@ export default function Assets({ engagement, onUpdated }) {
   }
 
   async function removeAsset(target) {
-    if (!window.confirm((tr("Excluir o ativo \"") + (target) + tr("\" do escopo?")))) return;
+    if (!await confirmDialog({ message: (tr("Excluir o ativo \"") + (target) + tr("\" do escopo?")), danger: true, confirmLabel: tr("Excluir") })) return;
     const scope = (engagement.scope || []).filter((s) => s.toLowerCase() !== target.toLowerCase());
     try {
       const upd = await api.updateEngagement(engagement.id, { scope });

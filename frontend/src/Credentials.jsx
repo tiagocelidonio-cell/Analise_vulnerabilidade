@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import { confirmDialog, alertDialog } from "./dialogs.jsx";
 
 // Biblioteca de credenciais para o ataque de credenciais (gated).
 export default function Credentials() {
@@ -28,7 +29,7 @@ export default function Credentials() {
     } catch (e) { setErr(e.message); }
   }
   async function remove(l) {
-    if (!window.confirm((tr("Excluir a lista \"") + (l.name) + "\"?"))) return;
+    if (!await confirmDialog({ message: (tr("Excluir a lista \"") + (l.name) + "\"?"), danger: true, confirmLabel: tr("Excluir") })) return;
     try { await api.deleteWordlist(l.id); await load(); } catch (e) { setErr(e.message); }
   }
   function dup(l) {

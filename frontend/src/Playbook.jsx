@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import { confirmDialog, alertDialog } from "./dialogs.jsx";
 
 const RECON = ["subdomain_enum", "wayback", "google_dorks"];
 const SCAN = ["port_scan", "http_probe", "web_content"];
@@ -76,9 +77,11 @@ export default function Playbook({ engagement }) {
   }
 
   async function runValidate(intrusive) {
-    if (intrusive && !window.confirm(
-      tr("Validação INTRUSIVA (não-destrutiva). Confirme autorização por escrito do cliente.")
-    )) return;
+    if (intrusive && !await confirmDialog({
+      title: tr("Validação intrusiva"),
+      message: tr("Validação INTRUSIVA (não-destrutiva). Confirme autorização por escrito do cliente."),
+      danger: true, confirmLabel: tr("Confirmo a autorização"),
+    })) return;
     setMsg(""); setBusy("exploit");
     try {
       const r = await api.validate(engagement.id, intrusive);

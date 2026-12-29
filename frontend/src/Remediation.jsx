@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
+import { confirmDialog, alertDialog } from "./dialogs.jsx";
 
 // Ciclo de vida (espelha FINDING_STATUS do App.jsx / do backend).
 const STATUS = [
@@ -115,7 +116,7 @@ export default function Remediation({ engagement }) {
     if (!ids.length) return;
     setBusy(true);
     try { await api.bulkUpdateFindings(engagement.id, { ids, ...patch }); await load(); }
-    catch (e) { window.alert(e.message); }
+    catch (e) { alertDialog(e.message); }
     finally { setBusy(false); }
   }
   const setRowStatus = (f, status) => apply([f.id], { status });

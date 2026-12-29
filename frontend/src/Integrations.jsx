@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
+import { confirmDialog, alertDialog } from "./dialogs.jsx";
 
 // Campo de segredo que NÃO aceita preenchimento automático do navegador.
 // Sem isto, o gerenciador de senhas injeta uma senha no campo type=password
@@ -72,7 +73,7 @@ export default function Integrations() {
     } catch (e) { setErr(e.message); }
   }
   async function clearField(name, label) {
-    if (!window.confirm((tr("Remover a chave \"") + (label) + "\"?"))) return;
+    if (!await confirmDialog({ message: (tr("Remover a chave \"") + (label) + "\"?"), danger: true, confirmLabel: tr("Remover") })) return;
     try {
       const r = await api.updateIntegrations({ [name]: "" });
       setItems(r.integrations);
@@ -82,7 +83,7 @@ export default function Integrations() {
     } catch (e) { setErr(e.message); }
   }
   async function removeAll(it) {
-    if (!window.confirm((tr("Remover a(s) chave(s) de ") + (it.label) + "?"))) return;
+    if (!await confirmDialog({ message: (tr("Remover a(s) chave(s) de ") + (it.label) + "?"), danger: true, confirmLabel: tr("Remover") })) return;
     const updates = {}; it.fields.forEach((f) => { updates[f.name] = ""; });
     try {
       const r = await api.updateIntegrations(updates);
@@ -252,7 +253,7 @@ function CustomSection({ custom, onReload }) {
     finally { setBusy(false); }
   }
   async function remove(ci) {
-    if (!window.confirm((tr("Excluir a integração \"") + (ci.name) + "\"?"))) return;
+    if (!await confirmDialog({ message: (tr("Excluir a integração \"") + (ci.name) + "\"?"), danger: true, confirmLabel: tr("Excluir") })) return;
     setErr(""); setMsg("");
     try { await api.deleteCustomIntegration(ci.id); await onReload(); }
     catch (e) { setErr(e.message); }

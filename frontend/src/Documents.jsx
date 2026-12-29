@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import { confirmDialog, alertDialog } from "./dialogs.jsx";
 import { fmtDateTime } from "./branding.js";
 
 const KINDS = [
@@ -39,7 +40,7 @@ export default function Documents({ engagement }) {
     finally { setBusy(false); if (fileRef.current) fileRef.current.value = ""; }
   }
   async function remove(d) {
-    if (!window.confirm((tr("Excluir o documento \"") + (d.filename) + "\"?"))) return;
+    if (!await confirmDialog({ message: (tr("Excluir o documento \"") + (d.filename) + "\"?"), danger: true, confirmLabel: tr("Excluir") })) return;
     try { await api.deleteDocument(d.id); await load(); } catch (e) { setErr(e.message); }
   }
 

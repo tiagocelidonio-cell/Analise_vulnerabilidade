@@ -3,6 +3,7 @@ import { api, getToken } from "./api.js";
 import { branding, onBrandingChange, fmtDate, fmtDateTime, useBranding, toggleTheme } from "./branding.js";
 import Icon from "./Icon.jsx";
 import LangSwitcher from "./LangSwitcher.jsx";
+import { DialogHost, confirmDialog, promptDialog, alertDialog } from "./dialogs.jsx";
 import {t, useLang, tr, lang } from "./i18n.js";
 import Dashboard from "./Dashboard.jsx";
 import ToolCatalog from "./ToolCatalog.jsx";
@@ -367,11 +368,11 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
 
   async function setStatus(status) {
     try { await api.updateFinding(f.id, { status }); onUpdated && onUpdated(); }
-    catch (e) { window.alert(e.message); }
+    catch (e) { alertDialog(e.message); }
   }
   async function saveMeta() {
     try { await api.updateFinding(f.id, { assignee, notes }); onUpdated && onUpdated(); }
-    catch (e) { window.alert(e.message); }
+    catch (e) { alertDialog(e.message); }
   }
 
   return (
@@ -901,10 +902,12 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
   }
 
   async function removeEngagement() {
-    if (!window.confirm(
-      ("Excluir " + (T.empresa ? tr("a unidade") : tr("o cliente")) + " \"" + (engagement.client_name) + tr("\" e TODOS os seus scans, "))
-      + (tr("achados e evidências? Esta ação não pode ser desfeita."))
-    )) return;
+    if (!await confirmDialog({
+      title: tr("Excluir") + " " + (T.empresa ? tr("unidade de negócio") : tr("cliente")),
+      message: ("Excluir " + (T.empresa ? tr("a unidade") : tr("o cliente")) + " \"" + (engagement.client_name) + tr("\" e TODOS os seus scans, "))
+        + (tr("achados e evidências? Esta ação não pode ser desfeita.")),
+      danger: true, confirmLabel: tr("Excluir"),
+    })) return;
     await api.deleteEngagement(engagement.id);
     onDeleted();
   }
@@ -916,38 +919,39 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
   async function cancelScan(id) {
     markBusy(id, true);
     try { await api.cancelScan(id); }
-    catch (e) { window.alert((tr("Falha ao parar: ") + (e.message))); }
+    catch (e) { alertDialog((tr("Falha ao parar: ") + (e.message))); }
     finally { markBusy(id, false); await refresh(); }
   }
   async function pauseScan(id) {
     markBusy(id, true);
     try { await api.pauseScan(id); }
-    catch (e) { window.alert((tr("Falha ao pausar: ") + (e.message))); }
+    catch (e) { alertDialog((tr("Falha ao pausar: ") + (e.message))); }
     finally { markBusy(id, false); await refresh(); }
   }
   async function resumeScan(id) {
     markBusy(id, true);
     try { await api.resumeScan(id); }
-    catch (e) { window.alert((tr("Falha ao retomar: ") + (e.message))); }
+    catch (e) { alertDialog((tr("Falha ao retomar: ") + (e.message))); }
     finally { markBusy(id, false); await refresh(); }
   }
   async function deleteScan(id) {
-    if (!window.confirm(tr("Excluir este scan do histórico?"))) return;
+    if (!await confirmDialog({ message: tr("Excluir este scan do histórico?"), danger: true, confirmLabel: tr("Excluir") })) return;
     // Segunda pergunta: apagar também os achados deste scan?
-    const delFindings = window.confirm(
-      tr("Excluir TAMBÉM os achados encontrados por este scan?") + "\n\n"
-      + tr("OK = excluir os achados") + "\n" + tr("Cancelar = manter os achados"));
+    const delFindings = await confirmDialog({
+      message: tr("Excluir TAMBÉM os achados encontrados por este scan?"),
+      confirmLabel: tr("Excluir os achados"), cancelLabel: tr("Manter os achados"), danger: true,
+    });
     markBusy(id, true);
     try { await api.deleteScan(id, delFindings); }
-    catch (e) { window.alert((tr("Falha ao excluir: ") + (e.message))); }
+    catch (e) { alertDialog((tr("Falha ao excluir: ") + (e.message))); }
     finally { markBusy(id, false); await refresh(); }
   }
   async function deleteSelectedFindings() {
     const ids = [...sel];
     if (!ids.length) return;
-    if (!window.confirm(("Excluir " + (ids.length) + tr(" achado(s) selecionado(s)? Esta ação não pode ser desfeita.")))) return;
+    if (!await confirmDialog({ message: ("Excluir " + (ids.length) + tr(" achado(s) selecionado(s)? Esta ação não pode ser desfeita.")), danger: true, confirmLabel: tr("Excluir") })) return;
     try { await api.deleteFindings(engagement.id, ids); setSel(new Set()); await refresh(); }
-    catch (e) { window.alert((tr("Falha ao excluir: ") + (e.message))); }
+    catch (e) { alertDialog((tr("Falha ao excluir: ") + (e.message))); }
   }
   function exportFindings() {
     const rows = findings.filter((f) => !sevFilter || f.severity === sevFilter);
@@ -983,7 +987,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       const r = await api.reenrichCves(engagement.id);
       const d = r.diag || {};
       const prods = Object.entries(d.produtos || {}).map(([k, v]) => `${k}: ${v}`).join("\n  ") || "(nenhum)";
-      window.alert(
+      alertDialog(
         (tr("Re-associação concluída (") + (r.total) + " achados):\n")
         + ("• " + (r.confirmed) + tr(" com CVE CONFIRMADO (produto+versão)\n"))
         + ("• " + (r.potential) + tr(" com CVE por REGRA (menor severidade; versão não detectada)\n"))
@@ -996,7 +1000,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           ? tr("Se os produtos acima aparecem mas 0 associou, a base pode não ter CVEs desses produtos — me mande esta mensagem.")
           : tr("Abra os achados para ver os CVEs.")));
       await refresh();
-    } catch (e) { window.alert(`Falha: ${e.message}`); }
+    } catch (e) { alertDialog(`Falha: ${e.message}`); }
     finally { setReenriching(false); }
   }
 
@@ -1005,7 +1009,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
     try {
       const r = await api.revalidateExposure(engagement.id);
       const b = r.by_level || {};
-      window.alert(
+      alertDialog(
         (tr("Validação de exposição (AEV) — ") + (r.total) + " achado(s):\n")
         + (tr("• CONFIRMADO (exploração provada): ") + (b.confirmado || 0) + "\n")
         + (tr("• EXPOSTO (alcançável, sem proteção): ") + (b.exposto || 0) + "\n")
@@ -1015,19 +1019,22 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
         + (tr("Hosts com proteção detectada: ") + ((r.protected_hosts || []).join(", ") || tr("nenhum")) + "\n\n")
         + tr("Priorize CONFIRMADO e EXPOSTO. Rode 'Rede e Proteções' antes para que o WAF rebaixe os achados mitigados."));
       await refresh();
-    } catch (e) { window.alert(`Falha: ${e.message}`); }
+    } catch (e) { alertDialog(`Falha: ${e.message}`); }
     finally { setReenriching(false); }
   }
 
   async function recheckExploits() {
-    if (!window.confirm(
-      tr("Revalidar as explorações confirmadas com as sondas atuais?") + "\n\n"
-      + tr("Re-testa cada achado de exploração (leitura, não-destrutivo). Os que não reproduzirem serão marcados como FALSO-POSITIVO e saem do risco.") + "\n\n"
-      + tr("Útil para limpar falsos-positivos antigos (ex. /backup.sql num painel que responde a página de login a qualquer caminho)."))) return;
+    if (!await confirmDialog({
+      title: tr("Revalidar explorações"),
+      message: tr("Revalidar as explorações confirmadas com as sondas atuais?") + "\n\n"
+        + tr("Re-testa cada achado de exploração (leitura, não-destrutivo). Os que não reproduzirem serão marcados como FALSO-POSITIVO e saem do risco.") + "\n\n"
+        + tr("Útil para limpar falsos-positivos antigos (ex. /backup.sql num painel que responde a página de login a qualquer caminho)."),
+      confirmLabel: tr("Revalidar"),
+    })) return;
     setReenriching(true);
     try {
       const r = await api.recheckExploits(engagement.id);
-      window.alert(
+      alertDialog(
         (tr("Revalidação de explorações — ") + (r.total_exploit || 0) + tr(" achado(s) confirmado(s):\n"))
         + (tr("• Reproduziram (mantidos): ") + (r.kept || 0) + "\n")
         + (tr("• NÃO reproduziram → marcados FALSO-POSITIVO: ") + (r.false_positive || 0) + "\n")
@@ -1035,7 +1042,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
         + ("\n" + tr("Testados: ") + (r.tested || 0) + tr(". Os falsos-positivos saíram do risco "))
         + tr("(status “Falso-positivo”). Você pode excluí-los se quiser."));
       await refresh();
-    } catch (e) { window.alert(`Falha: ${e.message}`); }
+    } catch (e) { alertDialog(`Falha: ${e.message}`); }
     finally { setReenriching(false); }
   }
 
@@ -1623,9 +1630,12 @@ export default function App() {
           <div className="eclient muted">{e.client_name}{e.authorized ? "" : tr(" · não autorizado")}</div>
         </span>
       </button>
-      <button className="engdel" title={tr("Excluir cliente")}
+      <button className="engdel" title={isEmpresa ? tr("Excluir unidade de negócio") : tr("Excluir cliente")}
         onClick={async () => {
-          if (!window.confirm(tr("Excluir o cliente \"") + e.client_name + tr("\" e TODOS os seus scans, achados e evidências?\n\nEsta ação não pode ser desfeita."))) return;
+          if (!await confirmDialog({
+            message: (isEmpresa ? tr("Excluir a unidade \"") : tr("Excluir o cliente \"")) + e.client_name + tr("\" e TODOS os seus scans, achados e evidências?\n\nEsta ação não pode ser desfeita."),
+            danger: true, confirmLabel: tr("Excluir"),
+          })) return;
           try {
             await api.deleteEngagement(e.id);
             if (selected?.id === e.id) { setSelected(null); setView("overview"); }
@@ -1638,7 +1648,7 @@ export default function App() {
   // Consultoria: admin agrupa por consultor (dono); consultor vê lista plana.
   // Empresa (Fase 7): tenant único — lista plana compartilhada para todos.
   function renderClients() {
-    if (engagements.length === 0) return <p className="muted">{tr("Nenhum cliente.")}</p>;
+    if (engagements.length === 0) return <p className="muted">{isEmpresa ? tr("Nenhuma unidade de negócio.") : tr("Nenhum cliente.")}</p>;
     const list = orderedEngagements();
     if (isEmpresa || user.role !== "admin") return list.map(clientRow);
     const groups = {};
@@ -1656,6 +1666,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <DialogHost />
       <header className="topbar">
         <div className="topbrand">
           <button className="brandlink brandname" title={tr("Ir para a tela inicial")}

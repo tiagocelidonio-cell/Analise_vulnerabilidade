@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import { confirmDialog, promptDialog, alertDialog } from "./dialogs.jsx";
 import { applyConfig, branding, fmtDateTime } from "./branding.js";
 import Icon from "./Icon.jsx";
 import CveBase from "./CveBase.jsx";
@@ -29,7 +30,7 @@ function Audit() {
     } catch (e) { setMsg(`Falha: ${e.message}`); }
   }
   async function purge() {
-    if (!window.confirm(tr("Expurgar TODA a trilha de auditoria? Esta ação não pode ser desfeita."))) return;
+    if (!await confirmDialog({ message: tr("Expurgar TODA a trilha de auditoria? Esta ação não pode ser desfeita."), danger: true, confirmLabel: tr("Expurgar") })) return;
     try {
       const r = await api.auditPurge();
       setMsg(("Expurgado: " + (r.deleted) + tr(" registro(s) removido(s).")));
@@ -120,7 +121,7 @@ function Users({ me, appMode }) {
     } catch (e) { setErr(e.message); }
   }
   async function remove(u) {
-    if (!window.confirm((tr("Excluir o usuário ") + (u.email) + "?"))) return;
+    if (!await confirmDialog({ message: (tr("Excluir o usuário ") + (u.email) + "?"), danger: true, confirmLabel: tr("Excluir") })) return;
     try { await api.deleteUser(u.id); await load(); } catch (e) { setErr(e.message); }
   }
   async function toggleRole(u) {
@@ -130,11 +131,15 @@ function Users({ me, appMode }) {
   }
   async function resetPw(u) {
     setErr(""); setMsg("");
-    const pw = window.prompt(
-      (tr("Definir NOVA senha para ") + (u.email) + tr(" (mínimo 6 caracteres).\n"))
-      + (tr("O usuário deve trocá-la depois no próprio perfil.")));
+    const pw = await promptDialog({
+      title: tr("Redefinir senha"),
+      message: tr("Definir nova senha para ") + u.email + tr(". O usuário deve trocá-la depois no próprio perfil."),
+      password: true, confirmField: true, minLength: 6,
+      placeholder: tr("Nova senha (mín. 6 caracteres)"),
+      confirmPlaceholder: tr("Repita a nova senha"),
+      confirmLabel: tr("Redefinir"),
+    });
     if (pw == null) return;                 // cancelou
-    if (pw.trim().length < 6) { setErr(tr("A nova senha deve ter ao menos 6 caracteres.")); return; }
     try {
       await api.resetUserPassword(u.id, pw.trim());
       setMsg((tr("Senha de ") + (u.email) + tr(" redefinida. Informe a nova senha ao usuário.")));
@@ -335,7 +340,7 @@ function Platform() {
   if (!cfg) return <div className="muted">{tr("Carregando…")}</div>;
   function onLogo(e) {
     const f = e.target.files?.[0]; if (!f) return;
-    if (f.size > 500 * 1024) { alert(tr("Logo muito grande (máx. 500 KB).")); return; }
+    if (f.size > 500 * 1024) { alertDialog(tr("Logo muito grande (máx. 500 KB).")); return; }
     const reader = new FileReader();
     reader.onload = () => setCfg({ ...cfg, logo: reader.result });
     reader.readAsDataURL(f);

@@ -167,6 +167,15 @@ select { background: var(--bg); border: 1px solid var(--line); color: var(--text
 .modalFoot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;
   border-top: 1px solid var(--line); padding-top: 14px; }
 
+/* Diálogos do sistema (confirm/prompt/alert) — dialogs.jsx */
+.dlg-title { margin: 0 0 2px; font-size: 16px; font-weight: 700; color: var(--text); }
+.dlg-msg { color: var(--muted); font-size: 13.5px; line-height: 1.5; white-space: pre-line; }
+.dlg-fields { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.dlg-input { width: 100%; background: var(--card); border: 1px solid var(--line);
+  color: var(--text); border-radius: 8px; padding: 9px 11px; font-size: 14px; outline: none; }
+.dlg-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.dlg-err { color: #dc2626; font-size: 12.5px; }
+
 /* Catálogo de ferramentas (Nova varredura) */
 .toolGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 10px; margin-top: 8px; }
