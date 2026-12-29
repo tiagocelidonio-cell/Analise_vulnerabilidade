@@ -98,49 +98,118 @@ spin_and_wait() { # pid  mensagem
     sleep 0.12
   done
 }
-progress_bar() {
-  local w=34 d=0
-  [ "$TOTAL" -gt 0 ] && d=$(( DONE * w / TOTAL ))
-  local fill empty
-  fill=$(printf '%*s' "$d" '' | tr ' ' '█')
-  empty=$(printf '%*s' "$((w-d))" '' | tr ' ' '░')
-  local pct=0; [ "$TOTAL" -gt 0 ] && pct=$(( DONE * 100 / TOTAL ))
-  printf "\r  ${BOLD}Progresso${NC} [%s%s] %3d%%  (%d/%d)   \n" "$fill" "$empty" "$pct" "$DONE" "$TOTAL"
+STEP=0  # passos concluídos — alimenta a barra que avança AO VIVO
+
+# barra preenchida conforme os passos concluem (desenhada na linha do spinner)
+bar() {
+  local w=22 d=0
+  [ "$TOTAL" -gt 0 ] && d=$(( STEP * w / TOTAL ))
+  local f e
+  f=$(printf '%*s' "$d" '' | tr ' ' '█')
+  e=$(printf '%*s' "$((w-d))" '' | tr ' ' '░')
+  printf "[%s%s]" "$f" "$e"
 }
 
-# executa 1 teste: rótulo, "essencial|opcional", timeout, extrator, cmd...
-#   extrator = função que recebe o arquivo de saída e imprime 1 linha-resumo
-check() {
-  local label="$1" kind="$2" to="$3" extractor="$4"; shift 4
+# saída: linha de resultado + linhas de evidência (o que o motor ACHOU)
+emit() { # ok|warn|fail  rótulo  resumo
+  case "$1" in
+    ok)   printf "  %s ${BOLD}%s${NC} ${GREY}— %s${NC}\n" "$CK" "$2" "$3";;
+    warn) WARNED=$((WARNED+1)); printf "  %s ${BOLD}%s${NC} ${YEL}— %s${NC}\n" "$CW" "$2" "$3";;
+    fail) FAILED=$((FAILED+1)); printf "  %s ${BOLD}%s${NC} ${RED}— %s${NC}\n" "$CX" "$2" "$3";;
+  esac
+}
+evid()    { printf "      ${GREY}%s${NC}\n" "$1"; }
+tailerr() { grep -vE '^[[:space:]]*$' "$1" | sed 's/\x1b\[[0-9;]*m//g' | tail -n 3 \
+            | while IFS= read -r l; do evid "motivo: ${l:0:88}"; done; }
+
+# executa 1 passo com barra+spinner AO VIVO; delega a avaliação ao avaliador,
+# que imprime o resultado E as evidências reais encontradas.
+run_step() { # rótulo  timeout  avaliador  cmd...
+  local label="$1" to="$2" ev="$3"; shift 3
   local out; out="$(mktemp)"
   ( run_in "$to" "$@" >"$out" 2>&1 ) & local pid=$!
-  spin_and_wait "$pid" "${BOLD}${label}${NC} ${GREY}(rodando…)${NC}"
+  local frames='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏' i=0
+  while kill -0 "$pid" 2>/dev/null; do
+    i=$(( (i+1) % ${#frames} ))
+    printf "\r  %s ${BOLD}%d/%d${NC} ${CYAN}%s${NC} %s… " "$(bar)" "$((STEP+1))" "$TOTAL" "${frames:i:1}" "$label"
+    sleep 0.12
+  done
   wait "$pid"; local rc=$?
-  DONE=$((DONE+1))
-  local summary; summary="$("$extractor" "$out" "$rc")"
-  if [ "$rc" -eq 0 ]; then
-    printf "\r  %s ${BOLD}%s${NC} ${GREY}— %s${NC}%*s\n" "$CK" "$label" "$summary" 10 ""
-  else
-    if [ "$kind" = "essencial" ]; then
-      FAILED=$((FAILED+1))
-      printf "\r  %s ${BOLD}%s${NC} ${RED}— FALHA: %s${NC}%*s\n" "$CX" "$label" "$summary" 6 ""
-    else
-      WARNED=$((WARNED+1))
-      printf "\r  %s ${BOLD}%s${NC} ${YEL}— indisponível: %s${NC}%*s\n" "$CW" "$label" "$summary" 4 ""
-    fi
-  fi
+  STEP=$((STEP+1))
+  printf "\r%*s\r" 92 ""          # limpa a linha transitória da barra/spinner
+  "$ev" "$label" "$out" "$rc"
   rm -f "$out"
 }
 
-# ------------------------------------------------------------------ extratores ---
-ex_nmap_ports() { local f="$1"; local n; n=$(grep -cE '^[0-9]+/tcp' "$f" 2>/dev/null); echo "${n:-0} porta(s) aberta(s) detectada(s)"; }
-ex_nmap_ver()   { local f="$1"; if grep -qiE 'VERSION|/tcp.*open' "$f"; then echo "serviço/versão respondeu"; else echo "sem resposta de versão no alvo"; fi; }
-ex_lines()      { local f="$1"; local n; n=$(grep -cvE '^\s*$' "$f" 2>/dev/null); echo "${n:-0} resultado(s)"; }
-ex_version()    { local f="$1"; head -n1 "$f" | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-48; }
-ex_searchspl()  { local f="$1"; local n; n=$(grep -cE '\|' "$f" 2>/dev/null); echo "base respondeu (${n:-0} linha(s))"; }
-ex_shot()       { local f="$1" rc="$2"; if [ "$rc" -eq 0 ]; then echo "imagem gerada"; else echo "não gerou a imagem"; fi; }
-ex_pyimp()      { local f="$1" rc="$2"; if [ "$rc" -eq 0 ]; then echo "biblioteca disponível"; else echo "biblioteca ausente"; fi; }
-ex_nuclei()     { local f="$1" rc="$2"; local n; n=$(grep -cE '\[' "$f" 2>/dev/null); if [ "$rc" -eq 0 ]; then echo "motor executou (${n:-0} evento(s))"; else echo "motor não concluiu"; fi; }
+# ------------------------------------------- avaliadores (mostram o que ACHOU) ---
+ev_portas() { # nmap descoberta — lista as portas abertas
+  local label="$1" f="$2" rc="$3"
+  if [ "$rc" -ne 0 ] && ! grep -qE '/tcp' "$f"; then emit fail "$label" "não executou"; tailerr "$f"; return; fi
+  local ports; ports=$(grep -E '^[0-9]+/tcp[[:space:]]+open' "$f")
+  local n; n=$(printf '%s\n' "$ports" | grep -cE '/tcp')
+  if [ "${n:-0}" -eq 0 ]; then emit ok "$label" "rodou; nenhuma porta aberta no alvo"; return; fi
+  local lst; lst=$(printf '%s\n' "$ports" | grep -oE '^[0-9]+' | paste -sd, -)
+  emit ok "$label" "$n porta(s) aberta(s): $lst"
+  printf '%s\n' "$ports" | head -6 | while IFS= read -r l; do evid "$l"; done
+}
+ev_versao() { # nmap -sV — serviços/versões (base do CVE por versão)
+  local label="$1" f="$2" rc="$3"
+  local svc; svc=$(grep -E '^[0-9]+/tcp[[:space:]]+open' "$f")
+  if [ -z "$svc" ]; then
+    [ "$rc" -ne 0 ] && { emit fail "$label" "não executou"; tailerr "$f"; return; }
+    emit ok "$label" "rodou; nenhum serviço identificado no alvo"; return
+  fi
+  local n; n=$(printf '%s\n' "$svc" | grep -cE '/tcp')
+  emit ok "$label" "$n serviço(s) com versão detectada"
+  printf '%s\n' "$svc" | head -6 | while IFS= read -r l; do evid "$l"; done
+}
+ev_subs() { # subfinder — lista subdomínios
+  local label="$1" f="$2" rc="$3"
+  local subs; subs=$(grep -E '^[A-Za-z0-9._-]+\.[A-Za-z]{2,}$' "$f" | sort -u)
+  local n; n=$(printf '%s' "$subs" | grep -c .)
+  if [ "$rc" -ne 0 ] && [ "${n:-0}" -eq 0 ]; then emit fail "$label" "não executou"; tailerr "$f"; return; fi
+  emit ok "$label" "${n} subdomínio(s) encontrado(s)"
+  [ "${n:-0}" -gt 0 ] && printf '%s\n' "$subs" | head -8 | while IFS= read -r l; do evid "$l"; done
+}
+ev_amass() { # 2ª fonte (opcional)
+  local label="$1" f="$2" rc="$3"
+  local subs; subs=$(grep -E '^[A-Za-z0-9._-]+\.[A-Za-z]{2,}$' "$f" | sort -u)
+  local n; n=$(printf '%s' "$subs" | grep -c .)
+  if [ "$rc" -ne 0 ]; then emit warn "$label" "não concluiu (opcional)"; tailerr "$f"; return; fi
+  emit ok "$label" "${n} subdomínio(s) pela 2ª fonte"
+  [ "${n:-0}" -gt 0 ] && printf '%s\n' "$subs" | head -5 | while IFS= read -r l; do evid "$l"; done
+}
+ev_nuclei() { # mostra os achados OU o erro real do motor
+  local label="$1" f="$2" rc="$3"
+  local hits; hits=$(grep -cE '^\[' "$f")
+  if [ "$rc" -ne 0 ] && [ "${hits:-0}" -eq 0 ]; then
+    emit fail "$label" "o motor retornou erro — motivo abaixo"; tailerr "$f"; return
+  fi
+  if [ "${hits:-0}" -eq 0 ]; then emit ok "$label" "motor OK; 0 achado no alvo de teste"; return; fi
+  emit ok "$label" "${hits} achado(s) por template"
+  grep -E '^\[' "$f" | sed 's/\x1b\[[0-9;]*m//g' | head -6 | while IFS= read -r l; do evid "${l:0:88}"; done
+}
+ev_searchsploit() { # base de exploits (opcional)
+  local label="$1" f="$2" rc="$3"
+  if [ "$rc" -ne 0 ] && ! grep -qE '\|' "$f"; then emit warn "$label" "base não respondeu (opcional)"; tailerr "$f"; return; fi
+  local rows; rows=$(sed 's/\x1b\[[0-9;]*m//g' "$f" | grep -E '\|' | grep -viE 'Exploit Title|Shellcode|^[[:space:]]*-+')
+  local n; n=$(printf '%s' "$rows" | grep -c .)
+  emit ok "$label" "base respondeu; ${n} exploit(s) na consulta de amostra"
+  [ "${n:-0}" -gt 0 ] && printf '%s\n' "$rows" | head -3 | sed 's/[[:space:]]*|[[:space:]]*/  |  /' | cut -c1-80 \
+    | while IFS= read -r l; do evid "$l"; done
+}
+ev_shot() { # valida o PNG real (bytes) e mostra o erro se falhar
+  local label="$1" f="$2" rc="$3"
+  local bytes; bytes=$(grep -oE 'BYTES:[0-9]+' "$f" | head -1 | cut -d: -f2)
+  if [ "${bytes:-0}" -gt 100 ]; then emit ok "$label" "imagem gerada (${bytes} bytes)"; return; fi
+  emit warn "$label" "não gerou a imagem (opcional) — motivo abaixo"
+  sed -n '/^ERR:/,$p' "$f" | grep -vE '^ERR:[[:space:]]*$|^[[:space:]]*$' | sed 's/\x1b\[[0-9;]*m//g' \
+    | tail -3 | while IFS= read -r l; do evid "motivo: ${l:0:88}"; done
+}
+ev_pyimp() { # import de lib Python (opcional)
+  local label="$1" f="$2" rc="$3"
+  if [ "$rc" -eq 0 ]; then emit ok "$label" "biblioteca disponível"; else emit warn "$label" "biblioteca ausente (opcional)"; fi
+}
 
 # ========================================================================= main ===
 banner
@@ -172,28 +241,25 @@ fi
 echo
 echo "  ${BOLD}${CYAN}── Motores externos ─────────────────────────────────────${NC}"
 
-TOTAL=9
-check "Descoberta de portas"            essencial 120 ex_nmap_ports \
-      nmap -Pn -sT --open -T4 --max-retries 1 --host-timeout 90s --top-ports 100 "$TARGET_IP"
-check "Serviço/versão + CVE por versão" essencial 150 ex_nmap_ver \
-      nmap -Pn -sT -sV --version-intensity 2 --host-timeout 120s --top-ports 25 "$TARGET_IP"
-check "Enumeração de subdomínios"       essencial  90 ex_lines \
-      subfinder -d "$TARGET_DOM" -silent -timeout 20
-check "Enumeração (2ª fonte, passiva)"  opcional   90 ex_lines \
-      amass enum -passive -d "$TARGET_DOM" -timeout 1
-check "Verificação por templates"       essencial 120 ex_nuclei \
-      nuclei -u "http://$TARGET_DOM" -silent -nc -duc -timeout 5 -rl 10 -tags tech
-check "Exploits públicos por CVE"       opcional   40 ex_searchspl \
-      searchsploit --colour nginx
-check "Captura de tela"                 opcional   90 ex_shot \
-      chromium --headless=new --no-sandbox --disable-gpu --timeout=20000 \
-      --screenshot=/tmp/_mnt_shot.png "http://$TARGET_DOM"
-check "Suporte a SSH (credenciais)"     opcional   30 ex_pyimp \
-      python -c "import asyncssh"
-check "Automação de navegador"          opcional   30 ex_pyimp \
-      python -c "import playwright"
-
-progress_bar
+TOTAL=9; STEP=0
+run_step "Descoberta de portas"          120 ev_portas \
+  nmap -Pn -sT --open -T4 --max-retries 1 --host-timeout 90s --top-ports 100 "$TARGET_IP"
+run_step "Serviço e versão"              180 ev_versao \
+  nmap -Pn -sT -sV --version-intensity 2 --host-timeout 150s --top-ports 25 "$TARGET_IP"
+run_step "Enumeração de subdomínios"      90 ev_subs \
+  subfinder -d "$TARGET_DOM" -silent -timeout 20
+run_step "Enumeração (2ª fonte, passiva)" 90 ev_amass \
+  amass enum -passive -d "$TARGET_DOM" -timeout 1
+run_step "Verificação por templates"     150 ev_nuclei \
+  nuclei -u "http://$TARGET_DOM" -silent -nc -duc -timeout 5 -rl 10 -tags tech
+run_step "Exploits públicos por CVE"      40 ev_searchsploit \
+  searchsploit nginx
+run_step "Captura de tela"                90 ev_shot \
+  sh -lc "chromium --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --screenshot=/tmp/_mnt_shot.png 'http://$TARGET_DOM' 2>/tmp/_mnt_err; echo BYTES:\$(wc -c </tmp/_mnt_shot.png 2>/dev/null || echo 0); echo ERR:; tail -4 /tmp/_mnt_err 2>/dev/null"
+run_step "Suporte a SSH (credenciais)"    30 ev_pyimp \
+  python -c "import asyncssh"
+run_step "Automação de navegador"         30 ev_pyimp \
+  python -c "import playwright"
 
 # ---------------------------------------------- motores internos (Python) ------
 echo
