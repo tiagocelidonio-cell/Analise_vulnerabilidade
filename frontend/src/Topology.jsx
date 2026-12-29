@@ -222,8 +222,10 @@ export default function Topology({ engagement, onScanStarted }) {
         { x: 0.4, y: 0.72, w: 12.5, h: 0.3, fontSize: 11, color: "475569" });
 
       const S = p.ShapeType || PptxGenJS.ShapeType;
-      const shapeFor = (t) => ({ ip: S.diamond, service: S.hexagon,
-        domain: S.roundRect, host: S.ellipse, subdomain: S.ellipse }[t] || S.ellipse);
+      // Mesmas formas da tela: cartões arredondados; IP losango.
+      const shapeFor = (t) => ({ ip: S.diamond, service: S.roundRect,
+        domain: S.roundRect, host: S.roundRect, subdomain: S.roundRect }[t] || S.roundRect);
+      const hidden = (n) => n.style("display") === "none";
 
       const bb = cy.elements().boundingBox();
       const AX = 0.4, AY = 1.15, AW = 12.5, AH = 5.95;
@@ -233,8 +235,9 @@ export default function Topology({ engagement, onScanStarted }) {
       const mx = (x) => offX + (x - bb.x1) * scale;
       const my = (y) => offY + (y - bb.y1) * scale;
 
-      // Conectores (sob os nós).
+      // Conectores (sob os nós) — pula arestas de nós ocultos pelo filtro.
       cy.edges().forEach((e) => {
+        if (hidden(e.source()) || hidden(e.target())) return;
         const s = e.source().position(), t = e.target().position();
         const x1 = mx(s.x), y1 = my(s.y), x2 = mx(t.x), y2 = my(t.y);
         slide.addShape(S.line, {
@@ -244,24 +247,27 @@ export default function Topology({ engagement, onScanStarted }) {
           flipV: (x2 - x1) * (y2 - y1) < 0,
         });
       });
-      // Nós (formas) + rótulos.
+      // Nós (formas) + rótulos. Tamanho PROPORCIONAL à escala (= tela), senão
+      // as portas do anel se empilham no slide.
       cy.nodes().forEach((n) => {
+        if (hidden(n)) return;
         const d = n.data(); const pos = n.position();
         const orphan = n.hasClass("orphan");
         const prot = d.protection === 1;
-        const sz = 0.34 + Math.min(0.3, (d.findings || 0) * 0.045);
+        const isSvc = d.type === "service";
+        const sz = Math.max(0.16, n.width() * scale);
         const cx = mx(pos.x), cy2 = my(pos.y);
         const shp = prot ? S.roundRect : shapeFor(d.type);
         slide.addShape(shp, {
           x: cx - sz / 2, y: cy2 - sz / 2, w: sz, h: sz,
           fill: { color: prot ? "E7F7ED" : (orphan ? "FDF3D6" : (TINT_HEX[d.risk] || "ECEFF3")) },
-          line: prot ? { color: "16A34A", width: 1.75 }
-            : orphan ? { color: "D97706", width: 1.75, dashType: "dash" }
-            : { color: RISK_HEX[d.risk] || "64748B", width: 1.75 },
+          line: prot ? { color: "16A34A", width: 1.5 }
+            : orphan ? { color: "D97706", width: 1.5, dashType: "dash" }
+            : { color: RISK_HEX[d.risk] || "64748B", width: 1.5 },
         });
         slide.addText(String(d.label || ""), {
-          x: cx - 1.0, y: cy2 + sz / 2, w: 2.0, h: 0.22, align: "center",
-          fontSize: 7, color: "334155" });
+          x: cx - 0.9, y: cy2 + sz / 2 + 0.01, w: 1.8, h: 0.18, align: "center",
+          fontSize: isSvc ? 6 : 7.5, bold: !isSvc, color: "334155" });
       });
       await p.writeFile({ fileName: `topologia-${_slug}.pptx` });
     } catch (e) { setErr((tr("Falha ao gerar PPT: ") + (e.message))); }
@@ -396,11 +402,17 @@ export default function Topology({ engagement, onScanStarted }) {
           .filter((n) => n.data("type") === "service" && n.degree(false) === 1);
         if (!svc.length) return;
         const c = h.position();
-        const R = Math.max(h.width() / 2 + 30, (svc.length * 62) / (2 * Math.PI));
+        const n = svc.length;
+        const R = Math.max(h.width() / 2 + 34, (n * 70) / (2 * Math.PI));
+        const GAP = Math.PI / 3.2;                  // ~56° livres no topo p/ o rótulo
+        const step = (2 * Math.PI - GAP) / n;
         svc.forEach((s, i) => {
-          const a = -Math.PI / 2 + (2 * Math.PI * i) / svc.length;
+          const a = -Math.PI / 2 + GAP / 2 + step * (i + 0.5);
           s.position({ x: c.x + R * Math.cos(a), y: c.y + R * Math.sin(a) });
         });
+        // nome do host sobe para a brecha (não fica atrás do anel de portas)
+        h.style("text-valign", "top");
+        h.style("text-margin-y", -5);
       });
       cy.fit(undefined, 40);
       setStats({ nodes: cy.nodes().length, edges: cy.edges().length, orphans });
