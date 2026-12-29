@@ -272,7 +272,9 @@ textarea { resize: vertical; }
 .t tr.click:hover td { background: var(--card); }
 .t tr.detail td { background: var(--bg); color: var(--text); }
 
-.pill { color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+.pill { color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.pill svg { flex: 0 0 auto; }
 .status { display: inline-block; min-width: 84px; text-align: center; padding: 2px 8px;
   border-radius: 4px; font-size: 11px; font-weight: 600; }
 .status.completed { background: #14532d; color: #bbf7d0; }
@@ -744,3 +746,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent);
 /* Spinner pequeno para o botão "Iniciando…" */
 .btnspin { width: 13px; height: 13px; border: 2px solid #ffffff55; border-top-color: #fff;
   border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; }
+
+/* Linha com ícone + texto alinhados (status, governança, etc.) */
+.govchip, .iconline { display: inline-flex; align-items: center; gap: 6px; }
+.iconline svg, .govchip svg { flex: 0 0 auto; }

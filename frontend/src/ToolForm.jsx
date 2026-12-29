@@ -123,8 +123,8 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
     } catch (e) { setErr((tr("Falha no teste de alcance: ") + (e.message))); }
     finally { setReachBusy(false); }
   }
-  const REACH_BADGE = { aberto: ["#14532d", tr("✓ aberto")], fechado: ["#7f1d1d", tr("✗ fechado")],
-    filtrado: ["#92600a", tr("⚠ filtrado")], "inacessível": ["#7f1d1d", tr("✗ inacessível")] };
+  const REACH_BADGE = { aberto: ["#14532d", tr("aberto")], fechado: ["#7f1d1d", tr("fechado")],
+    filtrado: ["#92600a", tr("filtrado")], "inacessível": ["#7f1d1d", tr("inacessível")] };
   function reachBadge(host, port) {
     const it = reach[`${host}:${port}`];
     if (!it) return null;
@@ -352,7 +352,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                 : tr("— validação segura, apenas confirmação não-intrusiva:")}
               <ul className="checklist">
                 {validationActions.map((a) => (
-                  <li key={a}><span className="ck">☑</span> {a}</li>
+                  <li key={a} className="iconline" style={{ alignItems: "flex-start", margin: "5px 0" }}><Icon name="check" size={14} style={{ color: "var(--accent)", flex: "0 0 auto", marginTop: 2 }} /> {a}</li>
                 ))}
               </ul>
               <span style={{ fontSize: 12 }}>{tr("Sem ataques de disponibilidade (DoS), sem alterar dados.")}</span>

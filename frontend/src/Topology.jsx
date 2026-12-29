@@ -568,7 +568,7 @@ export default function Topology({ engagement, onScanStarted }) {
             zIndex: 42, background: flash.ok ? "#064e3b" : "#7f1d1d", color: "#fff",
             padding: "8px 14px", borderRadius: 8, fontSize: 12.5, maxWidth: "90%",
             boxShadow: "0 6px 18px rgba(0,0,0,.4)", border: `1px solid ${flash.ok ? "#10b981" : "#ef4444"}` }}>
-            {flash.ok ? "▶ " : "⚠ "}{flash.msg}
+            {flash.ok ? <Icon name="play" size={13} style={{ verticalAlign: "-2px" }} /> : <Icon name="warn" size={13} style={{ verticalAlign: "-2px" }} />} {flash.msg}
           </div>
         )}
         {/* Barra de ferramentas flutuante sobre o grafo (tela preta). */}
@@ -609,7 +609,7 @@ export default function Topology({ engagement, onScanStarted }) {
             <div className="sh">{tr("◆ IP · ⬡ serviço · ▭ domínio · ○ host · ▷ proteção")}</div>
             <div className="st">
               {stats.nodes} {tr("ativo(s) ·")} {stats.edges} {tr("conexão(ões)")}
-              {stats.orphans > 0 && <span style={{ color: "#f59e0b", fontWeight: 700 }}>{" "}· ⚠ {stats.orphans} {tr("sem conexão")}</span>}
+              {stats.orphans > 0 && <span style={{ color: "#f59e0b", fontWeight: 700 }}>{" "}· <Icon name="warn" size={12} style={{ verticalAlign: "-2px" }} /> {stats.orphans} {tr("sem conexão")}</span>}
               {" "}{tr("· clique num nó para isolar")}
             </div>
           </div>

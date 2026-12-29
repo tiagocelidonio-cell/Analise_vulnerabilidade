@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { tr } from "./i18n.js";
+import Icon from "./Icon.jsx";
 
 // Dashboard customizável: arraste os cartões para reordenar, oculte/mostre, e a
 // disposição fica salva no navegador. Sem libs externas (HTML5 drag-and-drop).
@@ -57,7 +58,8 @@ export default function CustomDashboard({ storageKey, widgets, actions, title, s
         <div className="row">
           {actions}
           <button className={`btn ${edit ? "primary" : ""}`} onClick={() => setEdit(!edit)}>
-            {edit ? tr("✓ Concluir") : tr("✎ Personalizar")}
+            {edit ? <><Icon name="check" size={15} /> {tr("Concluir")}</>
+                  : <><Icon name="edit" size={15} /> {tr("Personalizar")}</>}
           </button>
         </div>
       </div>

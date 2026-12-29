@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import Icon from "./Icon.jsx";
 import { terms } from "./terms.js";
 
 // Cockpit do ciclo de gestão (Gartner VM) com dados REAIS.
@@ -80,13 +81,13 @@ export function CycleCockpit({ engagement, onOpen, mode }) {
       <div className="cyclanes">
         <div className="prework">
           <h3>{tr("Preparação")}</h3>
-          <div className="pwi"><span className="cyic" style={chk((engagement.scope || []).length > 0)}>{(engagement.scope || []).length > 0 ? "✓" : "○"}</span>
+          <div className="pwi"><span className="cyic" style={chk((engagement.scope || []).length > 0)}>{(engagement.scope || []).length > 0 ? <Icon name="check" size={12} /> : null}</span>
             <span>{tr("Escopo definido")} <span className="muted" style={{ fontSize: 11 }}>{(engagement.scope || []).length} {tr("alvo(s)")}</span></span></div>
-          <div className="pwi"><span className="cyic" style={chk(!!engagement.authorized)}>{engagement.authorized ? "✓" : "○"}</span>
+          <div className="pwi"><span className="cyic" style={chk(!!engagement.authorized)}>{engagement.authorized ? <Icon name="check" size={12} /> : null}</span>
             <span>{empresa ? tr("Ciência") : tr("Autorização")} <span className="muted" style={{ fontSize: 11 }}>{engagement.authorized ? (empresa ? tr("confirmada") : tr("autorizado")) : tr("pendente")}</span></span></div>
-          <div className="pwi"><span className="cyic" style={chk(true)}>✓</span>
+          <div className="pwi"><span className="cyic" style={chk(true)}><Icon name="check" size={12} /></span>
             <span>{tr("Valor de negócio")} <span className="muted" style={{ fontSize: 11 }}>{tr("por ativo — aba Ativos")}</span></span></div>
-          <div className="pwi"><span className="cyic" style={chk(!!slaConfigured)}>{slaConfigured ? "✓" : "○"}</span>
+          <div className="pwi"><span className="cyic" style={chk(!!slaConfigured)}>{slaConfigured ? <Icon name="check" size={12} /> : null}</span>
             <span>{tr("Política de SLA")} <span className="muted" style={{ fontSize: 11 }}>{slaConfigured ? tr("ativa") : tr("padrão")}</span></span></div>
           <div style={{ borderTop: "1px solid var(--line)", marginTop: 10, paddingTop: 10 }}>
             <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".3px", fontWeight: 700 }}>{tr("Saúde do programa")}</div>

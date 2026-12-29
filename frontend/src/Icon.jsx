@@ -8,7 +8,7 @@ import {
   Plus, MoreVertical, X, Shield, UserCog, Search, Download, FileText,
   Crosshair, Camera, Image as ImageIcon, Eye, EyeOff, Play, Pause, Square,
   Zap, BarChart3, Maximize2, Minimize2, Check, CircleStop, Share2, UserPlus,
-  FlaskConical, Folder, Sun, Moon,
+  FlaskConical, Folder, Sun, Moon, Circle, CircleCheck, CircleX, Pencil,
 } from "lucide-react";
 
 // Mapa central nome -> ícone (Lucide, linha arredondada, embutido no build:
@@ -33,7 +33,8 @@ const MAP = {
   zap: Zap, chart: BarChart3, expand: Maximize2, collapse: Minimize2,
   check: Check, refresh: RefreshCw, share: Share2, flask: FlaskConical,
   mail: Mail, folder: Folder, ssh: Lock, globe: Globe, lock: Lock,
-  warn: TriangleAlert,
+  warn: TriangleAlert, circle: Circle, okcircle: CircleCheck, xcircle: CircleX,
+  edit: Pencil,
   // tipos de achado (TYPE_ICON)
   k_vuln: ShieldAlert, k_ports: Plug, k_web: Globe, k_tech: Cpu, k_assets: Boxes,
   k_emails: Mail, k_exposure: TriangleAlert, k_ot: Factory, k_leaks: Droplets,

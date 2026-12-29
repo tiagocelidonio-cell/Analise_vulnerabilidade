@@ -448,7 +448,7 @@ function Governance() {
             <tbody>
               {d.controles.map((c, i) => (
                 <tr key={i}>
-                  <td style={{ width: 28 }}><span className="pill" style={{ background: "#14532d", fontSize: 10 }}>✓</span></td>
+                  <td style={{ width: 28 }}><span className="pill" style={{ background: "#14532d", fontSize: 10 }}><Icon name="check" size={11} /></span></td>
                   <td style={{ fontSize: 14 }}>{c.controle}</td>
                   <td className="muted" style={{ fontSize: 12 }}>{c.mecanismo}</td>
                 </tr>
@@ -487,7 +487,7 @@ function Diagnostics() {
             {tr("Testa cada ferramenta de verdade (presença + execução + versão). Rode após cada deploy para garantir que os scans vão produzir resultado.")}
           </p>
         </div>
-        <button className="btn" onClick={run} disabled={loading}>{loading ? tr("testando…") : tr("↻ Re-testar")}</button>
+        <button className="btn" onClick={run} disabled={loading}>{loading ? tr("testando…") : <><Icon name="refresh" size={14} /> {tr("Re-testar")}</>}</button>
       </div>
 
       {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
@@ -504,7 +504,7 @@ function Diagnostics() {
         )}
         {s && (
           <span className="pill" style={{ background: s.motor_pronto ? "#14532d" : "#7f1d1d" }}>
-            {s.motor_pronto ? tr("✓ Ferramentas essenciais OK") : (tr("⚠ Falta essencial: ") + (s.essenciais_com_falha.join(", ")))}
+            {s.motor_pronto ? <><Icon name="check" size={11} /> {tr("Ferramentas essenciais OK")}</> : <><Icon name="warn" size={11} /> {tr("Falta essencial: ")}{s.essenciais_com_falha.join(", ")}</>}
           </span>
         )}
         {s && <span className="pill" style={{ background: "#334155" }}>{s.ok}/{s.total} {tr("presentes · opcionais ausentes não bloqueiam")}</span>}
@@ -518,7 +518,7 @@ function Diagnostics() {
               <tr key={t.key}>
                 <td>{t.label}{t.essential && <span className="pill" style={{ background: "#475569", fontSize: 9, marginLeft: 6 }}>{tr("essencial")}</span>}</td>
                 <td><span className="pill" style={{ background: t.ok ? "#14532d" : (t.essential ? "#7f1d1d" : "#475569"), fontSize: 10 }}>
-                  {t.ok ? tr("✓ OK") : (t.essential ? tr("✗ FALHA") : tr("opcional"))}</span></td>
+                  {t.ok ? <><Icon name="check" size={10} /> {tr("OK")}</> : (t.essential ? <><Icon name="close" size={10} /> {tr("FALHA")}</> : tr("opcional"))}</span></td>
                 <td style={{ fontSize: 11 }}>{t.version}{t.path ? <div className="muted" style={{ fontSize: 10 }}>{t.path}</div> : null}</td>
                 <td className="muted" style={{ fontSize: 11 }}>{t.impact}</td>
               </tr>
@@ -548,9 +548,9 @@ function FunctionalTests() {
   }
 
   const BADGE = {
-    operacional: ["#14532d", tr("✓ operacional")],
-    "com problema": ["#7f1d1d", tr("✗ com problema")],
-    "indisponível": ["#475569", tr("— indisponível")],
+    operacional: ["#14532d", tr("operacional"), "check"],
+    "com problema": ["#7f1d1d", tr("com problema"), "close"],
+    "indisponível": ["#475569", tr("indisponível"), null],
   };
   const s = data?.summary;
   return (
@@ -571,7 +571,7 @@ function FunctionalTests() {
       {s && (
         <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: "wrap" }}>
           <span className="pill" style={{ background: s.tudo_ok ? "#14532d" : "#7f1d1d" }}>
-            {s.tudo_ok ? tr("✓ Todos os motores operacionais") : (tr("⚠ Com problema: ") + (s.com_problema.join(", ")))}
+            {s.tudo_ok ? <><Icon name="check" size={11} /> {tr("Todos os motores operacionais")}</> : <><Icon name="warn" size={11} /> {tr("Com problema: ")}{s.com_problema.join(", ")}</>}
           </span>
           <span className="pill" style={{ background: "#334155" }}>{s.operacionais}/{s.total} {tr("operacionais")}</span>
         </div>
@@ -582,11 +582,11 @@ function FunctionalTests() {
           <thead><tr><th>{tr("Ferramenta")}</th><th>{tr("Status")}</th><th>{tr("Detalhe")}</th></tr></thead>
           <tbody>
             {data.tools.map((t) => {
-              const [bg, txt] = BADGE[t.status] || ["#475569", t.status];
+              const [bg, txt, bic] = BADGE[t.status] || ["#475569", t.status, null];
               return (
                 <tr key={t.key}>
                   <td>{t.label}</td>
-                  <td><span className="pill" style={{ background: bg, fontSize: 10 }}>{txt}</span></td>
+                  <td><span className="pill" style={{ background: bg, fontSize: 10 }}>{bic && <Icon name={bic} size={10} />} {txt}</span></td>
                   <td className="muted" style={{ fontSize: 11 }}>{t.detail}</td>
                 </tr>
               );

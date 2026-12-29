@@ -728,11 +728,11 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
               <span className="pill" style={{ background: k.bg, marginLeft: 8, fontSize: 11 }}>{k.l}</span>
               {a.gated && (
                 <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11 }}>
-                  {locked ? tr("🔒 requer autorização") : tr("exploração")}</span>
+                  {locked ? <><Icon name="lock" size={11} /> {tr("requer autorização")}</> : tr("exploração")}</span>
               )}
               {ranAt && (
                 <span className="pill" style={{ background: "#0d9488", marginLeft: 6, fontSize: 11 }}>
-                  {tr("✓ disparada")} {agoLabel(ranAt)}</span>
+                  <Icon name="check" size={11} /> {tr("disparada")} {agoLabel(ranAt)}</span>
               )}
             </h3>
             <p style={{ margin: "0 0 6px" }}>{a.reason}</p>
@@ -762,7 +762,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
         </div>
         <div style={{ textAlign: "right" }}>
           <button className="btn" onClick={load} disabled={loading}>
-            {loading ? tr("replanejando…") : tr("↻ Replanejar")}</button>
+            {loading ? tr("replanejando…") : <><Icon name="refresh" size={14} /> {tr("Replanejar")}</>}</button>
           {plannedAt && !loading && (
             <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
               {tr("plano de")} {plannedAt.toLocaleTimeString("pt-BR")}
@@ -775,7 +775,7 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
       {flash && (
         <div className="info" style={{ borderColor: "#86efac", background: "#f0fdf4",
           display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 13 }}>✓ {flash}</span>
+          <span className="iconline" style={{ fontSize: 13 }}><Icon name="okcircle" size={15} style={{ color: "#15803d" }} /> {flash}</span>
           <button className="btn" style={{ padding: "2px 8px" }} onClick={() => setFlash("")}>{tr("OK")}</button>
         </div>
       )}
@@ -813,11 +813,11 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
                   const pend = agentPend(ag);
                   const hasDone = (ag.action_ids || []).some((id) => launched[id]);
                   const st = ag.status === "requer_autorizacao" && pend > 0
-                    ? ["#92600a", tr("🔒 requer autorização")]
+                    ? ["#92600a", tr("requer autorização")]
                     : pend > 0
                       ? ["#14532d", `${pend} pendente(s)`]
                       : hasDone
-                        ? ["#0d9488", tr("✓ disparado")]
+                        ? ["#0d9488", tr("disparado")]
                         : ["#334155", tr("em dia")];
                   return (
                     <div key={ag.id} title={`${ag.objetivo}\nPara quando: ${ag.parada}`}
@@ -1206,7 +1206,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                     </div>
                     {running && s.heartbeat && (
                       <div style={{ fontSize: 10, marginTop: 2, color: stale ? "#f59e0b" : "var(--muted)" }}>
-                        {stale ? tr("⚠ sem atualização ") : tr("● ativo · atualizado ")}{agoText(s.heartbeat)}
+                        {stale ? <><Icon name="warn" size={10} /> {tr("sem atualização ")}</> : tr("● ativo · atualizado ")}{agoText(s.heartbeat)}
                         {stale && tr(" (pode estar lento — ainda rodando)")}
                       </div>
                     )}
@@ -1215,20 +1215,20 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                 })() : s.status === "failed" ? (
                     <div>
                       <span style={{ color: "#f87171", fontWeight: 600 }}>{tr("falhou")}</span>
-                      {s.error && <div style={{ fontSize: 11, color: "#f87171", marginTop: 2, wordBreak: "break-word" }}>⚠ {s.error}</div>}
+                      {s.error && <div style={{ fontSize: 11, color: "#f87171", marginTop: 2, wordBreak: "break-word" }}><Icon name="warn" size={11} style={{ verticalAlign: "-1px" }} /> {s.error}</div>}
                     </div>
                   ) : s.status === "cancelled" ? <span className="muted">{tr("cancelado")}</span>
                   : (
                     <div>
                       <span className="muted">{tr("concluído")}</span>
-                      {s.error && <div style={{ fontSize: 11, color: "#f59e0b", marginTop: 2, wordBreak: "break-word" }}>⚠ {s.error}</div>}
+                      {s.error && <div style={{ fontSize: 11, color: "#f59e0b", marginTop: 2, wordBreak: "break-word" }}><Icon name="warn" size={11} style={{ verticalAlign: "-1px" }} /> {s.error}</div>}
                     </div>
                   )}
                 {Array.isArray(s.stages) && s.stages.length > 0 && (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 }}>
                     {s.stages.map((st, i) => {
-                      const ic = st.status === "ok" ? "✓" : st.status === "failed" ? "✕"
-                        : st.status === "running" ? "⟳" : st.status === "skipped" ? "○" : "·";
+                      const ic = st.status === "ok" ? "check" : st.status === "failed" ? "close"
+                        : st.status === "running" ? "refresh" : st.status === "skipped" ? "circle" : "circle";
                       const col = st.status === "ok" ? "#15803d" : st.status === "failed" ? "#b91c1c"
                         : st.status === "running" ? "var(--accent)" : "#64748b";
                       const tip = st.error || (st.status === "ok"
@@ -1237,7 +1237,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
                       return (
                         <span key={i} title={tip} style={{ fontSize: 10, padding: "1px 6px",
                           borderRadius: 4, border: `1px solid ${col}`, color: col, whiteSpace: "nowrap" }}>
-                          {ic} {st.label}{st.status === "ok" && st.created ? ` (${st.created})` : ""}
+                          <Icon name={ic} size={11} style={{ verticalAlign: "-1px" }} /> {st.label}{st.status === "ok" && st.created ? ` (${st.created})` : ""}
                         </span>
                       );
                     })}
@@ -1394,7 +1394,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           </select>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
             title={tr("Associa CVEs da base local aos achados existentes (produto/versão já detectados), sem re-escanear")}
-            onClick={reenrichCves}>{reenriching ? tr("Associando…") : tr("⟳ Re-associar CVEs")}</button>
+            onClick={reenrichCves}>{reenriching ? tr("Associando…") : <><Icon name="refresh" size={14} /> {tr("Re-associar CVEs")}</>}</button>
           <button className="btn" style={{ padding: "4px 10px" }} disabled={reenriching}
             title={tr("AEV: recalcula o nível de exposição (confirmado/exposto/mitigado/inferido) para priorizar o que está realmente explorável")}
             onClick={revalidateExposure}>{reenriching ? "…" : <><Icon name="target" size={14} /> {tr("Validar exposição")}</>}</button>

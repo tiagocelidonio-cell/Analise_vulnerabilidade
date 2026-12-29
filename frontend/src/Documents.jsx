@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import Icon from "./Icon.jsx";
 import { confirmDialog, alertDialog } from "./dialogs.jsx";
 import { fmtDateTime } from "./branding.js";
 
@@ -67,8 +68,12 @@ export default function Documents({ engagement, mode }) {
       <div className="card">
         <h3>{tr("Governança")}</h3>
         <div className="row" style={{ gap: 16, flexWrap: "wrap" }}>
-          <span>{has("nda") ? "✅" : "⚠️"} {tr("NDA")}</span>
-          <span>{has("authorization") ? "✅" : "⚠️"} {tr("Autorização")}</span>
+          <span className="govchip">{has("nda")
+            ? <Icon name="okcircle" size={15} style={{ color: "var(--accent)" }} />
+            : <Icon name="warn" size={15} style={{ color: "var(--accent2)" }} />} {tr("NDA")}</span>
+          <span className="govchip">{has("authorization")
+            ? <Icon name="okcircle" size={15} style={{ color: "var(--accent)" }} />
+            : <Icon name="warn" size={15} style={{ color: "var(--accent2)" }} />} {tr("Autorização")}</span>
           <span className="muted" style={{ fontSize: 12 }}>
             {engagement.allow_exploitation
               ? tr("Exploração habilitada — recomenda-se NDA + autorização anexados.")

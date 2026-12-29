@@ -91,11 +91,11 @@ export default function CveBase() {
       {st.count > 0 && (
         st.with_cpe > 0 ? (
           <div style={{ fontSize: 12, marginBottom: 10, color: "#15803d" }}>
-            {tr("✓ Pronta para associar aos achados —")} <b>{st.with_cpe}</b> {tr("CVE(s) com dados de produto/versão (")}{st.cpe_pct}%).
+            <Icon name="okcircle" size={13} style={{ verticalAlign: "-2px" }} /> {tr("Pronta para associar aos achados —")} <b>{st.with_cpe}</b> {tr("CVE(s) com dados de produto/versão (")}{st.cpe_pct}%).
           </div>
         ) : (
           <div className="err" style={{ fontSize: 12, marginBottom: 10 }}>
-            {tr("⚠ A base")} <b>{tr("não tem os dados de produto/versão")}</b> {tr("(0 CVEs com CPE) — ela foi baixada antes dessa função.")} <b>{tr("Re-baixe a base completa")}</b> {tr("para habilitar a associação de CVE aos achados.")}
+            <Icon name="warn" size={13} style={{ verticalAlign: "-2px" }} /> {tr("A base")} <b>{tr("não tem os dados de produto/versão")}</b> {tr("(0 CVEs com CPE) — ela foi baixada antes dessa função.")} <b>{tr("Re-baixe a base completa")}</b> {tr("para habilitar a associação de CVE aos achados.")}
           </div>
         )
       )}
@@ -131,11 +131,11 @@ export default function CveBase() {
           </>
         )}
         {imp.state === "error" && imp.error && (
-          <div className="err" style={{ marginTop: 6, fontSize: 12 }}>⚠ {imp.error}</div>
+          <div className="err" style={{ marginTop: 6, fontSize: 12 }}><Icon name="warn" size={13} style={{ verticalAlign: "-2px" }} /> {imp.error}</div>
         )}
         {stale && (
           <div style={{ marginTop: 6, fontSize: 12, color: "#a16207" }}>
-            {tr("⚠ Sem avanço há")} {imp.stale_seconds}{tr("s — o download parece")} <b>{tr("travado")}</b>
+            <Icon name="warn" size={13} style={{ verticalAlign: "-2px" }} /> {tr("Sem avanço há")} {imp.stale_seconds}{tr("s — o download parece")} <b>{tr("travado")}</b>
             {" "}{tr("(o worker pode ter sido reiniciado). Ele retoma sozinho quando o worker voltar; se não voltar, use")} <b>{tr("Forçar parada")}</b> {tr("e baixe de novo (continua de onde parou).")}
           </div>
         )}
@@ -182,7 +182,7 @@ export default function CveBase() {
           </button>
           <button className="btn" onClick={doIncremental} disabled={(running && !stale) || st.count === 0}
             title={tr("Baixa só os CVEs modificados na NVD desde a última atualização (rápido).")}>
-            {tr("⟳ Verificar atualizações (incremental)")}
+            <><Icon name="refresh" size={14} /> {tr("Verificar atualizações (incremental)")}</>
           </button>
         </div>
         <p className="muted" style={{ fontSize: 11, marginTop: 4 }}>
