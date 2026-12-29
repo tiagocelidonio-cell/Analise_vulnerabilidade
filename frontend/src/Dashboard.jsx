@@ -127,6 +127,40 @@ function Donut({ byLevel, total }) {
   );
 }
 
+// Severidades (para as barras empilhadas estilo Tenable).
+const SEVS = [
+  { k: "critical", l: tr("Crítico"), c: "#7f1d1d" },
+  { k: "high", l: tr("Alto"), c: "#b91c1c" },
+  { k: "medium", l: tr("Médio"), c: "#c2410c" },
+  { k: "low", l: tr("Baixo"), c: "#a16207" },
+  { k: "info", l: "Info", c: "#334155" },
+];
+const SEV_W = { critical: 1000, high: 100, medium: 10, low: 1, info: 0.01 };
+
+// --- Barras horizontais empilhadas por severidade (Top hosts / Top vulnerabilidades) ---
+function SevBars({ rows, labelKey }) {
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  return (
+    <div className="sevbars">
+      {rows.map((r, i) => (
+        <div className="sbar" key={r[labelKey] + i}>
+          <span className="sbl" title={r[labelKey]}>{r[labelKey]}</span>
+          <div className="sbtrack">
+            {SEVS.map((s) => (r[s.k] > 0 ? (
+              <div key={s.k} className="sbseg" style={{ width: `${(r[s.k] / max) * 100}%`, background: s.c }}
+                title={`${s.l}: ${r[s.k]}`} />
+            ) : null))}
+          </div>
+          <span className="sbnum">{r.total}</span>
+        </div>
+      ))}
+      <div className="sblegend">
+        {SEVS.map((s) => <span key={s.k} className="sblgi"><i style={{ background: s.c }} /> {s.l}</span>)}
+      </div>
+    </div>
+  );
+}
+
 // --- Área de tendência de exposição (SVG) ---
 function TrendArea({ points }) {
   const W = 600, H = 120, pad = 6;
@@ -229,6 +263,7 @@ export default function Dashboard({ engagement }) {
   const [surf, setSurf] = useState(null);
   const [rel, setRel] = useState(null);
   const [trend, setTrend] = useState(null);
+  const [finds, setFinds] = useState(null);
   const [msg, setMsg] = useState("");
   const [cfgOpen, setCfgOpen] = useState(false);
 
@@ -238,6 +273,7 @@ export default function Dashboard({ engagement }) {
     try { setSurf(await api.surface(engagement.id)); } catch { /* ignore */ }
     try { setRel(await api.engagementRelevantCves(engagement.id)); } catch { /* ignore */ }
     try { setTrend(await api.trend(engagement.id)); } catch { /* ignore */ }
+    try { setFinds(await api.listFindings(engagement.id)); } catch { /* ignore */ }
   }, [engagement.id]);
 
   async function setMon(patch) {
@@ -264,6 +300,23 @@ export default function Dashboard({ engagement }) {
     const color = (up === bad) ? "#dc2626" : "#16a34a";
     return <span style={{ color, fontWeight: 700 }}>{up ? "+" : ""}{n}</span>;
   };
+
+  // Agrega os achados por host e por vulnerabilidade para as barras empilhadas.
+  const fl = finds || [];
+  const hostMap = {};
+  const vulnMap = {};
+  for (const f of fl) {
+    const t = f.target || "—";
+    const h = hostMap[t] || (hostMap[t] = { host: t, critical: 0, high: 0, medium: 0, low: 0, info: 0, total: 0, w: 0 });
+    if (h[f.severity] != null) h[f.severity]++;
+    h.total++; h.w += (SEV_W[f.severity] || 0);
+    const vk = f.title || "—";
+    const v = vulnMap[vk] || (vulnMap[vk] = { vuln: vk, critical: 0, high: 0, medium: 0, low: 0, info: 0, total: 0, w: 0 });
+    if (v[f.severity] != null) v[f.severity]++;
+    v.total++; v.w += (SEV_W[f.severity] || 0);
+  }
+  const topHosts = Object.values(hostMap).sort((a, b) => b.w - a.w || b.total - a.total).slice(0, 10);
+  const topVulns = Object.values(vulnMap).sort((a, b) => b.w - a.w || b.total - a.total).slice(0, 10);
 
   const openCount = data.open_count ?? data.total;
   const unassigned = data.unassigned ?? 0;
@@ -325,6 +378,16 @@ export default function Dashboard({ engagement }) {
       <CustomDashboard storageKey={`dash:${engagement.id}`} widgets={[
         { id: "nivel", title: tr("Distribuição por nível de risco"), node: (
           <Donut byLevel={data.by_level} total={data.total} />
+        ) },
+        { id: "tophosts", title: tr("Top hosts por severidade"), wide: true, node: (
+          topHosts.length === 0
+            ? <p className="muted">{tr("Sem achados ainda.")}</p>
+            : <SevBars rows={topHosts} labelKey="host" />
+        ) },
+        { id: "topvulns", title: tr("Top vulnerabilidades"), wide: true, node: (
+          topVulns.length === 0
+            ? <p className="muted">{tr("Sem achados ainda.")}</p>
+            : <SevBars rows={topVulns} labelKey="vuln" />
         ) },
         { id: "tend", title: tr("Tendência de exposição"), node: (
           <>
