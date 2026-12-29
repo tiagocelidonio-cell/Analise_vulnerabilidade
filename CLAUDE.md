@@ -88,13 +88,16 @@ fallback para os coletores Python:
 - Repositório é PRIVADO. Atualização na VM: `git pull && docker compose up -d --build`.
 - Identidade visual (Lozinsky) em `frontend/src/branding.js`; logo em
   `frontend/public/logo.svg`. Cores: verde #0fdb2b, fundo preto, títulos IBM Plex Mono.
-- **Manutenção/teste dos motores na VM**: `bash scripts/manutencao.sh` — testa cada
-  motor REAL (entra no container do backend via `docker compose exec`, roda os
-  binarios contra um alvo de teste) com progresso visual. Uso do OPERADOR (SSH),
-  NAO e tela de cliente -> aqui PODE mostrar o nome real da ferramenta (nmap/
-  nuclei/subfinder/...), porque o operador precisa saber o que corrigir. Sugere
-  alvo (scanme.nmap.org liberado pelo nmap; example.com reservado). Flags:
-  `--ip`, `--dom`, `--sim-perguntas` (nao-interativo).
+- **Scripts do operador na VM** (pasta `scripts/`, uso por SSH, NAO sao telas de
+  cliente -> podem mostrar nome real de ferramenta/servico):
+  - `bash scripts/teste.sh` — TESTE dos motores. Entra no container do backend
+    (`docker compose exec`) e roda os binarios REAIS contra um alvo de teste, com
+    progresso visual (barra + ✓/✗). Sugere alvo (scanme.nmap.org liberado pelo
+    nmap; example.com reservado). Flags: `--ip`, `--dom`, `--sim-perguntas`.
+  - `bash scripts/manutencao.sh` — MANUTENCAO. Verifica/sobe os servicos (db,
+    redis, api, worker, web), roda os health checks, e checa/corrige
+    inconsistencias de banco (migracoes/init_db + achados). Correcoes que alteram
+    dados pedem confirmacao; `--sim` aplica as seguras sem perguntar.
 
 ## Regra de ouro
 
