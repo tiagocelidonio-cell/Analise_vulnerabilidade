@@ -96,17 +96,18 @@ if [ ! -f .env ]; then
   echo "    Worker dimensionado para ${CPUS} CPU(s)."
 fi
 
-if [ "$FIRST" -eq 1 ] || [ "$RECONF" -eq 1 ]; then
-  if [ -t 0 ]; then
-    # --- Modo de deploy ---
-    echo
-    echo "  Modo de deploy:"
-    echo "    1) consultoria  — cada consultor vê só os clientes que cadastrou (admin vê todos)"
-    echo "    2) empresa      — tenant único: todos os analistas veem todos os engajamentos"
-    printf "  Escolha [1-2] (padrão 1): "; read -r M || true
-    case "${M:-1}" in 2) set_env APP_MODE empresa; echo "    -> empresa";; *) set_env APP_MODE consultoria; echo "    -> consultoria";; esac
+if { [ "$FIRST" -eq 1 ] || [ "$RECONF" -eq 1 ]; } && [ -t 0 ]; then
+  # --- Modo de deploy (reconfigurável a qualquer momento) ---
+  echo
+  echo "  Modo de deploy:"
+  echo "    1) consultoria  — cada consultor vê só os clientes que cadastrou (admin vê todos)"
+  echo "    2) empresa      — tenant único: todos os analistas veem todos os engajamentos"
+  printf "  Escolha [1-2] (padrão 1): "; read -r M || true
+  case "${M:-1}" in 2) set_env APP_MODE empresa; echo "    -> empresa";; *) set_env APP_MODE consultoria; echo "    -> consultoria";; esac
 
-    # --- Admin (só vale no 1o boot, quando o banco está vazio) ---
+  # --- Admin: só no 1o deploy (o admin é criado no 1o boot; depois a senha
+  #     se muda pelo painel, não pelo .env). No --reconfigurar isto é pulado. ---
+  if [ "$FIRST" -eq 1 ]; then
     echo
     echo "  Administrador inicial (criado no primeiro boot):"
     printf "  E-mail do admin (padrão admin@expoz.local): "; read -r AEMAIL || true
@@ -120,15 +121,17 @@ if [ "$FIRST" -eq 1 ] || [ "$RECONF" -eq 1 ]; then
       [ "$APW" = "${APW2:-}" ] || die "as senhas não conferem. Rode de novo: sudo bash deploy.sh --reconfigurar"
     fi
     set_env ADMIN_PASSWORD "$APW"
-
-    # --- Chave de IA (opcional) ---
-    echo
-    echo "  Chave de IA (Claude) — OPCIONAL (ENTER para pular; sem ela roda em modo básico):"
-    printf "  ANTHROPIC_API_KEY: "; read -r KEY || true
-    [ -n "${KEY:-}" ] && set_env ANTHROPIC_API_KEY "$KEY"
-  else
-    warn "terminal não interativo — mantendo os padrões do .env (admin@expoz.local / changeme)."
   fi
+
+  # --- Chave de IA (opcional, reconfigurável). ENTER mantém a atual; "-" remove. ---
+  echo
+  echo "  Chave de IA (Claude) — OPCIONAL. ENTER mantém a atual; digite - para remover."
+  echo "  Sem ela o sistema roda em modo básico; com ela a análise fica melhor."
+  printf "  ANTHROPIC_API_KEY: "; read -r KEY || true
+  if [ "${KEY:-}" = "-" ]; then set_env ANTHROPIC_API_KEY ""; echo "    -> chave removida."
+  elif [ -n "${KEY:-}" ]; then set_env ANTHROPIC_API_KEY "$KEY"; echo "    -> chave salva."; fi
+elif [ "$FIRST" -eq 1 ] || [ "$RECONF" -eq 1 ]; then
+  warn "terminal não interativo — mantendo os padrões do .env (admin@expoz.local / changeme)."
 else
   echo "    .env já existe — mantendo sua configuração. (use --reconfigurar para refazer as perguntas)"
 fi
