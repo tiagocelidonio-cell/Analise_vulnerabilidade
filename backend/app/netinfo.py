@@ -189,7 +189,7 @@ async def _waf_probe(domain: str) -> dict:
         try:
             async with httpx.AsyncClient(verify=False, timeout=8,
                                          follow_redirects=True, max_redirects=4,
-                                         headers={"User-Agent": "Mozilla/5.0 VulnScope"}) as c:
+                                         headers={"User-Agent": "Mozilla/5.0 EXPOZ"}) as c:
                 r = await c.get(f"{scheme}://{domain}/")
         except Exception:  # noqa: BLE001
             continue

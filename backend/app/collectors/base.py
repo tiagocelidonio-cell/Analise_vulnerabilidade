@@ -49,7 +49,7 @@ async def http_fetch(
         async with httpx.AsyncClient(
             verify=verify, timeout=tmo, follow_redirects=follow_redirects,
             max_redirects=5,
-            headers=headers or {"User-Agent": "Mozilla/5.0 VulnScope"},
+            headers=headers or {"User-Agent": "Mozilla/5.0 EXPOZ"},
         ) as client:
             async with client.stream("GET", url) as resp:
                 body = bytearray()

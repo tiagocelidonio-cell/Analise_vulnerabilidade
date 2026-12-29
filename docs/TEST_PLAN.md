@@ -1,4 +1,4 @@
-# Plano de Teste — Lozinsky VulnScope
+# Plano de Teste — EXPOZ
 
 Plano de validação da plataforma inteira. Dois níveis:
 

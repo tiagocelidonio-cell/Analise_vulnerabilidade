@@ -90,7 +90,7 @@ async def put_config(
         raise HTTPException(403, "Apenas admin pode alterar a configuracao.")
     c = await _get_or_create(session)
     if body.platform_name is not None:
-        c.platform_name = body.platform_name.strip() or "VulnScope"
+        c.platform_name = body.platform_name.strip() or "EXPOZ"
     if body.logo is not None:
         c.logo = body.logo or None
     if body.colors is not None:

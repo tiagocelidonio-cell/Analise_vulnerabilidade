@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =====================================================================
-#  VulnScope - Instalador de pre-requisitos (Ubuntu/Debian)
+#  EXPOZ - Instalador de pre-requisitos (Ubuntu/Debian)
 #  Instala: Docker + Docker Compose + Git
 #  Uso:  sudo bash install.sh
 # =====================================================================
 set -euo pipefail
 
 echo "=============================================="
-echo " VulnScope - instalando pre-requisitos"
+echo " EXPOZ - instalando pre-requisitos"
 echo "=============================================="
 
 # 1) Precisa ser root (sudo)

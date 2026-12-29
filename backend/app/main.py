@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-logger = logging.getLogger("vulnscope")
+logger = logging.getLogger("expoz")
 
 from app.api import auth as auth_api
 from app.api import (
@@ -64,7 +64,7 @@ async def lifespan(app: FastAPI):
     await app.state.redis_pool.close()
 
 
-app = FastAPI(title="VulnScope API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="EXPOZ API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -161,7 +161,7 @@ async def worker_health(request: Request) -> dict:
     reachable = False
     if pool is not None:
         try:
-            raw = await pool.get("vulnscope:worker:heartbeat")
+            raw = await pool.get("expoz:worker:heartbeat")
             reachable = True
             if raw is not None:
                 ts = int(raw.decode() if isinstance(raw, (bytes, bytearray)) else raw)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-#  VulnScope - Atualizar para a versao mais nova
+#  EXPOZ - Atualizar para a versao mais nova
 #  Uso:  bash update.sh
 # =====================================================================
 set -euo pipefail

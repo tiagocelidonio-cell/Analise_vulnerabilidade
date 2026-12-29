@@ -234,7 +234,7 @@ O que esse script faz sozinho:
 Quando terminar, aparece:
 
 ```
- VulnScope ESTA NO AR!
+ EXPOZ ESTA NO AR!
    Painel:   http://localhost:5173
    API/docs: http://localhost:8000/docs
 ```
@@ -247,7 +247,7 @@ Quando terminar, aparece:
    **http://IP_DA_VM:5173**, por exemplo `http://192.168.1.44:5173`. O `start.sh`
    mostra esse endereço no final. Na própria VM, `http://localhost:5173`.
 2. **Faça login** com as credenciais iniciais:
-   - E-mail: `admin@vulnscope.local`
+   - E-mail: `admin@expoz.local`
    - Senha: `changeme`
    > ⚠️ **Troque a senha no painel, em Administração, logo após o primeiro
    > acesso.** O `JWT_SECRET` já é gerado aleatoriamente pelo `start.sh`.

@@ -109,7 +109,7 @@ if [ "$FIRST" -eq 1 ] || [ "$RECONF" -eq 1 ]; then
     # --- Admin (só vale no 1o boot, quando o banco está vazio) ---
     echo
     echo "  Administrador inicial (criado no primeiro boot):"
-    printf "  E-mail do admin (padrão admin@vulnscope.local): "; read -r AEMAIL || true
+    printf "  E-mail do admin (padrão admin@expoz.local): "; read -r AEMAIL || true
     [ -n "${AEMAIL:-}" ] && set_env ADMIN_EMAIL "$AEMAIL"
     GEN_PW=""
     printf "  Senha do admin (ENTER = gerar uma forte automaticamente): "; read -rs APW || true; echo
@@ -127,7 +127,7 @@ if [ "$FIRST" -eq 1 ] || [ "$RECONF" -eq 1 ]; then
     printf "  ANTHROPIC_API_KEY: "; read -r KEY || true
     [ -n "${KEY:-}" ] && set_env ANTHROPIC_API_KEY "$KEY"
   else
-    warn "terminal não interativo — mantendo os padrões do .env (admin@vulnscope.local / changeme)."
+    warn "terminal não interativo — mantendo os padrões do .env (admin@expoz.local / changeme)."
   fi
 else
   echo "    .env já existe — mantendo sua configuração. (use --reconfigurar para refazer as perguntas)"
@@ -174,7 +174,7 @@ if [ -n "${GEN_PW:-}" ]; then
   echo "     Senha:   ${GEN_PW}"
   echo "     >> Troque a senha no painel (Administração) após entrar. <<"
 elif grep -q '^ADMIN_PASSWORD=changeme' .env 2>/dev/null; then
-  echo "  PRIMEIRO ACESSO:  admin@vulnscope.local / changeme"
+  echo "  PRIMEIRO ACESSO:  admin@expoz.local / changeme"
   echo "     >> Troque a senha no painel (Administração) após entrar. <<"
 fi
 echo

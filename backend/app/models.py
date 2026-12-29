@@ -290,7 +290,7 @@ class PlatformConfig(Base):
     __tablename__ = "platform_config"
 
     id: Mapped[str] = mapped_column(String, primary_key=True, default="main")
-    platform_name: Mapped[str] = mapped_column(String, default="Lozinsky VulnScope")
+    platform_name: Mapped[str] = mapped_column(String, default="EXPOZ")
     logo: Mapped[str | None] = mapped_column(Text, nullable=True)  # data URI
     colors: Mapped[dict] = mapped_column(JSON, default=dict)       # overrides
     font: Mapped[str | None] = mapped_column(String, nullable=True)

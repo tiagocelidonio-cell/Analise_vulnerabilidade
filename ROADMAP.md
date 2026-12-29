@@ -1,4 +1,4 @@
-# Lozinsky VulnScope — Roadmap de Produto
+# EXPOZ — Roadmap de Produto
 
 > De **scanner de vulnerabilidades** para **plataforma de Attack Surface Management
 > + Pentest** com governança (autorização, NDA, escopo, auditoria).

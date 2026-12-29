@@ -1,6 +1,6 @@
 # Revisão minuciosa da plataforma — plano de otimização
 
-Documento de trabalho para elevar o Lozinsky VulnScope a um padrão profissional
+Documento de trabalho para elevar o EXPOZ a um padrão profissional
 e coeso. Base: auditoria real do catálogo de ferramentas, das integrações e das
 telas citadas. Cada item traz avaliação, recomendação e plano de teste.
 

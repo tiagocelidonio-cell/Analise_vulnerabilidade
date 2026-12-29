@@ -1,6 +1,6 @@
 # Roadmap de Agentes de IA — revisão de mercado dez/2026
 
-Pesquisa de tendências e plano para manter a Lozinsky VulnScope moderna e à
+Pesquisa de tendências e plano para manter a EXPOZ moderna e à
 frente, com foco em facilidade, funcionalidades, orquestração e uso de agentes.
 
 ## A tese, em uma frase
@@ -90,7 +90,7 @@ serviço contínuo e prova de exploração.
 
 ## Onde estamos frente ao mercado
 
-| Tendência de mercado | Situação na VulnScope |
+| Tendência de mercado | Situação na EXPOZ |
 |---|---|
 | Operador no loop, não autonomia total | **Já temos.** Agente propõe, operador aprova e revisa como na Nova Varredura. |
 | AEV, prova de viabilidade do ataque | **Já temos.** Níveis de exposição e matriz repesada. |

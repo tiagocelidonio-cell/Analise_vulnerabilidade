@@ -92,7 +92,7 @@ class OsintCollector:
         on_tick = kwargs.get("on_tick")
         facts: list[CollectedFact] = []
         async with httpx.AsyncClient(verify=False, timeout=20,
-                                     headers={"User-Agent": "Mozilla/5.0 VulnScope"}) as client:
+                                     headers={"User-Agent": "Mozilla/5.0 EXPOZ"}) as client:
             for raw in targets:
                 domain = raw.split("://")[-1].split("/")[0].split(":")[0]
                 if not _is_domain(domain):

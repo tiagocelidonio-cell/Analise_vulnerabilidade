@@ -864,7 +864,7 @@ async def _startup(ctx: dict) -> None:
             pass
 
 
-_WORKER_HB_KEY = "vulnscope:worker:heartbeat"
+_WORKER_HB_KEY = "expoz:worker:heartbeat"
 
 
 async def _write_heartbeat(redis) -> None:

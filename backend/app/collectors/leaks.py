@@ -59,11 +59,11 @@ class LeaksCollector:
         facts: list[CollectedFact] = []
         async with httpx.AsyncClient(
             timeout=20, headers={"hibp-api-key": settings.hibp_api_key,
-                                 "User-Agent": "VulnScope"}) as client:
+                                 "User-Agent": "EXPOZ"}) as client:
             # Monta a lista de e-mails a checar.
             emails: set[str] = set()
             async with httpx.AsyncClient(verify=False, timeout=20,
-                                         headers={"User-Agent": "Mozilla/5.0 VulnScope"}) as web:
+                                         headers={"User-Agent": "Mozilla/5.0 EXPOZ"}) as web:
                 for t in targets:
                     if "@" in t:
                         emails.add(t.lower())

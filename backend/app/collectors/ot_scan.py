@@ -235,8 +235,8 @@ async def _probe_bacnet(host: str, timeout: float) -> dict | None:
 # MQTT (1883/8883) — CONNECT anônimo -> CONNACK, leitura. SEM subscribe (gentil).
 # --------------------------------------------------------------------------
 _MQTT_CONNECT = bytes([
-    0x10, 0x15, 0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3C,
-    0x00, 0x09]) + b"vulnscope"   # CONNECT, clean session, client id
+    0x10, 0x11, 0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3C,
+    0x00, 0x05]) + b"expoz"   # CONNECT, clean session, client id
 
 
 async def _probe_mqtt(host: str, timeout: float, tls: bool) -> dict | None:

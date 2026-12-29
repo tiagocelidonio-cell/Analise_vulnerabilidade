@@ -215,7 +215,7 @@ async def import_full_nvd(session: AsyncSession, resume: bool = False,
         st.log = []  # novo download -> zera o console
         await session.commit()
 
-    headers = {"User-Agent": "VulnScope"}
+    headers = {"User-Agent": "EXPOZ"}
     if settings.nvd_api_key:
         headers["apiKey"] = settings.nvd_api_key
     # Sem chave: 5 req/30s -> ~6s entre chamadas. Com chave: ~0.8s.
@@ -368,7 +368,7 @@ async def import_incremental_nvd(session: AsyncSession) -> dict:
                "msg": f"incremental: modificados desde {since.isoformat()}"}]
     await session.commit()
 
-    headers = {"User-Agent": "VulnScope"}
+    headers = {"User-Agent": "EXPOZ"}
     if settings.nvd_api_key:
         headers["apiKey"] = settings.nvd_api_key
     delay = 0.8 if settings.nvd_api_key else 6.5

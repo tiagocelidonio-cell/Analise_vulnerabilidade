@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     # Autenticacao
     jwt_secret: str = "change-me-in-production"
     jwt_expire_minutes: int = 720
-    admin_email: str = "admin@vulnscope.local"
+    admin_email: str = "admin@expoz.local"
     admin_password: str = "changeme"
 
     # Modo de implantacao (Fase 7). Decidido no deploy, nao alternavel em runtime.

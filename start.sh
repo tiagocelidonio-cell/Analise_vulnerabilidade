@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =====================================================================
-#  VulnScope - Subir o sistema (bancos + API + worker + painel)
+#  EXPOZ - Subir o sistema (bancos + API + worker + painel)
 #  Uso:  bash start.sh
 # =====================================================================
 set -euo pipefail
 cd "$(dirname "$0")"
 
 echo "=============================================="
-echo " VulnScope - subindo o sistema"
+echo " EXPOZ - subindo o sistema"
 echo "=============================================="
 
 # 1) Docker instalado?
@@ -95,7 +95,7 @@ fi
 echo
 echo "=============================================="
 if [ "$READY" -eq 1 ]; then
-  echo " VulnScope ESTA NO AR!"
+  echo " EXPOZ ESTA NO AR!"
 else
   echo " Servicos subindo (a API ainda esta inicializando)."
   echo " Aguarde 1 minuto e recarregue o painel."
@@ -112,7 +112,7 @@ echo "   A 8000 (API) e a 5432/6379 (banco/fila) NAO devem ser abertas para fora
 echo
 if grep -q '^ADMIN_PASSWORD=changeme' .env 2>/dev/null; then
   echo " PRIMEIRO ACESSO:"
-  echo "   Usuario: admin@vulnscope.local   Senha: changeme"
+  echo "   Usuario: admin@expoz.local   Senha: changeme"
   echo "   >> TROQUE a senha no painel (Administracao) logo apos entrar. <<"
   echo
 fi

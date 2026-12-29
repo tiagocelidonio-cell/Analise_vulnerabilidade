@@ -1,4 +1,4 @@
-# VulnScope
+# EXPOZ
 
 Plataforma de análise de vulnerabilidades assistida por IA, para uso em
 múltiplos clientes. Coleta determinística (sem depender de nmap), enriquecimento
@@ -126,7 +126,7 @@ curl -s localhost:8000/engagements/<ID>/findings
 - [x] Autenticação + multi-usuário (login JWT, senha com hash, papéis admin/analyst)
 - [x] Sondas "intrusive" opt-in (SQLi/XSS/redirect/LFI, não-destrutivas)
 - [x] Relatório PDF incluindo a matriz de risco e top riscos
-- [x] Marca Lozinsky VulnScope (logo, cores e fonte configuráveis em branding.js)
+- [x] Marca EXPOZ (logo, cores e fonte configuráveis em branding.js)
 - [x] Gestão de cliente: excluir e editar escopo (IP/CIDR/domínio/host)
 - [x] Multi-tenant: cada consultor vê só seus clientes; admin vê todos
 - [x] Painel admin de usuários (criar, papel admin/analyst, excluir)

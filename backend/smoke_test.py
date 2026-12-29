@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fumaça automática do Lozinsky VulnScope — valida a plataforma SEM Postgres/
+"""Fumaça automática do EXPOZ — valida a plataforma SEM Postgres/
 Redis/navegador. Consolida os testes de lógica e os motores contra mocks locais.
 
 IMPORTANTE: precisa das dependências do backend (httpx, sqlalchemy, arq…), que
@@ -728,7 +728,7 @@ def test_engines():
 
 
 def main():
-    print("Lozinsky VulnScope — fumaça automática")
+    print("EXPOZ — fumaça automática")
     test_imports_routes()
     test_cve_rule()
     test_exposure()

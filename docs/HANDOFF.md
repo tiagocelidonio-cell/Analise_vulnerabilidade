@@ -1,4 +1,4 @@
-# Resumo de transferência — Lozinsky VulnScope
+# Resumo de transferência — EXPOZ
 
 Documento para continuar o trabalho em um chat novo, sem acesso à conversa
 anterior. Escrito em 22/12/2026. Dados específicos, não generalizados. O que for
@@ -8,7 +8,7 @@ incerto está marcado com **[INCERTO]**.
 
 ## 1. Objetivo e situação atual
 
-**Produto:** Lozinsky VulnScope — plataforma de análise de vulnerabilidades e
+**Produto:** EXPOZ — plataforma de análise de vulnerabilidades e
 pentest assistido por IA, para a consultoria de segurança do usuário. Meta: uma
 plataforma robusta e vendável, com agentes de IA, operador no comando.
 
@@ -108,7 +108,7 @@ Os coletores novos entraram em `app/collectors/__init__.py`: `COLLECTORS`,
   cadeias recolhíveis.
 
 ### Deck de vendas (artifact de slides)
-`https://claude.ai/artifact/87XXfo8aKKNdTHwbdX4T4N` — "Lozinsky VulnScope —
+`https://claude.ai/artifact/87XXfo8aKKNdTHwbdX4T4N` — "EXPOZ —
 Apresentação", 19 slides, tema escuro com verde `#0FDB2B` e IBM Plex Mono.
 Inclui 4 telas mockup (tela_scan, tela_achados, tela_topologia, tela_relatorio).
 É privado; só o dono abre. **Pendência:** o slide final (`cta`) tem placeholders
@@ -156,7 +156,7 @@ Inclui 4 telas mockup (tela_scan, tela_achados, tela_topologia, tela_relatorio).
   `frontend/public/logo.svg`, marca em `frontend/src/branding.js`.
 - Site usado no deck: `lozinskyconsultoria.com.br`.
 - Deck: `https://claude.ai/artifact/87XXfo8aKKNdTHwbdX4T4N`.
-- Credenciais iniciais do sistema: `admin@vulnscope.local` / `changeme` (trocar no
+- Credenciais iniciais do sistema: `admin@expoz.local` / `changeme` (trocar no
   primeiro acesso; `start.sh` gera `JWT_SECRET` aleatório).
 - Documentos no repo: `CLAUDE.md` (regras + checklist de validação), `INSTALL.md`
   (deploy + dimensionamento de VM), `ROADMAP.md`, `docs/REVISAO_PLATAFORMA.md`,

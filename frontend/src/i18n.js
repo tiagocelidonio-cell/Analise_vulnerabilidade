@@ -76,7 +76,7 @@ const DICT = {
     "login.password": "Senha",
     "login.enter": "Entrar",
     "login.entering": "Entrando…",
-    "login.firstrun": "Padrão inicial: admin@vulnscope.local / changeme — altere após o 1º acesso.",
+    "login.firstrun": "Padrão inicial: admin@expoz.local / changeme — altere após o 1º acesso.",
   },
   en: {
     "lang.label": "Language",
@@ -91,6 +91,6 @@ const DICT = {
     "login.password": "Password",
     "login.enter": "Sign in",
     "login.entering": "Signing in…",
-    "login.firstrun": "Default: admin@vulnscope.local / changeme — change after first sign-in.",
+    "login.firstrun": "Default: admin@expoz.local / changeme — change after first sign-in.",
   },
 };

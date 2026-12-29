@@ -66,7 +66,7 @@ async def search_nvd(product: str, version: str | None, limit: int = 10) -> list
     sobe muito o limite de taxa e a confiabilidade."""
     keyword = f"{product} {version}".strip() if version else product
     params = {"keywordSearch": keyword, "resultsPerPage": limit}
-    headers = {"User-Agent": "VulnScope"}
+    headers = {"User-Agent": "EXPOZ"}
     if settings.nvd_api_key:
         headers["apiKey"] = settings.nvd_api_key
     # Com chave o limite e' alto; sem chave respeita 5 req/30s com retry.
