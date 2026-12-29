@@ -268,24 +268,25 @@ Quando terminar, aparece:
 
 ## Modo de implantação: consultoria ou empresa
 
-A ferramenta atende dois modelos, escolhidos **no deploy** pela variável
-`APP_MODE` no arquivo `.env`. O padrão é `consultoria`.
+A ferramenta atende dois modelos. **O `deploy.sh` pergunta qual usar durante a
+instalação** — você escolhe na hora, não precisa editar arquivo nenhum:
 
-| `APP_MODE` | Para quem | Como funciona |
+```
+Modo de deploy:
+  1) consultoria  — cada consultor vê só os clientes que cadastrou (admin vê todos)
+  2) empresa      — tenant único: todos os analistas veem todos os engajamentos
+Escolha [1-2] (padrão 1):
+```
+
+| Modo | Para quem | Como funciona |
 |---|---|---|
 | `consultoria` (padrão) | Consultorias que atendem vários clientes | O admin vê **todos** os clientes; cada consultor vê **só os clientes que cadastrou**. A barra lateral agrupa por consultor. |
 | `empresa` | Uma empresa cuidando da própria segurança | Um **gestor** (admin) administra usuários e integrações; os **analistas** veem e editam **todos** os engagements da empresa. Lista única, sem consultores. |
 
-Para usar o modo empresa, edite o `.env` antes de subir, ou depois e reinicie:
-
-```bash
-echo "APP_MODE=empresa" >> .env
-docker compose up -d --build
-```
-
-> O modo é uma decisão de instalação: defina uma vez. Alternar em produção muda
-> quem enxerga quais dados. O padrão `consultoria` nunca expõe clientes entre
-> consultores por acidente.
+> **Mudar de ideia depois?** Rode `sudo bash deploy.sh --reconfigurar` — ele
+> refaz as perguntas (modo, admin, chave de IA) e reinicia. O modo é uma decisão
+> de instalação: alternar em produção muda quem enxerga quais dados. O padrão
+> `consultoria` nunca expõe clientes entre consultores por acidente.
 
 ---
 
