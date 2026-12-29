@@ -258,7 +258,8 @@ function ReportConfig({ engagement, onClose }) {
   );
 }
 
-export default function Dashboard({ engagement }) {
+export default function Dashboard({ engagement, mode }) {
+  const empresa = mode === "empresa";
   const [data, setData] = useState(null);
   const [surf, setSurf] = useState(null);
   const [rel, setRel] = useState(null);
@@ -507,13 +508,13 @@ export default function Dashboard({ engagement }) {
           !rel ? <p className="muted">{tr("Carregando…")}</p>
             : (rel.matches || []).length === 0 ? (
               <p className="muted">
-                {tr("Nenhum CVE recente casou com as tecnologias detectadas deste cliente.")}
+                {empresa ? tr("Nenhum CVE recente casou com as tecnologias detectadas desta unidade.") : tr("Nenhum CVE recente casou com as tecnologias detectadas deste cliente.")}
                 {" "}{tr("Baixe a base completa de CVEs e rode")} <b>{tr("Tecnologias")}</b>.
               </p>
             ) : (
               <>
                 <div className="info" style={{ fontSize: 12, marginBottom: 8 }}>
-                  <b>{tr("Exposição potencial")}</b> — {rel.matches.length} {tr("CVE(s) recente(s) afetam uma tecnologia deste cliente.")} <b>{tr("Não é achado confirmado")}</b>{tr(": falta confirmar a")} <b>{tr("versão")}</b> {tr("do ativo.")}
+                  <b>{tr("Exposição potencial")}</b> — {rel.matches.length} {empresa ? tr("CVE(s) recente(s) afetam uma tecnologia desta unidade.") : tr("CVE(s) recente(s) afetam uma tecnologia deste cliente.")} <b>{tr("Não é achado confirmado")}</b>{tr(": falta confirmar a")} <b>{tr("versão")}</b> {tr("do ativo.")}
                 </div>
                 <table className="t">
                   <thead><tr><th>{tr("Publicado")}</th><th>{tr("CVE")}</th><th>{tr("Sev")}</th><th>{tr("CVSS")}</th><th>{tr("Tecnologia")}</th></tr></thead>

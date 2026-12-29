@@ -1201,5 +1201,21 @@
 " · sem ciência": " · acknowledgment pending",
 "confirmada": "confirmed",
 "autorizado": "authorized",
-"pendente": "pending"
+"pendente": "pending",
+"todas as unidades": "all business units",
+"de todas as unidades de negócio.": "of all business units.",
+"Relatório consolidado": "Consolidated report",
+"Panorama executivo do risco corporativo: KPIs, saúde do programa (SLA, MTTR), matriz de risco, severidade, exposição validada, ranking por unidade, base de CVEs e insights.": "Executive overview of corporate risk: KPIs, program health (SLA, MTTR), risk matrix, severity, validated exposure, ranking by unit, CVE base and insights.",
+"Panorama executivo da carteira: KPIs, saúde do programa (SLA, MTTR), matriz de risco, severidade, exposição validada, ranking por cliente, base de CVEs e insights.": "Executive overview of the portfolio: KPIs, program health (SLA, MTTR), risk matrix, severity, validated exposure, ranking by client, CVE base and insights.",
+"Benchmarking entre clientes": "Benchmarking across clients",
+"Inteligência anônima de vulnerabilidades — matriz de risco comum e prevalência das falhas mais frequentes, sem expor nomes de clientes. Uso interno.": "Anonymous vulnerability intelligence — common risk matrix and prevalence of the most frequent flaws, without exposing client names. Internal use.",
+"Benchmarking PDF": "Benchmarking PDF",
+"Benchmarking CSV": "Benchmarking CSV",
+"Reunindo achados de todas as unidades…": "Gathering findings from all units…",
+"Trabalho": "Engagement",
+"resumo": "summary",
+"Nova unidade de negócio — expandir menu": "New business unit — expand menu",
+"Peça para liberar estes IPs no firewall/WAF antes do teste. Evita que o alvo bloqueie o scanner.": "Ask to allow these IPs in the firewall/WAF before testing. Prevents the target from blocking the scanner.",
+"Nenhum CVE recente casou com as tecnologias detectadas desta unidade.": "No recent CVE matched the technologies detected for this unit.",
+"CVE(s) recente(s) afetam uma tecnologia desta unidade.": "recent CVE(s) affect a technology of this unit."
 }

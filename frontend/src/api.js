@@ -105,6 +105,8 @@ export const api = {
   cveScheduleSet: (body) => req("/cve/schedule", { method: "PUT", body: JSON.stringify(body) }),
   overviewReportHtmlUrl: () => `${BASE}/overview/report.html?token=${getToken() || ""}`,
   overviewReportPdfUrl: () => `${BASE}/overview/report.pdf?token=${getToken() || ""}`,
+  overviewBenchmarkHtmlUrl: () => `${BASE}/overview/benchmark.html?token=${getToken() || ""}`,
+  overviewBenchmarkPdfUrl: () => `${BASE}/overview/benchmark.pdf?token=${getToken() || ""}`,
   // engagements
   listEngagements: () => req("/engagements"),
   createEngagement: (body) =>

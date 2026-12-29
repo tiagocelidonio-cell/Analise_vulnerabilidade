@@ -27,6 +27,7 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
     engagements = list(await session.scalars(stmt))
     eng_by_id = {e.id: e for e in engagements}
 
+    from app.config import settings as _settings
     empty = {"total_clients": 0, "total_findings": 0, "severity_dist": {},
              "level_dist": {}, "top_clients": [], "benchmark": [], "insights": [],
              "matrix": [[0] * 5 for _ in range(5)], "avg_score": 0.0, "kev_count": 0,
@@ -35,8 +36,11 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
              "program": {"status_dist": {}, "open_count": 0, "unassigned": 0,
                          "fixed_count": 0, "mttr_days": None, "sla_overdue": 0,
                          "sla_soon": 0, "accept_expired": 0, "assets_total": 0,
-                         "crit_high": 0, "authorized_units": 0}}
+                         "crit_high": 0, "authorized_units": 0},
+             "app_mode": _settings.app_mode, "report_logo": None}
     if not engagements:
+        _cfg0 = await session.get(PlatformConfig, "main")
+        empty["report_logo"] = (_cfg0.logo if _cfg0 else None) or None
         return empty
 
     rows = await session.scalars(
@@ -194,6 +198,8 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
         "kev_count": agg["kev_count"],
         "cve_stats": cve_stats,
         "program": program,
+        "app_mode": settings.app_mode,
+        "report_logo": (cfg.logo if cfg else None) or None,
     }
 
 
@@ -210,9 +216,9 @@ async def overview_report_html(
     user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ) -> HTMLResponse:
-    from app.reporting.overview_report import render_overview_html
+    from app.reporting.overview_report import render_consolidated_html
     data = await compute_overview(session, user)
-    return HTMLResponse(render_overview_html(data))
+    return HTMLResponse(render_consolidated_html(data, data.get("app_mode", "consultoria")))
 
 
 @router.get("/overview/report.pdf")
@@ -220,6 +226,41 @@ async def overview_report_pdf(
     user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ) -> Response:
+    from app.reporting.overview_report import render_consolidated_html
+    from app.reporting.report import html_to_pdf
+    data = await compute_overview(session, user)
+    try:
+        pdf = html_to_pdf(render_consolidated_html(data, data.get("app_mode", "consultoria")))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(500, f"Falha ao gerar PDF: {exc}")
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="relatorio-consolidado.pdf"'})
+
+
+def _ensure_benchmark_allowed() -> None:
+    """Benchmarking (anonimizado, entre clientes) so faz sentido na consultoria."""
+    from app.config import settings
+    if settings.app_mode == "empresa":
+        raise HTTPException(404, "Benchmarking disponível apenas no modo consultoria.")
+
+
+@router.get("/overview/benchmark.html", response_class=HTMLResponse)
+async def overview_benchmark_html(
+    user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> HTMLResponse:
+    _ensure_benchmark_allowed()
+    from app.reporting.overview_report import render_overview_html
+    data = await compute_overview(session, user)
+    return HTMLResponse(render_overview_html(data))
+
+
+@router.get("/overview/benchmark.pdf")
+async def overview_benchmark_pdf(
+    user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    _ensure_benchmark_allowed()
     from app.reporting.overview_report import render_overview_html
     from app.reporting.report import html_to_pdf
     data = await compute_overview(session, user)

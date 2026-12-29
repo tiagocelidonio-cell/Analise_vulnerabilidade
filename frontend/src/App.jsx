@@ -611,7 +611,7 @@ function ScopeEditor({ engagement, onSaved, onCancel }) {
       <input placeholder={tr("ex.: 203.0.113.10, 203.0.113.11")} value={srcIps}
         onChange={(e) => setSrcIps(e.target.value)} />
       <div className="muted" style={{ fontSize: 11, marginTop: 2, marginBottom: 8 }}>
-        {tr("Informe ao cliente para liberar estes IPs no firewall/WAF antes do teste. Evita que o alvo bloqueie o scanner.")}
+        {tr("Peça para liberar estes IPs no firewall/WAF antes do teste. Evita que o alvo bloqueie o scanner.")}
       </div>
 
       <h3 style={{ marginTop: 6 }}>{tr("Escopo — IPs, CIDRs, domínios e hosts")}</h3>
@@ -1130,7 +1130,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
         })}
       </div>
 
-      {tab === "dashboard" && <Dashboard engagement={engagement} />}
+      {tab === "dashboard" && <Dashboard engagement={engagement} mode={mode} />}
       {tab === "cycle" && <CycleCockpit engagement={engagement} mode={mode} onOpen={(t) => setTab(t)} />}
       {tab === "tools" && <ToolCatalog engagement={engagement}
         onUpdated={onUpdated} onRan={() => { setTab("ops"); refresh(); }} />}
@@ -1733,7 +1733,7 @@ export default function App() {
           {renderClients()}
         </div>
         {navCollapsed ? (
-          <button className="navbtn addmini" title={tr("Novo cliente — expandir menu")} onClick={() => setNavCollapsed(false)}>
+          <button className="navbtn addmini" title={isEmpresa ? tr("Nova unidade de negócio — expandir menu") : tr("Novo cliente — expandir menu")} onClick={() => setNavCollapsed(false)}>
             <span className="ni">＋</span>
           </button>
         ) : (
@@ -1745,7 +1745,7 @@ export default function App() {
       </aside>
       <main className="main">
         {curView === "overview" && <Overview mode={appMode} onReport={() => { setView("reports"); setSelected(null); }} />}
-        {curView === "reports" && <Reports me={user} onBack={() => setView("overview")} />}
+        {curView === "reports" && <Reports me={user} mode={appMode} onBack={() => setView("overview")} />}
         {curView === "netlookup" && <NetLookup />}
         {curView === "cycle" && isEmpresa && <Cycle mode={appMode} />}
         {curView === "cycle" && !isEmpresa && <Overview mode={appMode} onReport={() => { setView("reports"); setSelected(null); }} />}
