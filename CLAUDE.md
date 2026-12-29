@@ -38,6 +38,12 @@ Seguir SEMPRE antes de pedir ao usuário para atualizar na VM dele.
   existem. Colunas novas em modelos existentes precisam de
   `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` em `app/db.py::init_db` (lista `_MIGRATIONS`).
 
+- **nuclei sem templates**: o scan (`nuclei_scan.py`) roda com
+  `-disable-update-check`, então os templates NÃO baixam em runtime — TÊM que vir
+  no BUILD. No Dockerfile usar `nuclei -update-templates` (SEM `-disable-update-check`,
+  que anula o download), com retry. Sintoma: `[FTL] ... no templates provided for
+  scan` e `web_vuln` vazio. Corrigir = `docker compose build --no-cache` com internet.
+
 - **"Failed to fetch" no login** = problema de REDE/alcance frontend→API
   (ou API caída), NUNCA senha errada (essa daria "Credenciais inválidas").
   Diagnóstico correto: (1) API viva? (2) proxy /api ok? (3) o que `api.js`

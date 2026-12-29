@@ -127,6 +127,22 @@ evid()    { printf "      ${GREY}%s${NC}\n" "$1"; }
 tailerr() { grep -vE '^[[:space:]]*$' "$1" | sed 's/\x1b\[[0-9;]*m//g' | tail -n 3 \
             | while IFS= read -r l; do evid "motivo: ${l:0:88}"; done; }
 
+# diagnóstico: responde "é o ALVO, a FERRAMENTA/comando, ou o TEMPO?"
+# rc=124 é timeout do wrapper; erro fatal/instalação é ferramenta; rc=0 sem
+# resultado é o alvo (ou faltam fontes/chaves).
+diag() { # rc  arquivo_saída
+  local rc="$1" f="$2"
+  if [ "$rc" -eq 124 ]; then
+    evid "diagnóstico: TEMPO — a ferramenta iniciou e foi cortada pelo limite. Não é o comando; o alvo pode estar lento (ou aumente o tempo)."
+  elif grep -qiE 'no templates|not found|\[FTL\]|could not run|command not found|Traceback|ModuleNotFoundError|no such file' "$f"; then
+    evid "diagnóstico: FERRAMENTA/AMBIENTE — não é o alvo; a ferramenta não rodou (instalação/configuração). Veja o 'motivo' acima."
+  elif [ "$rc" -eq 0 ]; then
+    evid "diagnóstico: ALVO — a ferramenta rodou OK; este alvo não retornou resultado (ou faltam fontes/chaves de API)."
+  else
+    evid "diagnóstico: verifique a saída (código ${rc}); rode com -v para ver tudo."
+  fi
+}
+
 # hora atual (log passo a passo)
 ts() { date +%H:%M:%S; }
 
@@ -199,27 +215,40 @@ ev_subs() { # subfinder — lista subdomínios
   local label="$1" f="$2" rc="$3"
   local subs; subs=$(grep -E '^[A-Za-z0-9._-]+\.[A-Za-z]{2,}$' "$f" | sort -u)
   local n; n=$(printf '%s' "$subs" | grep -c .)
-  if [ "$rc" -ne 0 ] && [ "${n:-0}" -eq 0 ]; then emit fail "$label" "não executou"; tailerr "$f"; return; fi
+  if [ "$rc" -ne 0 ] && [ "${n:-0}" -eq 0 ]; then emit fail "$label" "não executou"; tailerr "$f"; diag "$rc" "$f"; return; fi
   emit ok "$label" "${n} subdomínio(s) encontrado(s)"
-  [ "${n:-0}" -gt 0 ] && printf '%s\n' "$subs" | head -8 | while IFS= read -r l; do evid "$l"; done
+  if [ "${n:-0}" -gt 0 ]; then printf '%s\n' "$subs" | head -8 | while IFS= read -r l; do evid "$l"; done
+  else evid "diagnóstico: ALVO — ferramenta OK; sem subdomínio passivo p/ este domínio (mais resultados com chaves de API nas fontes)."; fi
 }
 ev_amass() { # 2ª fonte (opcional)
   local label="$1" f="$2" rc="$3"
   local subs; subs=$(grep -E '^[A-Za-z0-9._-]+\.[A-Za-z]{2,}$' "$f" | sort -u)
   local n; n=$(printf '%s' "$subs" | grep -c .)
-  if [ "$rc" -ne 0 ]; then emit warn "$label" "não concluiu (opcional)"; tailerr "$f"; return; fi
+  if [ "$rc" -eq 124 ]; then emit warn "$label" "tempo limite (opcional) — a ferramenta iniciou"; diag "$rc" "$f"; return; fi
+  if [ "$rc" -ne 0 ]; then emit warn "$label" "não concluiu (opcional)"; tailerr "$f"; diag "$rc" "$f"; return; fi
   emit ok "$label" "${n} subdomínio(s) pela 2ª fonte"
   [ "${n:-0}" -gt 0 ] && printf '%s\n' "$subs" | head -5 | while IFS= read -r l; do evid "$l"; done
 }
 ev_nuclei() { # mostra os achados OU o erro real do motor
   local label="$1" f="$2" rc="$3"
-  local hits; hits=$(grep -cE '^\[' "$f")
-  if [ "$rc" -ne 0 ] && [ "${hits:-0}" -eq 0 ]; then
-    emit fail "$label" "o motor retornou erro — motivo abaixo"; tailerr "$f"; return
+  # Um ACHADO é "[id] [proto] [sev] url" (>=2 grupos entre colchetes). As linhas
+  # de LOG do nuclei são "[FTL]/[ERR]/[WRN]/[INF]/[DBG] texto" (sem 2º colchete).
+  # Assim um achado de CVE ([CVE-2021-...]) conta; um erro fatal não.
+  local find_re='^\[[^][]+\][[:space:]]+\['
+  local log_re='^\[(FTL|ERR|WRN|INF|DBG|VER)\]'
+  local hits; hits=$(grep -E "$find_re" "$f" | grep -vcE "$log_re")
+  if [ "${hits:-0}" -gt 0 ]; then
+    emit ok "$label" "${hits} achado(s) por template"
+    grep -E "$find_re" "$f" | grep -vE "$log_re" | sed 's/\x1b\[[0-9;]*m//g' | head -6 \
+      | while IFS= read -r l; do evid "${l:0:88}"; done
+    return
   fi
-  if [ "${hits:-0}" -eq 0 ]; then emit ok "$label" "motor OK; 0 achado no alvo de teste"; return; fi
-  emit ok "$label" "${hits} achado(s) por template"
-  grep -E '^\[' "$f" | sed 's/\x1b\[[0-9;]*m//g' | head -6 | while IFS= read -r l; do evid "${l:0:88}"; done
+  # Sem achados: foi erro fatal (ex.: templates ausentes) ou alvo sem match?
+  if grep -qiE 'no templates|could not run|\[FTL\]|\[ERR\]' "$f" || [ "$rc" -ne 0 ]; then
+    emit fail "$label" "o motor NÃO rodou (sem templates?) — motivo abaixo"; tailerr "$f"; diag "$rc" "$f"; return
+  fi
+  emit ok "$label" "motor OK; 0 achado no alvo de teste"
+  evid "diagnóstico: ALVO — motor funcionando; este alvo não casou nenhum template."
 }
 ev_searchsploit() { # base de exploits (opcional)
   local label="$1" f="$2" rc="$3"
@@ -237,10 +266,15 @@ ev_shot() { # valida o PNG real (bytes) e mostra o erro se falhar
   emit warn "$label" "não gerou a imagem (opcional) — motivo abaixo"
   sed -n '/^ERR:/,$p' "$f" | grep -vE '^ERR:[[:space:]]*$|^[[:space:]]*$' | sed 's/\x1b\[[0-9;]*m//g' \
     | tail -3 | while IFS= read -r l; do evid "motivo: ${l:0:88}"; done
+  evid "diagnóstico: FERRAMENTA/ALVO — o navegador rodou mas não salvou o PNG (URL inacessível, ou flag do Chromium)."
 }
 ev_pyimp() { # import de lib Python (opcional)
   local label="$1" f="$2" rc="$3"
-  if [ "$rc" -eq 0 ]; then emit ok "$label" "biblioteca disponível"; else emit warn "$label" "biblioteca ausente (opcional)"; fi
+  if [ "$rc" -eq 0 ]; then emit ok "$label" "biblioteca disponível"
+  else
+    emit warn "$label" "biblioteca opcional ausente"
+    evid "diagnóstico: FERRAMENTA — não requerida; a captura de tela usa o navegador direto. Não afeta o scan."
+  fi
 }
 
 # ========================================================================= main ===
@@ -285,7 +319,7 @@ run_step "Serviço e versão"              180 ev_versao \
   nmap -Pn -sT -sV --version-intensity 2 --host-timeout 150s --top-ports 25 "$TARGET_IP"
 run_step "Enumeração de subdomínios"      90 ev_subs \
   subfinder -d "$TARGET_DOM" -silent -timeout 20
-run_step "Enumeração (2ª fonte, passiva)" 90 ev_amass \
+run_step "Enumeração (2ª fonte, passiva)" 150 ev_amass \
   amass enum -passive -d "$TARGET_DOM" -timeout 1
 run_step "Verificação por templates"     150 ev_nuclei \
   nuclei -u "http://$TARGET_DOM" -silent -nc -duc -timeout 5 -rl 10 -tags tech

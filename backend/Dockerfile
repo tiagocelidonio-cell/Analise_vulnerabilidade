@@ -40,8 +40,18 @@ RUN set -eux; \
     rm -f /tmp/*.zip; \
     chmod +x /usr/local/bin/nuclei /usr/local/bin/subfinder /usr/local/bin/amass
 
-# Baixa os templates do nuclei (melhor esforco; senao baixa na 1a execucao).
-RUN nuclei -update-templates -disable-update-check 2>/dev/null || true
+# Templates do nuclei: OBRIGATORIOS. O scan roda com -disable-update-check, entao
+# os templates NAO baixam sozinhos em runtime -> TEM que vir no build. (O
+# -disable-update-check aqui anulava o download; removido.) Baixa com retry;
+# nao derruba o build se o GitHub falhar, mas AVISA alto -- o teste tambem acusa
+# "no templates provided for scan".
+RUN set -eux; ok=0; \
+    for i in 1 2 3; do \
+      if nuclei -update-templates; then ok=1; break; fi; \
+      echo ">> retry templates nuclei ($i)"; sleep 5; \
+    done; \
+    if [ "$ok" = 1 ]; then nuclei -templates-version || true; \
+    else echo ">> AVISO: templates do nuclei NAO baixaram; rebuilde com internet (web_vuln fica vazio sem eles)"; fi
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
