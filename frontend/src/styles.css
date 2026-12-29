@@ -267,13 +267,21 @@ textarea { resize: vertical; }
 .kpi .l { font-size: 10px; color: var(--muted); letter-spacing: .4px; text-transform: uppercase;
   font-weight: 600; margin-top: 3px; }
 
+/* NOTA: sem overflow:hidden aqui — ele cortaria menus suspensos (.kmenu) que
+   abrem para fora da tabela. Cantos arredondados vêm das células de canto. */
 .t { width: 100%; border-collapse: separate; border-spacing: 0; margin: 10px 0 24px;
-  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .t th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .4px;
   color: var(--muted); font-weight: 700; background: var(--card);
   border-bottom: 1px solid var(--line); padding: 10px 12px; }
 .t td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .t tbody tr:last-child td { border-bottom: none; }
+.t thead th:first-child { border-top-left-radius: 10px; }
+.t thead th:last-child { border-top-right-radius: 10px; }
+.t tbody tr:last-child td:first-child { border-bottom-left-radius: 10px; }
+.t tbody tr:last-child td:last-child { border-bottom-right-radius: 10px; }
+.t:not(:has(thead)) tbody tr:first-child td:first-child { border-top-left-radius: 10px; }
+.t:not(:has(thead)) tbody tr:first-child td:last-child { border-top-right-radius: 10px; }
 .t tr.click { cursor: pointer; }
 .t tr.click:hover td { background: var(--overlay-hover); }
 .t tr.detail td { background: var(--bg); color: var(--text); }

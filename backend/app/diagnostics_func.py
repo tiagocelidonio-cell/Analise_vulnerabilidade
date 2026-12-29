@@ -182,7 +182,7 @@ async def _check_web_exploit():
 async def _check_screenshot():
     from app.collectors.screenshot import ScreenshotCollector, _chromium
     if _chromium() is None:
-        return _na("screenshot", "Captura de tela", "Chromium não instalado")
+        return _na("screenshot", "Captura de tela", "navegador headless não instalado")
 
     def g(h):
         h._send(200, "<html><body style='background:#0a7d2b'><h1>OK</h1></body></html>")
@@ -195,13 +195,13 @@ async def _check_screenshot():
             if shot:
                 break
     return _ok("screenshot", "Captura de tela", shot is not None,
-               "PNG gerado" if shot else "Chromium não gerou a imagem")
+               "PNG gerado" if shot else "o navegador não gerou a imagem")
 
 
 async def _check_port_scan():
     import shutil
     if not shutil.which("nmap"):
-        return _na("port_scan", "Descoberta de portas", "nmap não instalado")
+        return _na("port_scan", "Descoberta de portas", "motor de descoberta de portas não instalado")
     from app.collectors.nmap_scan import NmapCollector
     # Abre uma porta local para o nmap encontrar.
     srv = socket.socket()
@@ -239,7 +239,7 @@ async def functional_diagnostics() -> dict:
         "summary": {
             "total": len(results),
             "operacionais": sum(1 for r in results if r["status"] == "operacional"),
-            "com_problema": [r["key"] for r in problemas],
+            "com_problema": [r["label"] for r in problemas],
             "tudo_ok": not problemas,
         },
     }

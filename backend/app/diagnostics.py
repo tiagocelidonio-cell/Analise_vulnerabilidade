@@ -22,23 +22,26 @@ _LOGPFX = re.compile(r"^(?:INF|INFO|WRN|WARN|DBG|DEBUG|ERR|ERROR)\s+", re.IGNORE
 _TOOLS = [
     ("nmap", "Descoberta de portas e serviços / CVE por versão",
      ["nmap", "--version"],
-     "Sem nmap, usa o scanner TCP próprio (mais lento, sem -sV nem CVE por versão).",
+     "Sem o motor dedicado, usa o scanner TCP próprio (mais lento, sem detecção "
+     "de versão nem CVE por versão).",
      True),
     ("subfinder", "Enumeração de subdomínios (fonte principal)",
      ["subfinder", "-version"],
-     "Sem subfinder, cai no coletor Python (crt.sh + wordlist) — bem menos abrangente.",
+     "Sem a fonte principal, cai no coletor próprio (transparência de "
+     "certificados + wordlist) — menos abrangente.",
      True),
-    ("nuclei", "Verificação de vulnerabilidades web (templates/CVE)",
+    ("nuclei", "Verificação de vulnerabilidades web (templates)",
      ["nuclei", "-version"],
-     "Sem nuclei, não há verificação por templates; CVEs ainda saem do nmap (vulners).",
+     "Sem o motor de templates, não há verificação por templates; CVEs ainda "
+     "saem da detecção por versão.",
      True),
     ("amass", "Enumeração de subdomínios (2ª fonte, passiva)",
      ["amass", "-version"],
-     "Opcional: sem amass, segue só com o subfinder.",
+     "Opcional: sem a 2ª fonte, segue só com a fonte principal.",
      False),
-    ("searchsploit", "Exploits públicos por CVE (Exploit-DB)",
+    ("searchsploit", "Exploits públicos por CVE",
      ["searchsploit", "--version"],
-     "Opcional: sem searchsploit, não enriquece com exploits do Exploit-DB.",
+     "Opcional: sem a base de exploits, não enriquece com exploits públicos.",
      False),
 ]
 
@@ -79,14 +82,15 @@ async def _check_chromium() -> dict:
             break
     if path is None and os.path.exists("/opt/pw-browsers/chromium"):
         path = "/opt/pw-browsers/chromium"
-    item = {"key": "chromium", "label": "Captura de tela (Chromium headless)",
-            "present": bool(path), "path": path,
-            "impact": "Sem Chromium, a captura de tela não funciona (demais etapas seguem).",
+    item = {"key": "chromium", "label": "Captura de tela (navegador headless)",
+            "present": bool(path),
+            "impact": "Sem o navegador headless, a captura de tela não funciona "
+                      "(demais etapas seguem).",
             "essential": False}
     if path:
-        ok, ver = await _run_version([path, "--version"])
+        ok, _ver = await _run_version([path, "--version"])
         item["ok"] = ok
-        item["version"] = ver
+        item["version"] = "instalado" if ok else "falhou ao executar"
     else:
         item["ok"] = False
         item["version"] = "não encontrado"
@@ -94,14 +98,15 @@ async def _check_chromium() -> dict:
 
 
 def _check_pylib(mod: str, label: str, impact: str) -> dict:
+    # Mantém a detecção real por import, mas expõe só status neutro (sem nome
+    # de biblioteca nem tipo de erro) ao painel.
     try:
         __import__(mod)
         return {"key": mod, "label": label, "present": True, "ok": True,
-                "version": "importável", "impact": impact, "essential": False}
-    except Exception as exc:  # noqa: BLE001
+                "version": "instalado", "impact": impact, "essential": False}
+    except Exception:  # noqa: BLE001
         return {"key": mod, "label": label, "present": False, "ok": False,
-                "version": f"ausente: {type(exc).__name__}", "impact": impact,
-                "essential": False}
+                "version": "não instalado", "impact": impact, "essential": False}
 
 
 async def tool_diagnostics() -> dict:
@@ -109,13 +114,15 @@ async def tool_diagnostics() -> dict:
     items: list[dict] = []
 
     async def _one(key, label, cmd, impact, essential):
+        # path/versão crus NÃO vão ao painel (revelariam o binário). Guarda só o
+        # status neutro; a checagem real continua rodando o comando de versão.
         path = shutil.which(cmd[0])
-        d = {"key": key, "label": label, "present": bool(path), "path": path,
+        d = {"key": key, "label": label, "present": bool(path),
              "impact": impact, "essential": essential}
         if path:
-            ok, ver = await _run_version(cmd)
+            ok, _ver = await _run_version(cmd)
             d["ok"] = ok
-            d["version"] = ver
+            d["version"] = "instalado" if ok else "falhou ao executar"
         else:
             d["ok"] = False
             d["version"] = "não instalado"
@@ -127,10 +134,10 @@ async def tool_diagnostics() -> dict:
     # Bibliotecas Python usadas por coletores.
     items.append(_check_pylib(
         "asyncssh", "Ataque de credenciais via SSH",
-        "Sem asyncssh, o teste de credenciais pula SSH (web/FTP seguem)."))
+        "Sem o suporte a SSH, o teste de credenciais pula SSH (web/FTP seguem)."))
     items.append(_check_pylib(
-        "playwright", "Automação de navegador (Playwright)",
-        "Opcional: a captura usa Chromium direto; Playwright é alternativa."))
+        "playwright", "Automação de navegador",
+        "Opcional: a captura usa o navegador direto; este é um motor alternativo."))
 
     essential_fail = [i for i in items if i.get("essential") and not i.get("ok")]
     ok_count = sum(1 for i in items if i.get("ok"))
@@ -138,7 +145,7 @@ async def tool_diagnostics() -> dict:
         "tools": items,
         "summary": {
             "total": len(items), "ok": ok_count, "falhas": len(items) - ok_count,
-            "essenciais_com_falha": [i["key"] for i in essential_fail],
+            "essenciais_com_falha": [i["label"] for i in essential_fail],
             "motor_pronto": not essential_fail,
         },
     }

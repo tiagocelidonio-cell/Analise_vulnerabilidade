@@ -512,14 +512,14 @@ function Diagnostics() {
 
       {data && (
         <table className="t" style={{ marginTop: 10 }}>
-          <thead><tr><th>{tr("Ferramenta (capacidade)")}</th><th>{tr("Status")}</th><th>{tr("Versão / detalhe")}</th><th>{tr("Se faltar")}</th></tr></thead>
+          <thead><tr><th>{tr("Capacidade")}</th><th>{tr("Status")}</th><th>{tr("Detecção")}</th><th>{tr("Se faltar")}</th></tr></thead>
           <tbody>
             {data.tools.map((t) => (
               <tr key={t.key}>
                 <td>{t.label}{t.essential && <span className="pill" style={{ background: "#475569", fontSize: 9, marginLeft: 6 }}>{tr("essencial")}</span>}</td>
                 <td><span className="pill" style={{ background: t.ok ? "#14532d" : (t.essential ? "#7f1d1d" : "#475569"), fontSize: 10 }}>
                   {t.ok ? <><Icon name="check" size={10} /> {tr("OK")}</> : (t.essential ? <><Icon name="close" size={10} /> {tr("FALHA")}</> : tr("opcional"))}</span></td>
-                <td style={{ fontSize: 11 }}>{t.version}{t.path ? <div className="muted" style={{ fontSize: 10 }}>{t.path}</div> : null}</td>
+                <td style={{ fontSize: 11 }} className="muted">{t.version}</td>
                 <td className="muted" style={{ fontSize: 11 }}>{t.impact}</td>
               </tr>
             ))}
