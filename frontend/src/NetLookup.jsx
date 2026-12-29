@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
 
-function Chips({ items, color = "#1c476b" }) {
+function Chips({ items, color = "#475569" }) {
   if (!items || items.length === 0) return <span className="muted">—</span>;
   return (
     <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>

@@ -679,7 +679,7 @@ export default function Topology({ engagement, onScanStarted }) {
               <b style={{ fontSize: 12 }}>{tr("Tecnologias")}</b>
               <div className="row" style={{ gap: 4, flexWrap: "wrap", marginTop: 4 }}>
                 {sel.techs.map((t, i) => (
-                  <span key={i} className="pill" style={{ background: "#1c476b", fontSize: 10 }}>{t}</span>
+                  <span key={i} className="pill" style={{ background: "#475569", fontSize: 10 }}>{t}</span>
                 ))}
               </div>
             </div>

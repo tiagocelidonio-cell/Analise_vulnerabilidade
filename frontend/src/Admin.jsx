@@ -8,7 +8,7 @@ import CveBrowser from "./CveBrowser.jsx";
 import Credentials from "./Credentials.jsx";
 import Integrations from "./Integrations.jsx";
 
-const METHOD_COLOR = { POST: "#15803d", PUT: "#1c476b", PATCH: "#b45309", DELETE: "#b91c1c" };
+const METHOD_COLOR = { POST: "#15803d", PUT: "#475569", PATCH: "#b45309", DELETE: "#b91c1c" };
 
 function Audit() {
   const [rows, setRows] = useState(null);
@@ -511,7 +511,7 @@ function Diagnostics() {
           <tbody>
             {data.tools.map((t) => (
               <tr key={t.key}>
-                <td>{t.label}{t.essential && <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>{tr("essencial")}</span>}</td>
+                <td>{t.label}{t.essential && <span className="pill" style={{ background: "#475569", fontSize: 9, marginLeft: 6 }}>{tr("essencial")}</span>}</td>
                 <td><span className="pill" style={{ background: t.ok ? "#14532d" : (t.essential ? "#7f1d1d" : "#475569"), fontSize: 10 }}>
                   {t.ok ? tr("✓ OK") : (t.essential ? tr("✗ FALHA") : tr("opcional"))}</span></td>
                 <td style={{ fontSize: 11 }}>{t.version}{t.path ? <div className="muted" style={{ fontSize: 10 }}>{t.path}</div> : null}</td>

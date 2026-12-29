@@ -56,7 +56,7 @@ export default function Credentials() {
               <td>{l.name}</td>
               <td><span className="pill" style={{ background: "#334155", fontSize: 10 }}>{l.kind}</span></td>
               <td>{l.count}</td>
-              <td>{l.builtin ? <span className="pill" style={{ background: "#1c476b", fontSize: 10 }}>{tr("público")}</span> : tr("própria")}</td>
+              <td>{l.builtin ? <span className="pill" style={{ background: "#475569", fontSize: 10 }}>{tr("público")}</span> : tr("própria")}</td>
               <td className="row">
                 <button className="btn" onClick={() => dup(l)} title={tr("Duplicar")}>{tr("Duplicar")}</button>
                 {!l.builtin && <button className="btn" onClick={() => edit(l)}>{tr("Editar")}</button>}

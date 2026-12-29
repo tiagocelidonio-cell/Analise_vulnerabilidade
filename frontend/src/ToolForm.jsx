@@ -595,7 +595,7 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
                       <label className="check" style={{ display: "flex", gap: 6 }}>
                         <input type="checkbox" checked={smartOn} onChange={(e) => setSmartOn(e.target.checked)} />
                         <span>{tr("Incluir")} <b>{smart.count}</b> {tr("credencial(is) gerada(s)")}
-                          {smart.ai_used ? <span className="pill" style={{ background: "#1c476b", fontSize: 9, marginLeft: 6 }}>{tr("IA")}</span>
+                          {smart.ai_used ? <span className="pill" style={{ background: "#475569", fontSize: 9, marginLeft: 6 }}>{tr("IA")}</span>
                             : <span className="pill" style={{ background: "#475569", fontSize: 9, marginLeft: 6 }}>{tr("regras")}</span>}
                         </span>
                       </label>

@@ -47,7 +47,7 @@ const ENG_TYPE_LABEL = Object.fromEntries(ENGAGEMENT_TYPES.map((t) => [t.v, t.l]
 const FINDING_STATUS = [
   { v: "open", l: "Aberto", c: "#334155" },
   { v: "confirmed", l: "Confirmado", c: "#b45309" },
-  { v: "in_progress", l: tr("Em correção"), c: "#1c476b" },
+  { v: "in_progress", l: tr("Em correção"), c: "#475569" },
   { v: "fixed", l: "Corrigido", c: "#15803d" },
   { v: "accepted", l: tr("Risco aceito"), c: "#6b7280" },
   { v: "false_positive", l: "Falso-positivo", c: "#475569" },
@@ -636,7 +636,7 @@ function ScopeEditor({ engagement, onSaved, onCancel }) {
 }
 
 const AGENT_KIND = {
-  recon: { l: tr("Reconhecimento"), bg: "#1c476b" },
+  recon: { l: tr("Reconhecimento"), bg: "#475569" },
   web: { l: "Web", bg: "#0f766e" },
   exploit: { l: tr("Exploração"), bg: "#7f1d1d" },
   validate: { l: tr("Validação"), bg: "#92600a" },
@@ -1136,14 +1136,14 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       <div className="head">
         <div>
           <h2>{engagement.name}
-            <span className="pill" style={{ background: "#1c476b", marginLeft: 8, fontSize: 11, verticalAlign: "middle" }}>
+            <span className="pill" style={{ background: "#475569", marginLeft: 8, fontSize: 11, verticalAlign: "middle" }}>
               {ENG_TYPE_LABEL[engagement.engagement_type] || tr("Análise de Vulnerabilidades")}
             </span>
             {engagement.allow_exploitation && (
               <span className="pill" style={{ background: "#7f1d1d", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>{tr("exploração habilitada")}</span>
             )}
             {engagement.auto_recon && (
-              <span className="pill" style={{ background: "#1c476b", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>{tr("recon auto")}</span>
+              <span className="pill" style={{ background: "#475569", marginLeft: 6, fontSize: 11, verticalAlign: "middle" }}>{tr("recon auto")}</span>
             )}
           </h2>
           <p className="muted">{engagement.client_name} · {engagement.scope.join(", ") || tr("sem escopo")}</p>
@@ -1178,7 +1178,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
               </td>
               <td className="muted" style={{ fontSize: 12 }}>
                 {scanTypeLabel(s.collectors)}
-                {s.auto_level > 0 && <span className="persist" style={{ background: "#1c476b", color: "#dbeafe", borderColor: "#1c476b" }}>{tr("auto")}</span>}
+                {s.auto_level > 0 && <span className="persist" style={{ background: "#475569", color: "#e5e7eb", borderColor: "#475569" }}>{tr("auto")}</span>}
                 <div style={{ fontSize: 10, opacity: 0.8 }}>{s.profile === "basic" ? tr("básico") : tr("completo")}</div>
               </td>
               <td>
