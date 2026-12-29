@@ -93,7 +93,10 @@ fallback para os coletores Python:
   - `bash scripts/teste.sh` — TESTE dos motores. Entra no container do backend
     (`docker compose exec`) e roda os binarios REAIS contra um alvo de teste, com
     progresso visual (barra + ✓/✗). Sugere alvo (scanme.nmap.org liberado pelo
-    nmap; example.com reservado). Flags: `--ip`, `--dom`, `--sim-perguntas`.
+    nmap; example.com reservado). SEMPRE mostra o comando exato de cada motor e
+    os achados reais (portas/subdominios/versoes) ou o erro real na falha.
+    Flags: `--ip`, `--dom`, `--sim-perguntas`, `-v`/`--log` (saida ao vivo,
+    linha a linha, para troubleshooting).
   - `bash scripts/manutencao.sh` — MANUTENCAO. Verifica/sobe os servicos (db,
     redis, api, worker, web), roda os health checks, e checa/corrige
     inconsistencias de banco (migracoes/init_db + achados). Correcoes que alteram

@@ -11,6 +11,10 @@
 #
 #  Uso:   bash scripts/teste.sh
 #         bash scripts/teste.sh --ip 1.2.3.4 --dom exemplo.com --sim-perguntas
+#         bash scripts/teste.sh -v        # modo LOG: mostra a saída ao vivo
+#
+#  Sempre mostra o COMANDO exato de cada motor. Com -v (--log), transmite a
+#  saída crua da ferramenta ao vivo, linha a linha — para troubleshooting.
 #
 #  AUTORIZAÇÃO: só aponte para alvos que você tem permissão de testar.
 #  O IP sugerido (scanme.nmap.org) é o host oficial de teste do nmap, liberado
@@ -28,12 +32,13 @@ fi
 CK="${GREEN}✓${NC}"; CX="${RED}✗${NC}"; CW="${YEL}!${NC}"
 
 # ----------------------------------------------------------------- argumentos ---
-TARGET_IP=""; TARGET_DOM=""; ASSUME_SUGGEST=0
+TARGET_IP=""; TARGET_DOM=""; ASSUME_SUGGEST=0; VERBOSE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --ip) TARGET_IP="${2:-}"; shift 2;;
     --dom) TARGET_DOM="${2:-}"; shift 2;;
     --sim-perguntas) ASSUME_SUGGEST=1; shift;;
+    -v|--log|--verbose) VERBOSE=1; shift;;
     -h|--help) grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "argumento desconhecido: $1"; exit 2;;
   esac
@@ -122,22 +127,49 @@ evid()    { printf "      ${GREY}%s${NC}\n" "$1"; }
 tailerr() { grep -vE '^[[:space:]]*$' "$1" | sed 's/\x1b\[[0-9;]*m//g' | tail -n 3 \
             | while IFS= read -r l; do evid "motivo: ${l:0:88}"; done; }
 
-# executa 1 passo com barra+spinner AO VIVO; delega a avaliação ao avaliador,
-# que imprime o resultado E as evidências reais encontradas.
+# hora atual (log passo a passo)
+ts() { date +%H:%M:%S; }
+
+# monta a linha do comando como roda DENTRO do container (copiável), colocando
+# aspas só nos argumentos com espaço.
+fmt_cmd() {
+  local out="" a
+  for a in "$@"; do
+    case "$a" in
+      *" "*|*"'"*) out+="'${a}' ";;
+      *) out+="$a ";;
+    esac
+  done
+  printf '%s' "${out% }"
+}
+
+# executa 1 passo. SEMPRE mostra o cabeçalho (hora + passo) e o COMANDO exato.
+# Modo padrão: barra/spinner ao vivo + resultado + evidências.
+# Modo log (-v): transmite a saída da ferramenta AO VIVO, linha a linha.
 run_step() { # rótulo  timeout  avaliador  cmd...
   local label="$1" to="$2" ev="$3"; shift 3
-  local out; out="$(mktemp)"
-  ( run_in "$to" "$@" >"$out" 2>&1 ) & local pid=$!
-  local frames='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏' i=0
-  while kill -0 "$pid" 2>/dev/null; do
-    i=$(( (i+1) % ${#frames} ))
-    printf "\r  %s ${BOLD}%d/%d${NC} ${CYAN}%s${NC} %s… " "$(bar)" "$((STEP+1))" "$TOTAL" "${frames:i:1}" "$label"
-    sleep 0.12
-  done
-  wait "$pid"; local rc=$?
+  local idx=$((STEP+1)) t0=$SECONDS
+  printf "\n  ${BOLD}▸ %d/%d${NC} %s ${DIM}[%s]${NC}\n" "$idx" "$TOTAL" "$label" "$(ts)"
+  printf "    ${DIM}\$ %s${NC}\n" "$(fmt_cmd "$@")"
+  local out; out="$(mktemp)" rc=0
+  if [ "$VERBOSE" -eq 1 ]; then
+    # log: saída crua ao vivo, indentada; rc vem do comando (não do sed).
+    run_in "$to" "$@" 2>&1 | tee "$out" | sed "s/^/      ${GREY}│ ${NC}/"
+    rc=${PIPESTATUS[0]}
+  else
+    ( run_in "$to" "$@" >"$out" 2>&1 ) & local pid=$!
+    local frames='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏' i=0
+    while kill -0 "$pid" 2>/dev/null; do
+      i=$(( (i+1) % ${#frames} ))
+      printf "\r    %s ${CYAN}%s${NC} executando… " "$(bar)" "${frames:i:1}"
+      sleep 0.12
+    done
+    wait "$pid"; rc=$?
+    printf "\r%*s\r" 70 ""          # limpa a linha transitória
+  fi
   STEP=$((STEP+1))
-  printf "\r%*s\r" 92 ""          # limpa a linha transitória da barra/spinner
   "$ev" "$label" "$out" "$rc"
+  printf "    ${DIM}saída=%s · %ss${NC}\n" "$rc" "$((SECONDS-t0))"
   rm -f "$out"
 }
 
@@ -215,6 +247,11 @@ ev_pyimp() { # import de lib Python (opcional)
 banner
 detect_runtime
 echo "  ${BOLD}Ambiente:${NC} ${MODE}"
+if [ "$VERBOSE" -eq 1 ]; then
+  echo "  ${GREY}Modo log: saída ao vivo de cada comando.${NC}"
+else
+  echo "  ${GREY}Dica: rode com ${BOLD}-v${NC}${GREY} para ver a saída ao vivo (modo log/troubleshooting).${NC}"
+fi
 if [ "$MODE" = "host (binários locais)" ]; then
   echo "  ${YEL}Aviso:${NC} Docker não detectado — testando binários do host (podem não existir)."
 fi
