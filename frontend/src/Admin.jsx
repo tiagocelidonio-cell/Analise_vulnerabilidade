@@ -594,12 +594,11 @@ function FunctionalTests() {
 }
 
 export default function Admin({ me, appMode }) {
-  const [grp, setGrp] = useState("acesso");
-  const [sec, setSec] = useState("users");
-  const curSec = SECTIONS.find((s) => s.k === sec) || SECTIONS[0];
-  // O "respiro" (breadcrumb) vem da SEÇÃO ativa, não do grupo expandido — assim
-  // o conteúdo continua rotulado mesmo com todos os grupos recolhidos.
-  const curGroup = GROUPS.find((g) => g.k === curSec.g) || GROUPS[0];
+  // Abre SEMPRE com tudo recolhido e nada selecionado — o admin escolhe.
+  const [grp, setGrp] = useState(null);
+  const [sec, setSec] = useState(null);
+  const curSec = sec ? SECTIONS.find((s) => s.k === sec) : null;
+  const curGroup = curSec ? GROUPS.find((g) => g.k === curSec.g) : null;
 
   function openGroup(g) {
     // Clicar no grupo já aberto RECOLHE (permite deixar tudo fechado).
@@ -647,9 +646,14 @@ export default function Admin({ me, appMode }) {
         </nav>
 
         <section className="admcontent">
-          <p className="muted" style={{ margin: "0 0 14px", fontSize: 13 }}>
-            <Icon name={curGroup.icon} size={13} style={{ verticalAlign: "-2px" }} /> {curGroup.label} <span style={{ opacity: .5 }}>›</span> <b>{curSec.label}</b>
-          </p>
+          {curSec && curGroup && (
+            <p className="muted" style={{ margin: "0 0 14px", fontSize: 13 }}>
+              <Icon name={curGroup.icon} size={13} style={{ verticalAlign: "-2px" }} /> {curGroup.label} <span style={{ opacity: .5 }}>›</span> <b>{curSec.label}</b>
+            </p>
+          )}
+          {!sec && (
+            <p className="muted" style={{ marginTop: 4 }}>{tr("Selecione uma seção no menu à esquerda.")}</p>
+          )}
           {sec === "users" && <Users me={me} appMode={appMode} />}
           {sec === "integrations" && <Integrations />}
           {sec === "cve" && <CveBase />}
