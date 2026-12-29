@@ -1142,7 +1142,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
       {tab === "rootcause" && <RootCause engagement={engagement} onOpen={(t) => setTab(t)} />}
       {tab === "topo" && <Topology engagement={engagement}
         onScanStarted={() => { setTab("ops"); refresh(); }} />}
-      {tab === "docs" && <Documents engagement={engagement} />}
+      {tab === "docs" && <Documents engagement={engagement} mode={mode} />}
       {tab === "ops" && (
       <>
       <div className="head">

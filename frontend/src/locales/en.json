@@ -1217,5 +1217,6 @@
 "Nova unidade de negócio — expandir menu": "New business unit — expand menu",
 "Peça para liberar estes IPs no firewall/WAF antes do teste. Evita que o alvo bloqueie o scanner.": "Ask to allow these IPs in the firewall/WAF before testing. Prevents the target from blocking the scanner.",
 "Nenhum CVE recente casou com as tecnologias detectadas desta unidade.": "No recent CVE matched the technologies detected for this unit.",
-"CVE(s) recente(s) afetam uma tecnologia desta unidade.": "recent CVE(s) affect a technology of this unit."
+"CVE(s) recente(s) afetam uma tecnologia desta unidade.": "recent CVE(s) affect a technology of this unit.",
+"Anexos e documentos de apoio — para auditoria e relatório. Opcionais.": "Attachments and supporting documents — for audit and reporting. Optional."
 }

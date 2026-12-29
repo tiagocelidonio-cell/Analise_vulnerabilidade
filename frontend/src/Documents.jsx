@@ -11,6 +11,11 @@ const KINDS = [
   { v: "prior_report", l: tr("Relatório anterior / contexto") },
   { v: "other", l: "Outro" },
 ];
+// Empresa: sem NDA/autorização de terceiro — só anexos de apoio.
+const KINDS_EMPRESA = [
+  { v: "prior_report", l: tr("Relatório anterior / contexto") },
+  { v: "other", l: "Outro" },
+];
 const KIND_LABEL = Object.fromEntries(KINDS.map((k) => [k.v, k.l]));
 
 function human(size) {
@@ -19,9 +24,11 @@ function human(size) {
   return `${(size / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export default function Documents({ engagement }) {
+export default function Documents({ engagement, mode }) {
+  const empresa = mode === "empresa";
+  const kindList = empresa ? KINDS_EMPRESA : KINDS;
   const [docs, setDocs] = useState(null);
-  const [kind, setKind] = useState("nda");
+  const [kind, setKind] = useState(empresa ? "other" : "nda");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const fileRef = useRef(null);
@@ -49,11 +56,14 @@ export default function Documents({ engagement }) {
   return (
     <div>
       <div className="head"><div>
-        <h2>{tr("Documentos do engagement")}</h2>
-        <p className="muted">{tr("NDA, autorização e anexos — para auditoria e relatório. Opcionais.")}</p>
+        <h2>{empresa ? tr("Documentos") : tr("Documentos do engagement")}</h2>
+        <p className="muted">{empresa
+          ? tr("Anexos e documentos de apoio — para auditoria e relatório. Opcionais.")
+          : tr("NDA, autorização e anexos — para auditoria e relatório. Opcionais.")}</p>
       </div></div>
 
-      {/* Checklist de governança */}
+      {/* Checklist de governança — NDA/autorização só fazem sentido na consultoria */}
+      {!empresa && (
       <div className="card">
         <h3>{tr("Governança")}</h3>
         <div className="row" style={{ gap: 16, flexWrap: "wrap" }}>
@@ -66,12 +76,13 @@ export default function Documents({ engagement }) {
           </span>
         </div>
       </div>
+      )}
 
       <div className="card">
         <h3>{tr("Enviar documento")}</h3>
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <select value={kind} onChange={(e) => setKind(e.target.value)} style={{ width: "auto" }}>
-            {KINDS.map((k) => <option key={k.v} value={k.v}>{k.l}</option>)}
+            {kindList.map((k) => <option key={k.v} value={k.v}>{k.l}</option>)}
           </select>
           <label className="btn" style={{ cursor: "pointer" }}>
             {busy ? tr("Enviando…") : tr("Selecionar arquivo (PDF, até 15 MB)")}
