@@ -233,7 +233,7 @@ function ReportConfig({ engagement, onClose }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHead">
           <h2 style={{ margin: 0 }}>{tr("Configurar relatório")}</h2>
-          <button className="btn" onClick={onClose}>✕</button>
+          <button className="iconbtn" onClick={onClose} aria-label={tr("Fechar")}><Icon name="close" size={18} /></button>
         </div>
         <label className="muted" style={{ fontSize: 12 }}>{tr("Severidade mínima a incluir")}</label>
         <select value={opt.min_sev} onChange={(e) => set("min_sev", e.target.value)}>

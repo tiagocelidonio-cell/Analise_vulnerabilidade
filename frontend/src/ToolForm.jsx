@@ -326,8 +326,8 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
     <div className="modalOverlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHead">
-          <h2 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}><Icon name={tool.icon} size={20} /> {tr(tool.name)}</h2>
-          <button className="btn" onClick={onClose}>✕</button>
+          <h2><span className="hicon"><Icon name={tool.icon} size={20} /></span> {tr(tool.name)}</h2>
+          <button className="iconbtn" onClick={onClose} aria-label={tr("Fechar")}><Icon name="close" size={18} /></button>
         </div>
         <p className="muted" style={{ marginBottom: 4 }}>{tool.desc}</p>
         {tool.doc && (
@@ -429,25 +429,27 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
               </div>
             ) : (
               <>
-                <label className="muted" style={{ fontSize: 12 }}>
-                  {hasCred ? tr("Alvo adicional (opcional)") : "Alvo(s)"}</label>
+                <label className="fieldlbl">
+                  {hasCred ? tr("Alvo adicional (opcional)") : tr("Alvo(s)")}</label>
                 <input autoFocus={!hasCred} value={target} onChange={(e) => setTarget(e.target.value)}
                   placeholder={mask.placeholder} />
-                <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+                <div className="fieldhint">
                   {hasCred ? tr("Opcional — o teste usa as superfícies selecionadas abaixo. Use este campo só para somar um alvo que não apareceu nos achados.") : mask.hint}</div>
               </>
             )}
 
             {hasProfiles ? (
               <>
-                <div className="row" style={{ gap: 18, marginTop: 12 }}>
-                  <span className="muted" style={{ fontSize: 13 }}>{tr("Profundidade:")}</span>
-                  <label className="check"><input type="radio" checked={scanType === "light"}
-                    onChange={() => setScanType("light")} /> {tr("Básico")}</label>
-                  <label className="check"><input type="radio" checked={scanType === "full"}
-                    onChange={() => setScanType("full")} /> {tr("Completo")}</label>
+                <div className="row" style={{ gap: 12, marginTop: 14 }}>
+                  <span className="fieldlbl" style={{ margin: 0 }}>{tr("Profundidade")}</span>
+                  <div className="seg">
+                    <button type="button" className={scanType === "light" ? "on" : ""}
+                      onClick={() => setScanType("light")}>{tr("Básico")}</button>
+                    <button type="button" className={scanType === "full" ? "on" : ""}
+                      onClick={() => setScanType("full")}>{tr("Completo")}</button>
+                  </div>
                 </div>
-                <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{modeText(tool, scanType)}</div>
+                <div className="fieldhint">{modeText(tool, scanType)}</div>
                 {isPortTool && (
                   <div style={{ marginTop: 10 }}>
                     <label className="muted" style={{ fontSize: 12 }}>{tr("Portas específicas (opcional — vazio usa o padrão acima)")}</label>
@@ -460,24 +462,27 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
 
             {/* O QUE SERÁ EXECUTADO — checklist de sub-passos (transparência). */}
             {stepMeta && toolSteps().length > 0 && (
-              <div className="info" style={{ marginTop: 12 }}>
-                <b>{tr("O que será executado")}</b> {tr("— desmarque o que não quiser rodar:")}
-                <ul className="checklist" style={{ marginTop: 6, listStyle: "none", paddingLeft: 0 }}>
-                  {toolSteps().map((s) => (
-                    <li key={s.key} style={{ display: "flex", alignItems: "flex-start", gap: 7, margin: "5px 0" }}>
-                      <input type="checkbox" checked={selSteps.has(s.key)}
-                        disabled={s.togglable === false}
-                        onChange={() => toggleStep(s.key)} style={{ marginTop: 3 }} />
-                      <span>
-                        {s.label}
-                        {s.togglable === false &&
-                          <span className="muted" style={{ fontSize: 11 }}> {tr("· sempre")}</span>}
-                        {s.desc && <div className="muted" style={{ fontSize: 11 }}>{s.desc}</div>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <span className="muted" style={{ fontSize: 11 }}>
+              <div className="optwrap">
+                <span className="fieldlbl">{tr("O que será executado")} <span style={{ fontWeight: 400 }}>{tr("— desmarque o que não quiser rodar")}</span></span>
+                <div className="optbox">
+                  {toolSteps().map((s) => {
+                    const locked = s.togglable === false;
+                    return (
+                      <label key={s.key} className={locked ? "opt locked" : "opt"}>
+                        <input type="checkbox" checked={locked ? true : selSteps.has(s.key)}
+                          disabled={locked} onChange={() => toggleStep(s.key)} />
+                        <span className="opt-main">
+                          <span className="opt-title">
+                            {s.label}
+                            {locked && <span className="lockpill"><Icon name="lock" size={10} /> {tr("sempre")}</span>}
+                          </span>
+                          {s.desc && <span className="opt-desc">{s.desc}</span>}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <span className="optfoot">
                   {tr("Passos marcados “sempre” são o núcleo da capacidade e não podem ser desligados.")}
                 </span>
               </div>
@@ -640,7 +645,8 @@ export default function ToolForm({ engagement, tool, onClose, onRan, onUpdated, 
         <div className="modalFoot">
           <button className="btn" onClick={onClose}>{tr("Cancelar")}</button>
           <button className="btn primary" disabled={busy} onClick={() => start(false)}>
-            {busy ? "Iniciando…" : (isExploit ? tr("▶ Executar validação") : tr("▶ Iniciar scan"))}
+            {busy ? <><span className="btnspin" /> {tr("Iniciando…")}</>
+                  : <><Icon name="play" size={15} /> {isExploit ? tr("Executar validação") : tr("Iniciar scan")}</>}
           </button>
         </div>
       </div>

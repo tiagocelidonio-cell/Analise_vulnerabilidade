@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import Icon from "./Icon.jsx";
 import { confirmDialog, alertDialog } from "./dialogs.jsx";
 
 // Biblioteca de credenciais para o ataque de credenciais (gated).
@@ -74,7 +75,7 @@ export default function Credentials() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modalHead">
               <h2 style={{ margin: 0 }}>{editing.id ? (editing.builtin ? tr("Lista pública") : tr("Editar lista")) : tr("Nova lista")}</h2>
-              <button className="btn" onClick={() => setEditing(null)}>✕</button>
+              <button className="iconbtn" onClick={() => setEditing(null)} aria-label={tr("Fechar")}><Icon name="close" size={18} /></button>
             </div>
             <div className="row">
               <input placeholder={tr("Nome")} value={editing.name} disabled={editing.builtin}

@@ -662,7 +662,7 @@ export default function Topology({ engagement, onScanStarted }) {
               )}
               <span className="muted" style={{ fontSize: 12 }}> · {sel.findings || 0} {tr("achado(s)")}</span>
             </div>
-            <button className="btn" style={{ padding: "2px 10px" }} onClick={() => setSel(null)}>✕</button>
+            <button className="iconbtn" onClick={() => setSel(null)} aria-label={tr("Fechar")}><Icon name="close" size={18} /></button>
           </div>
 
           {sel.comment && (

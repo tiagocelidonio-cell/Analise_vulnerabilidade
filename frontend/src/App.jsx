@@ -1503,7 +1503,7 @@ function EngagementView({ engagement, onDeleted, onUpdated, initialTab, mode }) 
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modalHead">
               <h2 style={{ margin: 0 }}>{tr("Escanear selecionados")}</h2>
-              <button className="btn" onClick={() => setPickOpen(false)}>✕</button>
+              <button className="iconbtn" onClick={() => setPickOpen(false)} aria-label={tr("Fechar")}><Icon name="close" size={18} /></button>
             </div>
             <p className="muted">{tr("Escolha a ferramenta:")}</p>
             <div className="toolGrid">
@@ -1764,7 +1764,7 @@ export default function App() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modalHead">
               <h2 style={{ margin: 0 }}>{tr("Ajuda")}</h2>
-              <button className="btn" onClick={() => setHelpOpen(false)}>✕</button>
+              <button className="iconbtn" onClick={() => setHelpOpen(false)} aria-label={tr("Fechar")}><Icon name="close" size={18} /></button>
             </div>
             <p className="muted">{branding.appName} {tr("— plataforma de análise de vulnerabilidades.")}</p>
             <ul style={{ fontSize: 13, lineHeight: 1.7, paddingLeft: 18 }}>

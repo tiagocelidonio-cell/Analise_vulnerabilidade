@@ -161,10 +161,13 @@ select { background: var(--bg); border: 1px solid var(--line); color: var(--text
 .modalOverlay { position: fixed; inset: 0; background: #000a; display: flex;
   align-items: flex-start; justify-content: center; padding: 6vh 16px; z-index: 50;
   overflow: auto; }
-.modal { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-  padding: 20px; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 6px; }
-.modalHead { display: flex; align-items: center; justify-content: space-between; }
-.modalFoot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;
+.modal { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 22px 24px; width: 100%; max-width: 580px; display: flex; flex-direction: column; gap: 3px;
+  box-shadow: 0 24px 64px -16px #000d, 0 2px 8px #0005; }
+.modalHead { display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 13px; margin-bottom: 9px; border-bottom: 1px solid var(--line); }
+.modalHead h2 { display: flex; align-items: center; gap: 11px; }
+.modalFoot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;
   border-top: 1px solid var(--line); padding-top: 14px; }
 
 /* Diálogos do sistema (confirm/prompt/alert) — dialogs.jsx */
@@ -682,3 +685,62 @@ textarea { resize: vertical; }
 /* Seletor na tela de login: canto superior direito */
 .loginLang { position: absolute; top: 18px; right: 20px; }
 .loginWrap { position: relative; }
+
+/* ============================================================
+   Modais de scan — refino visual (substitui o visual "amador")
+   ============================================================ */
+/* Checkboxes e radios nativos pintados no acento da marca */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent);
+  width: 15px; height: 15px; cursor: pointer; }
+
+/* Tile do ícone no cabeçalho do modal */
+.modalHead .hicon { width: 36px; height: 36px; border-radius: 9px; flex: 0 0 auto;
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg)); color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center; }
+.modalHead h2 .msub { display: block; }
+
+/* Botão-ícone (fechar, etc.) — some o "✕" cru */
+.iconbtn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--card); color: var(--muted); display: inline-flex; align-items: center;
+  justify-content: center; cursor: pointer; transition: all .12s ease; }
+.iconbtn:hover { color: var(--text); border-color: var(--accent); background: var(--bg); }
+
+/* Rótulo de campo e dica — consistência tipográfica no lugar de inline-styles */
+.fieldlbl { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .2px;
+  display: block; margin: 13px 0 5px; }
+.fieldhint { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+
+/* Controle segmentado (Básico / Completo) */
+.seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 9px; padding: 3px; gap: 3px; }
+.seg button { border: none; background: transparent; color: var(--muted); padding: 5px 16px;
+  border-radius: 7px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .12s ease; }
+.seg button:hover { color: var(--text); }
+.seg button.on { background: var(--accent); color: var(--accent-ink); }
+
+/* Lista de opções "O que será executado" — linhas clicáveis, não checklist cru */
+.optwrap { margin-top: 7px; }
+.optbox { border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+  overflow: hidden; }
+.opt { display: flex; gap: 11px; align-items: flex-start; padding: 10px 13px; cursor: pointer;
+  transition: background .1s ease; }
+.opt + .opt { border-top: 1px solid var(--line); }
+.opt:hover { background: var(--overlay-hover); }
+.opt input { margin-top: 2px; flex: 0 0 auto; }
+.opt.locked { cursor: default; }
+.opt.locked:hover { background: transparent; }
+.opt-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opt-title { font-size: 13px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.opt.locked .opt-title { color: var(--muted); }
+.opt-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.lockpill { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 700;
+  letter-spacing: .4px; text-transform: uppercase; color: var(--muted); background: var(--card);
+  border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+.lockpill svg { width: 10px; height: 10px; }
+.optfoot { font-size: 11px; color: var(--muted); margin-top: 7px; display: block; line-height: 1.4; }
+
+/* Spinner pequeno para o botão "Iniciando…" */
+.btnspin { width: 13px; height: 13px; border: 2px solid #ffffff55; border-top-color: #fff;
+  border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; }

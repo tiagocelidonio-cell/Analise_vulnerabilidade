@@ -72,8 +72,8 @@ export default function FichaTecnica({ tool, onClose }) {
     <div className="modalOverlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHead">
-          <h2 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}><Icon name={tool.icon} size={20} /> {tr(tool.name)}</h2>
-          <button className="btn" onClick={onClose}>✕</button>
+          <h2><span className="hicon"><Icon name={tool.icon} size={20} /></span> {tr(tool.name)}</h2>
+          <button className="iconbtn" onClick={onClose} aria-label={tr("Fechar")}><Icon name="close" size={18} /></button>
         </div>
         <FichaConteudo tool={tool} />
       </div>

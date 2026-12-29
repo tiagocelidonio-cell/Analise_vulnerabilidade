@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import Icon from "./Icon.jsx";
 
 // Modal de perfil: dados pessoais + troca de senha (qualquer usuário).
 export default function Profile({ user, onClose, onSaved }) {
@@ -39,7 +40,7 @@ export default function Profile({ user, onClose, onSaved }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHead">
           <h2 style={{ margin: 0 }}>{tr("Meu perfil")}</h2>
-          <button className="btn" onClick={onClose}>✕</button>
+          <button className="iconbtn" onClick={onClose} aria-label={tr("Fechar")}><Icon name="close" size={18} /></button>
         </div>
 
         <h3>{tr("Dados pessoais")}</h3>

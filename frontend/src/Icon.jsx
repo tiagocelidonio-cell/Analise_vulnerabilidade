@@ -32,7 +32,8 @@ const MAP = {
   eye: Eye, eyeoff: EyeOff, play: Play, pause: Pause, stop: CircleStop,
   zap: Zap, chart: BarChart3, expand: Maximize2, collapse: Minimize2,
   check: Check, refresh: RefreshCw, share: Share2, flask: FlaskConical,
-  mail: Mail, folder: Folder, ssh: Lock, globe: Globe,
+  mail: Mail, folder: Folder, ssh: Lock, globe: Globe, lock: Lock,
+  warn: TriangleAlert,
   // tipos de achado (TYPE_ICON)
   k_vuln: ShieldAlert, k_ports: Plug, k_web: Globe, k_tech: Cpu, k_assets: Boxes,
   k_emails: Mail, k_exposure: TriangleAlert, k_ot: Factory, k_leaks: Droplets,
