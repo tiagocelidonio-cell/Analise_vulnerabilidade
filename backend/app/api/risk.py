@@ -9,7 +9,7 @@ from app.auth import require_engagement_access
 from app.db import get_session
 from app.models import AssetValue, Engagement, Finding, PlatformConfig
 from app.risk import build_matrix
-from app.sla import acceptance_expired, due_at, sla_state
+from app.sla import acceptance_expired, due_for, sla_state
 
 router = APIRouter(tags=["risk"])
 
@@ -69,8 +69,8 @@ async def engagement_risk(
     accept_expired = 0
     for f in rows:
         st = f.status or "open"
-        # REQ-01: se reaberto, o prazo conta da reabertura, não da criação.
-        due = due_at(f.reopened_at or f.created_at, f.severity.value, policy)
+        # Prazo pela regra única (REQ-01: conta da reabertura quando houver).
+        due = due_for(f, policy)
         state = sla_state(due, st)
         if state == "overdue":
             sla_overdue += 1
@@ -91,8 +91,8 @@ async def engagement_risk(
             r["due"] = None
             r["sla_state"] = None
             continue
-        # REQ-01: prazo conta da reabertura quando houver.
-        due = due_at(f.reopened_at or f.created_at, f.severity.value, policy)
+        # Prazo pela regra única (conta da reabertura quando houver).
+        due = due_for(f, policy)
         # due COMPLETO (com hora) para o painel contar os dias igual à aba
         # Remediação (que usa data+hora); cortar com .date() desalinhava.
         r["due"] = due.isoformat() if due else None

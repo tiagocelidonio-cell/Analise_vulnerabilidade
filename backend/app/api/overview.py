@@ -15,7 +15,7 @@ from app.benchmark import build_benchmark, categorize
 from app.db import get_session
 from app.models import Engagement, Finding, PlatformConfig, User
 from app.risk import build_matrix, score_finding
-from app.sla import acceptance_expired, due_at, sla_state
+from app.sla import acceptance_expired, due_for, sla_state
 
 router = APIRouter(tags=["overview"])
 
@@ -149,7 +149,8 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
                 prog_unassigned += 1
         if st == "fixed" and f.fixed_at and f.created_at:
             prog_durations.append((f.fixed_at - f.created_at).total_seconds() / 86400.0)
-        state = sla_state(due_at(f.created_at, f.severity.value, policy), st)
+        # REQ-01: mesma regra do painel do cliente (conta da reabertura).
+        state = sla_state(due_for(f, policy), st)
         if state == "overdue":
             prog_sla_overdue += 1
         elif state == "soon":

@@ -43,6 +43,19 @@ def due_at(created_at: datetime | None, severity: str, policy: dict | None) -> d
     return created_at + timedelta(days=d)
 
 
+def due_for(finding, policy: dict | None) -> datetime | None:
+    """Prazo de correção de um Finding, pela MESMA regra em todo lugar.
+
+    REQ-01: quando o achado foi reaberto, o prazo conta da REABERTURA
+    (reopened_at); senão, da criação (created_at). Usado por risk.py (painel do
+    cliente) e overview.py (visão geral), para os dois nunca divergirem.
+    """
+    base = getattr(finding, "reopened_at", None) or getattr(finding, "created_at", None)
+    sev = getattr(finding, "severity", None)
+    sev = sev.value if hasattr(sev, "value") else sev
+    return due_at(base, sev, policy)
+
+
 def sla_state(due: datetime | None, status: str, now: datetime | None = None) -> str:
     """ok | soon | overdue | none. Só conta para achados em aberto."""
     if status not in OPEN_STATES or due is None:

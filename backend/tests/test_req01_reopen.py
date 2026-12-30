@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from app.findings_reopen import reopen_finding, should_reopen_on_regression
+from app.sla import due_for
 
 WHEN = datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)
 
@@ -61,6 +62,18 @@ def test_created_at_original_preservado():
     f.created_at = datetime(2025, 5, 1, tzinfo=timezone.utc)
     asyncio.run(reopen_finding(_FakeSession(), f, reason="regressao", when=WHEN))
     assert f.created_at == datetime(2025, 5, 1, tzinfo=timezone.utc)
+
+
+def test_due_for_conta_da_reabertura():
+    # fonte única do prazo: overview e painel usam due_for -> nunca divergem.
+    sev = SimpleNamespace(value="high")  # SLA high = 15 dias (padrão)
+    criado = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    reaberto = datetime(2026, 6, 1, tzinfo=timezone.utc)
+    f_novo = SimpleNamespace(severity=sev, created_at=criado, reopened_at=None)
+    f_reab = SimpleNamespace(severity=sev, created_at=criado, reopened_at=reaberto)
+    from datetime import timedelta
+    assert due_for(f_novo, None) == criado + timedelta(days=15)
+    assert due_for(f_reab, None) == reaberto + timedelta(days=15)  # conta da reabertura
 
 
 def test_reabrir_de_novo_incrementa():
