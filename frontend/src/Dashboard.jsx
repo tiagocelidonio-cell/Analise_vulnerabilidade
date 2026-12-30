@@ -488,6 +488,9 @@ export default function Dashboard({ engagement, mode }) {
                 <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>
                   {tr("Só varredura não-ofensiva. Exploração, teste de senhas e validação nunca entram.")}
                 </div>
+                <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+                  {tr("O monitoramento reavalia o escopo já autorizado; não procura ativos novos.")}
+                </div>
               </details>
               {!((mon.collectors && mon.collectors.length) && mon.interval_hours) && (
                 <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>

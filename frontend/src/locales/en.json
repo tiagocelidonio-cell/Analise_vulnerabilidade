@@ -1,5 +1,6 @@
 {
 "Escolha a frequência": "Choose the frequency",
+"O monitoramento reavalia o escopo já autorizado; não procura ativos novos.": "Monitoring re-evaluates the already-authorized scope; it does not look for new assets.",
 "Monitoramento pausado na atualização: faltava escolher o conteúdo.": "Monitoring paused during the update: content had not been chosen.",
 "Frequência anterior": "Previous frequency",
 "(só como referência).": "(for reference only).",
