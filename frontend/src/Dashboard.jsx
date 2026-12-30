@@ -15,16 +15,16 @@ function scoreColor(score) {
 }
 function scoreLabel(s) {
   if (s >= 20) return tr("Crítico");
-  if (s >= 15) return "Alto";
-  if (s >= 10) return "Elevado";
-  if (s >= 5) return "Moderado";
-  return "Baixo";
+  if (s >= 15) return tr("Alto");
+  if (s >= 10) return tr("Elevado");
+  if (s >= 5) return tr("Moderado");
+  return tr("Baixo");
 }
 const LEVELS = [
   { key: "critico", label: tr("Crítico"), color: "#7f1d1d" },
   { key: "alto", label: tr("Alto"), color: "#b91c1c" },
-  { key: "elevado", label: "Elevado", color: "#c2410c" },
-  { key: "moderado", label: "Moderado", color: "#a16207" },
+  { key: "elevado", label: tr("Elevado"), color: "#c2410c" },
+  { key: "moderado", label: tr("Moderado"), color: "#a16207" },
   { key: "baixo", label: tr("Baixo"), color: "#15803d" },
 ];
 // Ciclo de vida do achado (espelha FINDING_STATUS do App.jsx).
@@ -349,9 +349,9 @@ export default function Dashboard({ engagement, mode }) {
       <div className="dgrid">
         <Kpi label={tr("Score de risco")} value={data.avg_score} color={scoreColor(data.avg_score)}
           gauge={(data.avg_score / 25) * 100} tag={scoreLabel(data.avg_score)} tagColor={scoreColor(data.avg_score)} />
-        <Kpi label={tr("Achados abertos")} value={openCount} sub={`de ${data.total} no total`} />
+        <Kpi label={tr("Achados abertos")} value={openCount} sub={`${tr("de")} ${data.total} ${tr("no total")}`} />
         <Kpi label={tr("Crítico + alto")} value={critAlto} color={critAlto ? "#b91c1c" : undefined}
-          sub={data.total ? `${Math.round((critAlto / data.total) * 100)}% do total` : "—"} />
+          sub={data.total ? `${Math.round((critAlto / data.total) * 100)}% ${tr("do total")}` : "—"} />
         <Kpi label={tr("Explorados (KEV)")} value={data.kev_count} color={data.kev_count ? "#7f1d1d" : undefined}
           tag={data.kev_count ? tr("exploração ativa") : undefined} tagColor="#b91c1c" />
         <Kpi label="MTTR" value={mttr != null ? `${mttr}d` : "—"}
@@ -500,7 +500,7 @@ export default function Dashboard({ engagement, mode }) {
                 <tbody>
                   {surf.tech_map.map((c) => (
                     <tr key={c.category}>
-                      <td><b>{c.category}</b></td>
+                      <td><b>{tr(c.category)}</b></td>
                       <td>{c.items.map((i) => i.tech).slice(0, 8).join(", ")}{c.items.length > 8 ? "…" : ""}</td>
                       <td className="mono">{c.items.reduce((a, i) => Math.max(a, i.count), 0)}</td>
                     </tr>

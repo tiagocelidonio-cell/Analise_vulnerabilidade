@@ -113,9 +113,9 @@ export default function Overview({ mode, onReport }) {
       {/* Faixa de KPIs */}
       <div className="dgrid">
         <Kpi label={T.unitsShort} value={d.total_clients} />
-        <Kpi label="Achados" value={d.total_findings} />
+        <Kpi label={tr("Achados")} value={d.total_findings} />
         <Kpi label={tr("Crítico + alto")} value={critHigh} color={critHigh ? "#b91c1c" : undefined}
-          sub={d.total_findings ? `${Math.round((critHigh / d.total_findings) * 100)}% da base` : "—"} />
+          sub={d.total_findings ? `${Math.round((critHigh / d.total_findings) * 100)}% ${tr("da base")}` : "—"} />
         <Kpi label={tr("CVEs distintos")} value={cve.distinct} />
         <Kpi label={tr("KEV (expl. ativa)")} value={cve.kev} color={cve.kev ? "#7f1d1d" : undefined}
           sub={cve.kev ? tr("prioridade máxima") : tr("nenhum")} />
@@ -170,7 +170,7 @@ export default function Overview({ mode, onReport }) {
             : rel.matches.length === 0 ? (
               <p className="muted">
                 {tr("Nenhum CVE recente casou com as tecnologias detectadas")}
-                {rel.counts?.technologies ? ` — ${rel.counts.technologies} tecnologias mapeadas` : ""}.
+                {rel.counts?.technologies ? ` — ${rel.counts.technologies} ${tr("tecnologias mapeadas")}` : ""}.
                 {" "}{tr("Rode varreduras com")} <b>{tr("Tecnologias")}</b> {tr("e baixe a")} <b>{tr("base completa de CVEs")}</b> {tr("para ativar os alertas.")}
               </p>
             ) : (

@@ -73,7 +73,7 @@ const _CAT_RE_EN = [
   [/^Serviço\/porta exposto: (.+)$/, (m) => `Exposed service/port: ${m[1]}`],
 ];
 const _INS_RE_EN = [
-  [/^Vulnerabilidade mais comum: '(.+)' — presente em (\d+) (unidade\(s\)|cliente\(s\)) \((\d+)% da base\)\.$/,
+  [/^Vulnerabilidade mais comum: '(.+)' — presente em (\d+) (unidade\(s\)|cliente\(s\)) \((\d+(?:\.\d+)?)% da base\)\.$/,
     (m) => `Most common vulnerability: '${trDyn(m[1])}' — present in ${m[2]} ${m[3] === "unidade(s)" ? "unit(s)" : "client(s)"} (${m[4]}% of the base).`],
   [/^(\d+) achado\(s\) de severidade alta\/crítica na base\.$/,
     (m) => `${m[1]} finding(s) of high/critical severity in the base.`],

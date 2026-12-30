@@ -7,13 +7,13 @@ import { downloadXlsx } from "./xlsx.js";
 
 // Ciclo de vida (espelha FINDING_STATUS do App.jsx / do backend).
 const STATUS = [
-  { k: "open", l: "Aberto", c: "#c2410c" },
-  { k: "confirmed", l: "Confirmado", c: "#b91c1c" },
+  { k: "open", l: tr("Aberto"), c: "#c2410c" },
+  { k: "confirmed", l: tr("Confirmado"), c: "#b91c1c" },
   { k: "in_progress", l: tr("Em correção"), c: "#475569" },
-  { k: "mitigated", l: "Mitigado", c: "#0d9488" },
-  { k: "fixed", l: "Corrigido", c: "#15803d" },
+  { k: "mitigated", l: tr("Mitigado"), c: "#0d9488" },
+  { k: "fixed", l: tr("Corrigido"), c: "#15803d" },
   { k: "accepted", l: tr("Risco aceito"), c: "#6b7280" },
-  { k: "false_positive", l: "Falso-positivo", c: "#94a3b8" },
+  { k: "false_positive", l: tr("Falso-positivo"), c: "#94a3b8" },
 ];
 const ST = Object.fromEntries(STATUS.map((s) => [s.k, s]));
 const OPEN_STATES = ["open", "confirmed", "in_progress"];
