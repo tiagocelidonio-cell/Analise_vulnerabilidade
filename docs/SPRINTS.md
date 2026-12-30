@@ -26,7 +26,7 @@ Uma sprint termina quando todos os itens cumprem a definição de pronto, não p
 |---|---|---|
 | **Atual** | Painel e relatório apresentáveis | UI-16, UI-15, UI-14, UI-13, UI-17 |
 | **Confirmação** | Ter o "antes" registrado | Testador reproduz DEF-01 a DEF-09 no sistema completo e audita o roadmap |
-| **S1** | O número mostrado é verdadeiro | REQ-05, REQ-01, REQ-06, REQ-03, REQ-02, REQ-04 |
+| **S1** | O número mostrado é verdadeiro | REQ-05, REQ-01, REQ-06, REQ-03, REQ-02 com REQ-34, REQ-04 |
 | **S2** | A própria plataforma é segura | REQ-07, REQ-08, REQ-09 |
 | **S3** | Achado confiável e aviso na hora | REQ-27, REQ-13 |
 | **Portal** | Cliente acompanha sozinho, só leitura | REQ-28 (papel somente leitura), REQ-29 (portal) |
@@ -67,9 +67,11 @@ A sequência foi validada pelo PO em 30/12/2026.
     Entra no painel do cliente, com score na escala real até 25. Sem dado, o painel
     mostra "Sem informações"; é o caso da cobertura, que o EXPOZ ainda não calcula.
 12. **Diagnóstico conta como achado** no painel e no relatório, com o mesmo total nos
-    dois. A correção do relatório entra junto do REQ-02, na S1.
+    dois. A correção do relatório é o REQ-34, junto do REQ-02, na S1.
 13. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
     autorização de envio de código continua sendo dada por ele ao Desenvolvedor.
+14. **Documentos:** os que só registram decisões já tomadas pelo Tiago vão à `main` sem
+    nova pergunta, com aviso depois. Código e configuração exigem o OK dele.
 
 ## Andamento
 
