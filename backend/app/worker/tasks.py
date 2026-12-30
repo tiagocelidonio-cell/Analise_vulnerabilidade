@@ -42,7 +42,6 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
     Chamada ao fim de CADA etapa -> os achados sobem para o banco
     incrementalmente (nao mais so no fim do scan). Retorna (criados, parou)."""
     created = 0
-    total = max(len(facts), 1)
     for n, fact in enumerate(facts):
         if n % 20 == 0 and await halted():
             return created, True

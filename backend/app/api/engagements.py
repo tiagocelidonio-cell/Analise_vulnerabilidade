@@ -1,7 +1,7 @@
 """CRUD de Engagements — o centro de tudo. Multi-tenant por dono."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 

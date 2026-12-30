@@ -105,7 +105,6 @@ def build_plan(eng, findings: list) -> dict:
     has_subdomain = any_where(lambda f, d: f.service == "subdomain")
     has_protection = any_where(lambda f, d: d.get("kind") in ("protection", "protection_absent"))
     has_web_content = any_where(lambda f, d: d.get("source") in ("web_content", "content_discovery") or d.get("path"))
-    has_tech = any_where(lambda f, d: d.get("technologies"))
     has_screenshot = any_where(lambda f, d: f.service == "screenshot")
 
     web_hosts = sorted({f.target for f, d in data

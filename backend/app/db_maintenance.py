@@ -21,7 +21,7 @@ import asyncio
 
 from sqlalchemy import text
 
-from app.db import SessionLocal, engine, init_db
+from app.db import SessionLocal, init_db
 
 # Estados "ativos": um scan parado nesses estados, sem batimento recente, está
 # travado (worker morreu/reiniciou). Os demais são terminais.

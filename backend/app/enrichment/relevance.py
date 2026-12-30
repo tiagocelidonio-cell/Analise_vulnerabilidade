@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.surface import _TECH_CATEGORIES
 from app.enrichment.cve_import import _sev_from_cvss
-from app.models import CveRemediation, Finding
+from app.models import CveRemediation
 
 # Vocabulario de termos de produto (deriva das categorias de tecnologia).
 # Ordena do maior para o menor para casar o termo mais especifico primeiro.

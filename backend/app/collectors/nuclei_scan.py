@@ -9,7 +9,6 @@ Sem nuclei instalado, retorna vazio (os coletores web proprios continuam).
 """
 from __future__ import annotations
 
-import asyncio
 import contextlib
 import ipaddress
 import json

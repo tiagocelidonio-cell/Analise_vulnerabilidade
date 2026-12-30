@@ -30,7 +30,6 @@ import Overview from "./Overview.jsx";
 import ScanConsole from "./ScanConsole.jsx";
 import Admin from "./Admin.jsx";
 import Reports from "./Reports.jsx";
-import NetLookup from "./NetLookup.jsx";
 import Profile from "./Profile.jsx";
 import Login from "./Login.jsx";
 
@@ -1688,7 +1687,6 @@ export default function App() {
       <main className="main">
         {curView === "overview" && <Overview mode={appMode} onReport={() => { setView("reports"); setSelected(null); }} />}
         {curView === "reports" && <Reports me={user} mode={appMode} onBack={() => setView("overview")} />}
-        {curView === "netlookup" && <NetLookup />}
         {curView === "cycle" && isEmpresa && <Cycle mode={appMode} />}
         {curView === "cycle" && !isEmpresa && <Overview mode={appMode} onReport={() => { setView("reports"); setSelected(null); }} />}
         {curView === "admin" && isAdmin && <Admin me={user} appMode={appMode} />}

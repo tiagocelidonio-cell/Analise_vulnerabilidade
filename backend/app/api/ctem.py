@@ -1,7 +1,6 @@
 """CTEM contínuo: tendência de exposição, 'o que mudou' e re-scan agendado."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
