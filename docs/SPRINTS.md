@@ -61,8 +61,9 @@ A sequência foi validada pelo PO em 30/12/2026.
 9. **Chave mestra (REQ-09):** arquivo na VM, fora do banco, com cópia guardada pelo Tiago.
 10. **UI-13:** traduzir também as frases automáticas de análise. Os títulos de achado
     ficam em português por ora e são traduzidos no backend a partir da S3.
-11. **UI-17:** página única, executivo em cima e técnico embaixo. O Tiago aprova a
-    imagem antes do código.
+11. **UI-17:** página única, executivo em cima e técnico embaixo. Layout aprovado
+    com três ajustes: contagens coerentes entre topo, gráfico e matriz; eixo da matriz
+    junto dos quadros; menos espaço vazio no topo.
 12. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
     autorização de envio de código continua sendo dada por ele ao Desenvolvedor.
 
@@ -71,11 +72,8 @@ A sequência foi validada pelo PO em 30/12/2026.
 | Item | Situação em 30/12/2026 | Falta |
 |---|---|---|
 | Verificação web (`7293f93`) | Na `main`; validada pelo Testador no fluxo completo, sem Docker | Atualizar a VM |
-| UI-16 (`369ac1a`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
-| UI-15 (`331842c`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
-| UI-14 (`8f9faf8`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
-| UI-13 | Não começou | Testador concluir a lista de textos das telas restantes |
-| UI-17 | Direção escolhida: página única | Imagem do Desenvolvedor; aprovação do Tiago |
+| UI-16 (`4bef003`), UI-15 (`7b3aeca`), UI-14 (`ae4ae35`), UI-13 (`8651ba9`, `9ed4b72`) | Na branch `testes` | Veredito do Testador; OK do Tiago para a `main` |
+| UI-17 | Layout aprovado pelo Tiago com três ajustes | Código; envio à `testes`; teste |
 | DEF-01 a DEF-09 | Reproduzidos pelo PO, fora do sistema completo | Confirmação do Testador |
 
 ### Por que esta ordem
