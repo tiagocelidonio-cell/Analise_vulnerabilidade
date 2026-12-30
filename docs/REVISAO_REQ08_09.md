@@ -1,7 +1,10 @@
 # REQ-08 e REQ-09: revisão do plano pelo PO
 
 Revisão de 30/12/2026 sobre o plano do Desenvolvedor, conferida por leitura do código
-da `main` em `04d4848`. **Nenhum código antes de o Tiago aprovar.**
+da `main` em `04d4848`.
+
+**Aprovado pelo Tiago em 30/12/2026**, para programação na S2. Ele confirmou que relatórios
+abrem só pelo painel, sem link direto.
 
 **Parecer final:** o Desenvolvedor aceitou todos os ajustes A1 a A6 e B1 a B9 na versão 2
 do plano. O PO recomenda a aprovação. Aprovar o plano não autoriza mexer na VM: isso só

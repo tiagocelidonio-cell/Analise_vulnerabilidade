@@ -84,7 +84,7 @@ A sequência foi validada pelo PO em 30/12/2026.
 | DEF-07 | Falha de login sem registro: em execução. Exclusão total: no código | Correção na S2 |
 | DEF-01, 03, 04, 06 | Confirmados no código pelo Testador; executados pelo PO em ambiente isolado | Teste que falha antes da correção; S1 |
 | S1 | Em andamento | REQ-05 com o Desenvolvedor |
-| Plano de REQ-08/09 | Em revisão entre PO e Desenvolvedor | Aprovação do Tiago antes do código |
+| Plano de REQ-08/09 | Aprovado pelo Tiago; `docs/REVISAO_REQ08_09.md` | Código na S2; validação em cópia; OK próprio antes da VM |
 
 ### Por que esta ordem
 
@@ -94,10 +94,10 @@ A sequência foi validada pelo PO em 30/12/2026.
 - **REQ-02 depois de REQ-01, 03 e 06.** A tendência só fica certa quando os status
   estão certos.
 - **REQ-07 antes do REQ-08.** O bloqueio de login precisa nascer auditado.
-- **REQ-09 fecha a S2.** Mexe nas chaves de integração, que não podem ser perdidas.
-- **REQ-08 e REQ-09 só começam com plano aprovado:** migração, recuperação de acesso
-  e volta à versão anterior. O PO revisa e o Tiago aprova. O Desenvolvedor escreve o
-  plano durante a S1, para não parar a S2.
+- **Ordem da S2:** REQ-07, REQ-08 parte 1 (bloqueio, sessões e recuperação), REQ-09 e
+  REQ-08 parte 2 (segundo fator, que depende da chave mestra).
+- **O plano de REQ-08 e REQ-09 está aprovado para código, não para a VM.** Cifrar as
+  chaves lá exige validação em cópia do banco e outro OK do Tiago.
 - **Defeito que o Testador não reproduzir sai da sprint** e volta ao PO.
 - **REQ-13 depois da S1.** Alerta sobre status errado só espalha o erro.
 - **REQ-17 depois do REQ-01 e do REQ-03.** Fechar chamado exige reteste confiável.
