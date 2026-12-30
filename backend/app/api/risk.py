@@ -91,7 +91,9 @@ async def engagement_risk(
             r["sla_state"] = None
             continue
         due = due_at(f.created_at, f.severity.value, policy)
-        r["due"] = due.date().isoformat() if due else None
+        # due COMPLETO (com hora) para o painel contar os dias igual à aba
+        # Remediação (que usa data+hora); cortar com .date() desalinhava.
+        r["due"] = due.isoformat() if due else None
         r["sla_state"] = sla_state(due, f.status or "open")
 
     data["engagement"] = {

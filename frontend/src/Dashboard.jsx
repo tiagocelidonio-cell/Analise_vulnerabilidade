@@ -27,18 +27,23 @@ const LEVELS = [
   { key: "moderado", label: tr("Moderado"), color: "#a16207" },
   { key: "baixo", label: tr("Baixo"), color: "#15803d" },
 ];
-// Formata o prazo de SLA de um item da fila. O estado (overdue/soon) vem do
-// backend (sla.py); aqui só traduzimos e contamos os dias para exibir.
+// Formata o prazo de SLA de um item da fila. O ESTADO (overdue/soon/none) vem do
+// backend (sla.py) e manda — o painel não redecide; só conta os dias para o
+// texto, com a MESMA conta da aba Remediação (Math.round sobre data+hora) e os
+// mesmos tokens de tradução. Sem prazo (fixed/false_positive => state "none"),
+// mostra "—".
 function slaCell(due, state) {
-  if (!due) return { text: "—", color: "var(--muted)" };
-  const d = new Date(due + "T00:00:00");
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const days = Math.round((d - today) / 86400000);
-  if (state === "overdue" || days < 0)
-    return { text: `${tr("vencido há")} ${Math.abs(days)}d`, color: "#b91c1c" };
+  if (!due || !state || state === "none") return { text: "—", color: "var(--muted)" };
+  const days = Math.round((new Date(due) - Date.now()) / 86400000);
+  if (state === "overdue")
+    return days >= 0
+      ? { text: tr("venceu hoje"), color: "#b91c1c" }
+      : { text: `${tr("vencido há")} ${-days}${tr("d")}`, color: "#b91c1c" };
   if (state === "soon")
-    return { text: `${tr("vence em")} ${days}d`, color: "#b45309" };
-  return { text: `${days}d ${tr("restantes")}`, color: "var(--muted)" };
+    return days <= 0
+      ? { text: tr("vence hoje"), color: "#b45309" }
+      : { text: `${tr("vence em")} ${days}${tr("d")}`, color: "#b45309" };
+  return { text: `${Math.max(0, days)}${tr("d restantes")}`, color: "var(--muted)" };
 }
 // Ciclo de vida do achado (espelha FINDING_STATUS do App.jsx).
 const STATUS = [
