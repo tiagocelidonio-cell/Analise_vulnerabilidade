@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { tr } from "./i18n.js";
+import { tr, trDyn } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
@@ -113,9 +113,9 @@ export default function Overview({ mode, onReport }) {
       {/* Faixa de KPIs */}
       <div className="dgrid">
         <Kpi label={T.unitsShort} value={d.total_clients} />
-        <Kpi label="Achados" value={d.total_findings} />
+        <Kpi label={tr("Achados")} value={d.total_findings} />
         <Kpi label={tr("Crítico + alto")} value={critHigh} color={critHigh ? "#b91c1c" : undefined}
-          sub={d.total_findings ? `${Math.round((critHigh / d.total_findings) * 100)}% da base` : "—"} />
+          sub={d.total_findings ? `${Math.round((critHigh / d.total_findings) * 100)}% ${tr("da base")}` : "—"} />
         <Kpi label={tr("CVEs distintos")} value={cve.distinct} />
         <Kpi label={tr("KEV (expl. ativa)")} value={cve.kev} color={cve.kev ? "#7f1d1d" : undefined}
           sub={cve.kev ? tr("prioridade máxima") : tr("nenhum")} />
@@ -127,7 +127,7 @@ export default function Overview({ mode, onReport }) {
       <CustomDashboard storageKey="overview" widgets={[
         { id: "insights", title: "Insights", wide: true, node: (
           d.insights.length > 0
-            ? d.insights.map((t, i) => <p key={i} style={{ margin: "5px 0", fontSize: 14 }}>• {t}</p>)
+            ? d.insights.map((t, i) => <p key={i} style={{ margin: "5px 0", fontSize: 14 }}>• {trDyn(t)}</p>)
             : <p className="muted">{tr("Sem insights ainda.")}</p>
         ) },
         { id: "sev", title: tr("Severidade na base"), node: (
@@ -170,7 +170,7 @@ export default function Overview({ mode, onReport }) {
             : rel.matches.length === 0 ? (
               <p className="muted">
                 {tr("Nenhum CVE recente casou com as tecnologias detectadas")}
-                {rel.counts?.technologies ? ` — ${rel.counts.technologies} tecnologias mapeadas` : ""}.
+                {rel.counts?.technologies ? ` — ${rel.counts.technologies} ${tr("tecnologias mapeadas")}` : ""}.
                 {" "}{tr("Rode varreduras com")} <b>{tr("Tecnologias")}</b> {tr("e baixe a")} <b>{tr("base completa de CVEs")}</b> {tr("para ativar os alertas.")}
               </p>
             ) : (
@@ -223,7 +223,7 @@ export default function Overview({ mode, onReport }) {
             <tbody>
               {d.benchmark.slice(0, 12).map((b, i) => (
                 <tr key={i}>
-                  <td><b>{b.category}</b>
+                  <td><b>{trDyn(b.category)}</b>
                     <div className="bartrack" style={{ marginTop: 4 }}>
                       <div className="barfill" style={{ width: `${(b.clients / maxBench) * 100}%`,
                         background: SEV_COLOR[b.worst_severity] || "#64748b" }} /></div>

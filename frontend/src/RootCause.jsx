@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { tr } from "./i18n.js";
+import { tr, trDyn } from "./i18n.js";
 import { api } from "./api.js";
 import { downloadXlsx } from "./xlsx.js";
 
@@ -67,7 +67,7 @@ export default function RootCause({ engagement, onOpen }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <span className="sevpill" style={{ background: g.kind === "cve" ? "#0d9488" : "#475569", fontSize: 10 }}>
                       {g.kind === "cve" ? tr("CVE") : tr("Categoria")}</span>
-                    <b style={{ fontSize: 14 }}>{g.label}</b>
+                    <b style={{ fontSize: 14 }}>{g.kind === "cve" ? g.label : trDyn(g.label)}</b>
                     <span className="sevpill" style={{ background: sv[1], fontSize: 10 }}>{sv[0]}</span>
                   </div>
                   <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{g.hint}</div>

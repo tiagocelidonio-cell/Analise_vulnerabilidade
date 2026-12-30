@@ -45,17 +45,17 @@ const ENGAGEMENT_TYPES = [
 ];
 const ENG_TYPE_LABEL = Object.fromEntries(ENGAGEMENT_TYPES.map((t) => [t.v, t.l]));
 const FINDING_STATUS = [
-  { v: "open", l: "Aberto", c: "#334155" },
-  { v: "confirmed", l: "Confirmado", c: "#b45309" },
+  { v: "open", l: tr("Aberto"), c: "#334155" },
+  { v: "confirmed", l: tr("Confirmado"), c: "#b45309" },
   { v: "in_progress", l: tr("Em correção"), c: "#475569" },
-  { v: "fixed", l: "Corrigido", c: "#15803d" },
+  { v: "fixed", l: tr("Corrigido"), c: "#15803d" },
   { v: "accepted", l: tr("Risco aceito"), c: "#6b7280" },
-  { v: "false_positive", l: "Falso-positivo", c: "#475569" },
+  { v: "false_positive", l: tr("Falso-positivo"), c: "#475569" },
 ];
 const FSTATUS = Object.fromEntries(FINDING_STATUS.map((s) => [s.v, s]));
 const STATUS_PT = {
   queued: tr("na fila"), running: tr("em andamento"), completed: tr("concluído"),
-  failed: tr("falhou"), cancelled: tr("cancelado"), paused: "pausado",
+  failed: tr("falhou"), cancelled: tr("cancelado"), paused: tr("pausado"),
 };
 const COLLECTOR_LABEL = {
   port_scan: tr("Descoberta de Portas"), http_probe: tr("Reconhecimento Web"),
