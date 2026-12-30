@@ -58,7 +58,8 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 **Programa, governança e entrega:**
 - **Ciclo de vida do achado**: aberto → confirmado → em correção → corrigido →
   aceito (risco) → falso-positivo, com reteste, responsável e SLA/MTTR.
-- **Exceções / aceite de risco** com validade e reativação automática.
+- **Exceções / aceite de risco** com validade; a reativação automática
+  ainda não funciona (REQ-06).
 - **Multi-modo**: **consultoria** (carteira de clientes, consultores) e **empresa**
   (unidades de negócio, tenant único) — vocabulário e governança adaptados.
 - **Validação SAFE/avançada** (não-destrutiva) em background.
@@ -69,7 +70,8 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
   panorama, programa, matriz, AEV, ranking, CVEs, insights) e **benchmarking**
   anonimizado (só consultoria); exportações CSV; dashboards customizáveis.
 - **Administração**: usuários/papéis, integrações/API keys, identidade visual,
-  fuso, base de CVE; **auditoria** imutável.
+  fuso, base de CVE; **auditoria** das alterações, ainda não
+  protegida contra exclusão (REQ-07).
 - **Operação**: deploy/backup/restore em um comando; EXPOZ auto-hospedado em VM.
 
 ---
@@ -163,14 +165,15 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 ### 🚧 Em andamento (fechar primeiro)
 - **Agente IA — encadeamento** 🟠
   - [x] Orquestrador fatia 1: planeja o próximo passo; operador aprova cada ação.
-  - [ ] Agentes especialistas (recon, web, credenciais, API) encadeados
-        pós-aprovação, no escopo, não-destrutivos, com evidência.
+  - [ ] **REQ-30** Agentes especialistas (recon, web, credenciais, API) encadeados
+        pós-aprovação, no escopo, não-destrutivos, com evidência. Depois da S6.
   - [ ] Narrativa automática da cadeia de ataque (sempre o caminho *provado*).
 - **Serviço/CTEM — vender como serviço contínuo** 🟢
   - [ ] **Modo contínuo**: re-scan agendado por engagement, tendência de exposição
         no tempo, diffs de achados ("o que mudou desde o último ciclo").
-  - [ ] **Portal do cliente** (read-only): acompanha achados, risco, status e
-        reteste — o entregável de assinatura.
+  - [ ] **REQ-28 e REQ-29 Portal do cliente** (read-only): acompanha achados, risco,
+        status e reteste — o entregável de assinatura. Depois da S3. Critérios em
+        `docs/REQUISITOS_PORTAL_AGENTES.md`.
   - [ ] Proposta/SOW e catálogo de serviços (one-shot vs contínuo).
   - [ ] SLAs e alertas: achado crítico novo → notifica; reteste sob demanda.
 - **Threat Intelligence — feed e alertas**
