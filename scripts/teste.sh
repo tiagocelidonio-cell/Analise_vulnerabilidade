@@ -250,19 +250,24 @@ ev_nuclei() { # mostra os achados OU o erro real do motor
   emit ok "$label" "motor OK; 0 achado no alvo de teste"
   evid "diagnóstico: ALVO — motor funcionando; este alvo não casou nenhum template."
 }
-ev_searchsploit() { # base de exploits (opcional)
+ev_searchsploit() { # AUTOTESTE da base local de exploits (não é sobre o alvo!)
   local label="$1" f="$2" rc="$3"
   if [ "$rc" -ne 0 ] && ! grep -qE '\|' "$f"; then emit warn "$label" "base não respondeu (opcional)"; tailerr "$f"; return; fi
   local rows; rows=$(sed 's/\x1b\[[0-9;]*m//g' "$f" | grep -E '\|' | grep -viE 'Exploit Title|Shellcode|^[[:space:]]*-+')
   local n; n=$(printf '%s' "$rows" | grep -c .)
-  emit ok "$label" "base respondeu; ${n} exploit(s) na consulta de amostra"
-  [ "${n:-0}" -gt 0 ] && printf '%s\n' "$rows" | head -3 | sed 's/[[:space:]]*|[[:space:]]*/  |  /' | cut -c1-80 \
+  emit ok "$label" "base LOCAL respondeu (${n} itens para o termo fixo 'nginx')"
+  evid "autoteste: consulta FIXA 'nginx' só para provar que a base responde — NÃO é uma busca sobre ${TARGET_DOM}."
+  [ "${n:-0}" -gt 0 ] && printf '%s\n' "$rows" | head -2 | sed 's/[[:space:]]*|[[:space:]]*/  |  /' | cut -c1-80 \
     | while IFS= read -r l; do evid "$l"; done
 }
 ev_shot() { # valida o PNG real (bytes) e mostra o erro se falhar
   local label="$1" f="$2" rc="$3"
   local bytes; bytes=$(grep -oE 'BYTES:[0-9]+' "$f" | head -1 | cut -d: -f2)
-  if [ "${bytes:-0}" -gt 100 ]; then emit ok "$label" "imagem gerada (${bytes} bytes)"; return; fi
+  if [ "${bytes:-0}" -gt 100 ]; then
+    emit ok "$label" "imagem gerada (${bytes} bytes)"
+    evid "ABRA para conferir: backend/.teste_screenshot.png (na raiz do projeto)"
+    return
+  fi
   emit warn "$label" "não gerou a imagem (opcional) — motivo abaixo"
   sed -n '/^ERR:/,$p' "$f" | grep -vE '^ERR:[[:space:]]*$|^[[:space:]]*$' | sed 's/\x1b\[[0-9;]*m//g' \
     | tail -3 | while IFS= read -r l; do evid "motivo: ${l:0:88}"; done
@@ -323,10 +328,10 @@ run_step "Enumeração (2ª fonte, passiva)" 150 ev_amass \
   amass enum -passive -d "$TARGET_DOM" -timeout 1
 run_step "Verificação por templates"     150 ev_nuclei \
   nuclei -u "http://$TARGET_DOM" -silent -nc -duc -timeout 5 -rl 10 -tags tech
-run_step "Exploits públicos por CVE"      40 ev_searchsploit \
+run_step "Base de exploits (autoteste)"   40 ev_searchsploit \
   searchsploit nginx
 run_step "Captura de tela"                90 ev_shot \
-  sh -lc "chromium --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --screenshot=/tmp/_mnt_shot.png 'http://$TARGET_DOM' 2>/tmp/_mnt_err; echo BYTES:\$(wc -c </tmp/_mnt_shot.png 2>/dev/null || echo 0); echo ERR:; tail -4 /tmp/_mnt_err 2>/dev/null"
+  sh -lc "chromium --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --screenshot=/app/.teste_screenshot.png 'http://$TARGET_DOM' 2>/tmp/_mnt_err; echo BYTES:\$(wc -c </app/.teste_screenshot.png 2>/dev/null || echo 0); echo ERR:; tail -4 /tmp/_mnt_err 2>/dev/null"
 run_step "Suporte a SSH (credenciais)"    30 ev_pyimp \
   python -c "import asyncssh"
 run_step "Automação de navegador"         30 ev_pyimp \
