@@ -51,6 +51,16 @@ A sequência foi validada pelo PO em 30/12/2026.
 5. **Portal:** o achado só aparece depois de liberado pelo consultor; o cliente pode
    pedir reteste, que só avisa o consultor; acesso pela internet só com HTTPS e S2
    validada, até lá rede interna ou VPN.
+6. **Monitoramento (REQ-05):** configurável por cliente, conteúdo e frequência.
+   Exploração, teste de senhas e validação intrusiva nunca entram, em nenhuma opção.
+7. **Auditoria (REQ-07):** ninguém apaga registros com menos de 12 meses, e o admin
+   não pode desligá-la.
+8. **Login (REQ-08):** espera crescente e bloqueio de 30 minutos na 10ª falha seguida.
+   Segundo fator opcional para todos, inclusive admin.
+9. **Chave mestra (REQ-09):** arquivo na VM, fora do banco, com cópia guardada pelo Tiago.
+10. **UI-13:** traduzir também as frases automáticas de análise.
+11. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
+    autorização de envio de código continua sendo dada por ele ao Desenvolvedor.
 
 ## Andamento
 
