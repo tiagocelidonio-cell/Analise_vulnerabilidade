@@ -151,6 +151,8 @@ class FindingOut(BaseModel):
     mitigation: str | None = None
     fixed_at: datetime | None = None
     accepted_until: datetime | None = None
+    reopened_at: datetime | None = None
+    reopen_count: int = 0
     times_seen: int
     last_seen: datetime | None
     created_at: datetime

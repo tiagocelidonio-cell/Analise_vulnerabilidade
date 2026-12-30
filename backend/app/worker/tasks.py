@@ -21,8 +21,12 @@ from app.collectors import (
     STAGE_LABELS,
     STAGE_ORDER,
     WEB_PORTS,
-    sanitize_monitor_collectors,
     WEB_STAGES,
+    sanitize_monitor_collectors,
+)
+from app.findings_reopen import (
+    reopen_finding,
+    should_reopen_on_regression,
 )
 from app.collectors.steps import collector_enabled_steps
 from app.config import settings
@@ -212,6 +216,11 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
                 session.add(Evidence(
                     finding_id=existing.id, kind="screenshot",
                     content="data:image/png;base64," + shot))
+            # REQ-01: regressão. Achado CORRIGIDO que reaparece volta a 'aberto'
+            # (limpa fixed_at, conta a reabertura, auditoria, prazo recomeça).
+            # Falso-positivo, mitigado e aceite vigente NÃO reabrem.
+            if should_reopen_on_regression(existing.status):
+                await reopen_finding(session, existing, reason="regressao", when=now)
         else:
             finding = Finding(
                 engagement_id=eng.id, scan_id=scan.id,

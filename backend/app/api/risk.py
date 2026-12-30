@@ -69,7 +69,8 @@ async def engagement_risk(
     accept_expired = 0
     for f in rows:
         st = f.status or "open"
-        due = due_at(f.created_at, f.severity.value, policy)
+        # REQ-01: se reaberto, o prazo conta da reabertura, não da criação.
+        due = due_at(f.reopened_at or f.created_at, f.severity.value, policy)
         state = sla_state(due, st)
         if state == "overdue":
             sla_overdue += 1
@@ -90,7 +91,8 @@ async def engagement_risk(
             r["due"] = None
             r["sla_state"] = None
             continue
-        due = due_at(f.created_at, f.severity.value, policy)
+        # REQ-01: prazo conta da reabertura quando houver.
+        due = due_at(f.reopened_at or f.created_at, f.severity.value, policy)
         # due COMPLETO (com hora) para o painel contar os dias igual à aba
         # Remediação (que usa data+hora); cortar com .date() desalinhava.
         r["due"] = due.isoformat() if due else None

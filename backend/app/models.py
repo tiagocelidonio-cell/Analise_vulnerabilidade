@@ -209,6 +209,11 @@ class Finding(Base):
     mitigation: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Quando entrou em "fixed" -> permite calcular o MTTR (tempo de correcao).
     fixed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # REQ-01: quando o achado foi REABERTO (regressao ou aceite vencido). O prazo
+    # de SLA conta daqui; created_at (original) fica no historico. reopen_count =
+    # quantas vezes reabriu.
+    reopened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reopen_count: Mapped[int] = mapped_column(Integer, default=0)
     # Aceite de risco com expiracao (fluxo Gartner: exceção com revisão na data).
     accepted_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

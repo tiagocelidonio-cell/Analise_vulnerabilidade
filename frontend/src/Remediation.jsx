@@ -44,8 +44,10 @@ function slaDays(policy, sev) {
 }
 function dueFor(f, policy) {
   const d = slaDays(policy, f.severity);
-  if (!f.created_at || d <= 0) return null;
-  return new Date(new Date(f.created_at).getTime() + d * DAY);
+  // REQ-01: se o achado foi reaberto, o prazo conta da reabertura.
+  const base = f.reopened_at || f.created_at;
+  if (!base || d <= 0) return null;
+  return new Date(new Date(base).getTime() + d * DAY);
 }
 const daysUntil = (dt, now) => Math.round((dt - now) / DAY);
 function slaStateOf(f, policy, now) {
