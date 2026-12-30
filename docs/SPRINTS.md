@@ -78,13 +78,13 @@ A sequência foi validada pelo PO em 30/12/2026.
 | Item | Situação em 30/12/2026 | Falta |
 |---|---|---|
 | Verificação web (`7293f93`) | Na `main`; validada pelo Testador no fluxo completo, sem Docker | Atualizar a VM |
-| UI-16, UI-15, UI-14 | Aprovados pelo Testador; na `main` com OK do Tiago | Atualizar a VM |
-| UI-13 | Reprovado: textos em português no modo inglês | Correção do Desenvolvedor; novo teste |
-| UI-17 | Layout e dados definidos pelo Tiago | Código; envio à `testes`; teste |
+| Versão 0.2.0 | Fechada na `main` (`bfd3ce5`) com OK do Tiago: UI-13 a UI-17 | Atualizar a VM |
+| Acertos visuais do painel | Espaços vazios, anel do score sobre o título, vermelho apagado no tema escuro | Desenvolvedor, próxima versão |
 | DEF-02, 05, 08, 09 | Confirmados pelo Testador em execução, `main` em `8693a9d` | Correção na S1 e na S2 |
 | DEF-07 | Falha de login sem registro: em execução. Exclusão total: no código | Correção na S2 |
 | DEF-01, 03, 04, 06 | Confirmados no código pelo Testador; executados pelo PO em ambiente isolado | Teste que falha antes da correção; S1 |
-| S1 | Liberada | Desenvolvedor concluir o UI-17; começa pelo REQ-05 |
+| S1 | Em andamento | REQ-05 com o Desenvolvedor |
+| Plano de REQ-08/09 | Em revisão entre PO e Desenvolvedor | Aprovação do Tiago antes do código |
 
 ### Por que esta ordem
 
