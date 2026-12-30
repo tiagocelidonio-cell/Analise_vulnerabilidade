@@ -44,7 +44,7 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
   web, conteúdo exposto, OSINT (e-mails/domínios/IPs), tecnologias, screenshot,
   rede e proteções (DNS/CDN/WAF/DMARC/SPF/DNSSEC), vulnerabilidades (templates +
   CVE por versão), vazamentos, Google Dorks (API oficial).
-- **OT/ICS somente leitura**: Modbus, S7, BACnet, MQTT — inspeção passiva, nunca
+- **OT/ICS somente leitura**: Modbus, S7, BACnet, MQTT — leitura ativa de identidade, nunca
   escreve.
 - **Validação de Exposição (AEV) — concluída**: selo por achado
   (CONFIRMADO/EXPOSTO/MITIGADO/INFERIDO/INFORMATIVO), alcançabilidade, matriz
@@ -146,6 +146,20 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
   recentes", "relevantes para você" (cruzamento com tecnologias da carteira).
 - **Relatórios** — consolidado executivo, benchmarking anonimizado, por engagement.
 
+### 🔴 Confiabilidade e segurança da plataforma — P0 (depois dos UI-13 a UI-17)
+> Defeitos em recursos já existentes, reproduzidos pelo PO em ambiente isolado e
+> ainda a confirmar pelo Testador no sistema completo. Critérios de aceite em
+> `docs/MATRIZ_PO_NIST.xlsx`.
+- [ ] **REQ-01** Falha corrigida que reaparece volta a "aberto".
+- [ ] **REQ-02** Tendência conta só exposição aberta.
+- [ ] **REQ-03** Reteste com alvo fora do ar é "inconclusivo", nunca "corrigido".
+- [ ] **REQ-04** Certificado TLS vencido gera achado.
+- [ ] **REQ-05** Monitoramento com base própria, sem validação intrusiva.
+- [ ] **REQ-06** Aceite de risco vencido reabre sozinho.
+- [ ] **REQ-07** Auditoria protegida contra exclusão, com registro de login.
+- [ ] **REQ-08** Limite de tentativas no login e MFA.
+- [ ] **REQ-09** Chaves cifradas no banco, token fora da URL, CORS restrito.
+
 ### 🚧 Em andamento (fechar primeiro)
 - **Agente IA — encadeamento** 🟠
   - [x] Orquestrador fatia 1: planeja o próximo passo; operador aprova cada ação.
@@ -200,6 +214,17 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **Conformidade & evidências**: mapear hardening, patches, exceções e achados
       a ISO 27001 / PCI-DSS / NIST CSF / SOC 2 / HIPAA / **LGPD**; relatórios de
       auditoria prontos por controle.
+
+#### Onda Scan autenticado e qualidade do achado 🔑 (NOVA — antes do agente)
+> Entra no servidor com credencial, **somente leitura**, sem instalar nada.
+- [ ] **REQ-10 Scan autenticado**: Linux por SSH, depois Windows por WinRM. Lista
+      SO, pacotes e patches e correlaciona CVE. Base para SBOM, EOL e hardening.
+- [ ] **REQ-11 Fim de suporte (EOL/EOS)** a partir das versões detectadas.
+- [ ] **REQ-16 Inventário criptográfico**: protocolos, cifras, chaves e algoritmos
+      vulneráveis à computação quântica.
+- [ ] **REQ-27 Versão desconhecida não associa CVE**: mostra "versão não
+      identificada" e lista os CVEs possíveis à parte.
+- [ ] **REQ-23 Campanhas de remediação**: meta, prazo e progresso por equipe.
 
 #### Onda Agentes de Endpoint 🟤 (já prevista — o maior multiplicador)
 > Agentes **nos servidores e desktops** do cliente, monitorando vulnerabilidades
@@ -327,26 +352,27 @@ fases; cada fase entrega algo comercializável antes da próxima.
 9. **Nuvem ☁️** — CSPM/CIEM/CWPP/container/serverless. Trilha pesada, por último.
 10. **Orquestração robusta + MCP** — amarra tudo quando o número de módulos crescer.
 
-> **A grande decisão de produto:** priorizar **largura CTEM/enterprise** (acelerar
-> Fases B–C) ou **profundidade pentest/IA ofensiva** (subir a Fase D)? A planilha
-> puxa para largura; o histórico do EXPOZ puxa para profundidade. A Fase A serve
-> aos dois — por isso vem primeiro de qualquer forma.
+> **Decisão (30/12/2026):** depois dos P0, priorizar **largura CTEM/enterprise**:
+> código e dependências, alertas, integrações e conformidade. O scan autenticado
+> vem antes do agente de endpoint. Profundidade de pentest segue na Fase D.
 
 ### O que NÃO perseguir (custo alto, baixo encaixe)
 CAASM completo (ingestão de CMDB/MDM/EDR/AD), monitoramento passivo SPAN/TAP,
 tráfego east-west, mobile/MDM, AD/Entra ID **contínuo** (o pentest já cobre AD sob
 demanda). São features de mega-plataforma; fora do nosso modelo por ora.
 
+**Também fora (30/12/2026):** aplicar patch, mitigar no host e isolar máquinas. O
+EXPOZ nunca altera o host: recomenda a correção e, no futuro, abre chamado.
+
 ---
 
 ## Decisões em aberto (precisam da sua escolha)
 
-1. **Direção de produto:** acelerar **largura CTEM/enterprise** ou **profundidade
-   pentest/IA**? (define a ordem das Fases C e D)
+1. ✅ **Direção de produto:** largura CTEM/enterprise (30/12/2026).
 2. **Agente de endpoint:** construir o nosso ou integrar open-source (osquery/Wazuh)?
    Escopo inicial: só **servidores** ou já **desktops**?
-3. **Integrações primeiro:** quais conectores priorizar — **Jira**, **ServiceNow**,
-   **Slack/Teams**, **SIEM**? (começar pelo que seus clientes usam)
+3. ✅ **Integrações primeiro:** e-mail e webhook, depois Jira (30/12/2026).
+   Conformidade: NIST CSF 2.0, depois ISO 27001 e LGPD.
 4. **Nuvem:** começar por **AWS**, **Azure** ou **GCP**?
 5. **VPN:** WireGuard (simples) vs OpenVPN (compatível)? Sugiro os dois, WireGuard antes.
 6. **Exploração:** confirmo *operador-no-loop*, nada autônomo. OK?
