@@ -37,7 +37,7 @@ chaves legíveis: o comando avisa, sem apagar nada.
 
 ## C. Relatórios, painel e início do sistema
 
-- **Token fora da URL.** São sete links de relatório e o de documentos. Todos deixam de
+- **Token fora da URL.** São seis links de relatório e um de documentos. Todos deixam de
   levar o token, e a API passa a recusar `?token=`.
 - **Início do sistema.** Recusar o valor padrão do código **e** o do `.env.example`, que
   são diferentes. Não há hoje indicação de "produção", então a regra vale sempre. A
