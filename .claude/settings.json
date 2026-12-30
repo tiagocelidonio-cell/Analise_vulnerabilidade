@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push origin main:testes)",
+      "Bash(git push origin testes)"
+    ]
+  }
+}
