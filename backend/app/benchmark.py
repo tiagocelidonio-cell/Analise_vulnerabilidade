@@ -21,36 +21,36 @@ def categorize(title: str, service: str | None, cve_ids: list | None) -> str:
     if "zone transfer" in t or "axfr" in t:
         return "Zone transfer (AXFR) permitido"
     if "[confirmado]" in t:
-        return "Exposicao confirmada (validacao)"
+        return "Exposição confirmada (validação)"
     if "[dork]" in t:
         return "Lead OSINT (Google dork)"
     if "subdominio" in t:
-        return "Subdominio exposto"
+        return "Subdomínio exposto"
     if "certificado" in t or svc == "tls":
-        return "Certificado TLS (vencido/invalido)"
+        return "Certificado TLS (vencido/inválido)"
     if "directory listing" in t or "index.of" in t or "listing" in t:
         return "Directory listing habilitado"
     if ".git" in t or ".env" in t or "backup" in t or "arquivo sensivel" in t:
-        return "Arquivo/segredo sensivel exposto"
+        return "Arquivo/segredo sensível exposto"
     m = _HEADER_RE.search(title or "")
     if m or "hsts" in t:
         hdr = m.group(1).upper() if m else "HSTS"
         return f"Security header ausente ({hdr})"
     if "sql injection" in t or "sqli" in t:
-        return "SQL injection (indicio)"
+        return "SQL injection (indício)"
     if "xss" in t:
-        return "Cross-site scripting (indicio)"
+        return "Cross-site scripting (indício)"
     if "open redirect" in t:
         return "Open redirect"
     if "path traversal" in t or "lfi" in t:
         return "Path traversal / LFI"
     if cves:
-        return f"Servico vulneravel (CVE): {svc or 'desconhecido'}"
+        return f"Serviço vulnerável (CVE): {svc or 'desconhecido'}"
     if "aberta" in t or svc in (
         "ssh", "ftp", "telnet", "rdp", "smb", "mysql", "postgres", "redis",
         "mongodb", "http", "https",
     ):
-        return f"Servico/porta exposto: {svc or 'desconhecido'}"
+        return f"Serviço/porta exposto: {svc or 'desconhecido'}"
     return "Outros"
 
 

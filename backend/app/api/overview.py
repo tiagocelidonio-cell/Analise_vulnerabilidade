@@ -180,10 +180,10 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
             f"{top['clients']} {_un} ({top['prevalence']}% da base).")
     crit = severity_dist.get("critical", 0) + severity_dist.get("high", 0)
     if crit:
-        insights.append(f"{crit} achado(s) de severidade alta/critica na base.")
+        insights.append(f"{crit} achado(s) de severidade alta/crítica na base.")
     kev = sum(1 for f in findings if f.in_kev)
     if kev:
-        insights.append(f"{kev} achado(s) com exploracao ativa (KEV) — prioridade maxima.")
+        insights.append(f"{kev} achado(s) com exploração ativa (KEV) — prioridade máxima.")
 
     return {
         "total_clients": len(engagements),
