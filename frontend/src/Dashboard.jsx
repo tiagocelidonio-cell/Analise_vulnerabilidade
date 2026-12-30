@@ -373,7 +373,12 @@ export default function Dashboard({ engagement, mode }) {
       {/* Painéis de detalhe — personalizáveis (arraste/oculte, salvo no navegador) */}
       <CustomDashboard storageKey={`dash:${engagement.id}`} widgets={[
         { id: "nivel", title: tr("Distribuição por nível de risco"), node: (
-          <Donut byLevel={data.by_level} total={data.total} />
+          <>
+            <Donut byLevel={data.by_level} total={data.total} />
+            <p className="muted" style={{ fontSize: 11, margin: "8px 0 0" }}>
+              {tr("Nível de risco = probabilidade × impacto (Crítico/Alto/Elevado/Moderado/Baixo). Não é a severidade técnica da base.")}
+            </p>
+          </>
         ) },
         { id: "tophosts", title: tr("Top hosts por severidade"), wide: true, node: (
           topHosts.length === 0

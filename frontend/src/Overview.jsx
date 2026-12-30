@@ -131,7 +131,12 @@ export default function Overview({ mode, onReport }) {
             : <p className="muted">{tr("Sem insights ainda.")}</p>
         ) },
         { id: "sev", title: tr("Severidade na base"), node: (
-          <SevDonut dist={d.severity_dist} total={d.total_findings} />
+          <>
+            <SevDonut dist={d.severity_dist} total={d.total_findings} />
+            <p className="muted" style={{ fontSize: 11, margin: "8px 0 0" }}>
+              {tr("Severidade técnica dos achados (Crítico/Alto/Médio/Baixo/Info). Não é o nível de risco, que pesa probabilidade × impacto.")}
+            </p>
+          </>
         ) },
         { id: "topunits", title: T.topUnits, node: (
           <>
