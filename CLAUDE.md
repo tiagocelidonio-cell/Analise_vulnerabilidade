@@ -39,10 +39,13 @@ Seguir SEMPRE antes de pedir ao usuário para atualizar na VM dele.
   `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` em `app/db.py::init_db` (lista `_MIGRATIONS`).
 
 - **nuclei sem templates**: o scan (`nuclei_scan.py`) roda com
-  `-disable-update-check`, então os templates NÃO baixam em runtime — TÊM que vir
-  no BUILD. No Dockerfile usar `nuclei -update-templates` (SEM `-disable-update-check`,
-  que anula o download), com retry. Sintoma: `[FTL] ... no templates provided for
-  scan` e `web_vuln` vazio. Corrigir = `docker compose build --no-cache` com internet.
+  `-disable-update-check`, então os templates NÃO baixam em runtime. Sintoma:
+  `[FTL] ... no templates provided for scan` e `web_vuln` vazio. Correções (em
+  camadas): (1) o worker, no boot (`_startup` -> `_ensure_nuclei_templates`),
+  baixa os templates se faltarem — como `backend/` é montado por volume, basta
+  `git pull && docker compose restart worker` (SEM rebuild); (2) o Dockerfile já
+  baixa no build com `nuclei -update-templates` (SEM `-disable-update-check`, que
+  anula o download). NUNCA usar `-disable-update-check` junto do `-update-templates`.
 
 - **"Failed to fetch" no login** = problema de REDE/alcance frontend→API
   (ou API caída), NUNCA senha errada (essa daria "Credenciais inválidas").

@@ -224,10 +224,17 @@ ev_amass() { # 2ª fonte (opcional)
   local label="$1" f="$2" rc="$3"
   local subs; subs=$(grep -E '^[A-Za-z0-9._-]+\.[A-Za-z]{2,}$' "$f" | sort -u)
   local n; n=$(printf '%s' "$subs" | grep -c .)
-  if [ "$rc" -eq 124 ]; then emit warn "$label" "tempo limite (opcional) — a ferramenta iniciou"; diag "$rc" "$f"; return; fi
+  # Achou subdomínios é prova de que FUNCIONA, mesmo se o tempo cortou no fim.
+  if [ "${n:-0}" -gt 0 ]; then
+    if [ "$rc" -eq 124 ]; then emit ok "$label" "ferramenta OK — ${n} subdomínio(s) antes do limite de tempo"
+    else emit ok "$label" "${n} subdomínio(s) pela 2ª fonte"; fi
+    printf '%s\n' "$subs" | head -5 | while IFS= read -r l; do evid "$l"; done
+    [ "$rc" -eq 124 ] && evid "obs: fonte passiva é lenta; cortada pelo tempo, mas estava funcionando."
+    return
+  fi
+  if [ "$rc" -eq 124 ]; then emit warn "$label" "tempo limite (opcional) — iniciou, sem resultado no tempo"; diag "$rc" "$f"; return; fi
   if [ "$rc" -ne 0 ]; then emit warn "$label" "não concluiu (opcional)"; tailerr "$f"; diag "$rc" "$f"; return; fi
-  emit ok "$label" "${n} subdomínio(s) pela 2ª fonte"
-  [ "${n:-0}" -gt 0 ] && printf '%s\n' "$subs" | head -5 | while IFS= read -r l; do evid "$l"; done
+  emit ok "$label" "0 subdomínio pela 2ª fonte (alvo)"
 }
 ev_nuclei() { # mostra os achados OU o erro real do motor
   local label="$1" f="$2" rc="$3"
