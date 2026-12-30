@@ -159,8 +159,11 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-05** Monitoramento configurável por cliente, sem validação intrusiva.
 - [ ] **REQ-06** Aceite de risco vencido reabre sozinho.
 - [ ] **REQ-07** Auditoria protegida contra exclusão, com registro de login.
-- [ ] **REQ-08** Limite de tentativas no login e segundo fator opcional.
-- [ ] **REQ-09** Chaves cifradas no banco, token fora da URL, CORS restrito.
+- [ ] **REQ-08** Limite de tentativas no login (parte 1) e segundo fator opcional
+      (parte 2, depois do REQ-09).
+- [ ] **REQ-09** Chaves cifradas no banco, relatórios só pelo painel e sem token na URL,
+      CORS restrito.
+  Plano de REQ-08 e REQ-09 aprovado: `docs/REVISAO_REQ08_09.md`.
 
 **P1 junto do REQ-02:**
 - [ ] **REQ-34** Relatório por cliente conta diagnóstico como achado, com o mesmo
