@@ -440,6 +440,18 @@ textarea { resize: vertical; }
   padding: 0 5px; margin-left: 5px; border-radius: 4px; font-size: 10.5px; font-weight: 600; line-height: 1;
   vertical-align: middle; cursor: default; }
 .lchip sup { font-size: 8px; font-weight: 600; margin-left: 1px; top: -.4em; opacity: .8; }
+/* Cor dos chips por tom e por tema (UI-12 — contraste AA). Escuro (default pré-JS):
+   fundo sólido escuro + glifo claro -400 (6,3–11:1). Claro: tint 12% + glifo escuro. */
+.lchip.tone-info    { background: #17191c; color: #60a5fa; }
+.lchip.tone-persist { background: #17191c; color: #94a3b8; }
+.lchip.tone-danger  { background: #17191c; color: #f87171; }
+.lchip.tone-cve     { background: #17191c; color: #fbbf24; }
+.lchip.tone-mitig   { background: #17191c; color: #4ade80; }
+[data-theme="light"] .lchip.tone-info    { background: rgba(37,99,235,.12);  color: #1d4ed8; }
+[data-theme="light"] .lchip.tone-persist { background: rgba(71,85,105,.12);  color: #334155; }
+[data-theme="light"] .lchip.tone-danger  { background: rgba(220,38,38,.12);  color: #b91c1c; }
+[data-theme="light"] .lchip.tone-cve     { background: rgba(180,83,9,.12);   color: #92400e; }
+[data-theme="light"] .lchip.tone-mitig   { background: rgba(21,128,61,.12);  color: #166534; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px;
   padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .legtitle { font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase;

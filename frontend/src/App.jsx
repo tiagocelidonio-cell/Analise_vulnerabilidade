@@ -254,10 +254,17 @@ function findingType(f) {
 
 // Chips de uma letra para a coluna "Achado" + legenda embaixo da tabela.
 const EXPO_LETTER = { Confirmado: "C", Exposto: "E", Mitigado: "M", Inferido: "F", Informativo: "I" };
-// Chips tintados (minimalistas): fundo bem fraco na cor + letra na cor, peso leve.
+// A cor-base de cada chip vira um "tom" com contraste por tema (ver .lchip.tone-*
+// em styles.css): escuro = fundo sólido escuro + glifo claro; claro = tint + glifo
+// escuro. Passar a cor no inline reprovava AA no tema escuro (tint 12% sobre o card).
+const CHIP_TONE = {
+  "#2563eb": "info", "#475569": "persist", "#64748b": "persist",
+  "#b91c1c": "danger", "#dc2626": "danger", "#b45309": "cve", "#15803d": "mitig",
+};
+const chipTone = (c) => CHIP_TONE[(c || "").toLowerCase()] || "info";
 function Lchip({ l, c, count, title }) {
   return (
-    <span className="lchip" style={{ background: c + "1f", color: c }} title={title}>
+    <span className={`lchip tone-${chipTone(c)}`} title={title}>
       {l}{count != null && <sup>{count}</sup>}
     </span>
   );
@@ -289,7 +296,7 @@ function FindingsLegend() {
       <span className="legtitle">{tr("Legenda")}</span>
       {items.map((it) => (
         <span className="legitem" key={it.l + it.label}>
-          <span className="lchip" style={{ background: it.c + "1f", color: it.c }}>{it.l}</span>
+          <span className={`lchip tone-${chipTone(it.c)}`}>{it.l}</span>
           <span className="legtext">{it.label}</span>
         </span>
       ))}
