@@ -49,6 +49,46 @@ export function tr(s) {
   return s;
 }
 
+// trDyn("texto gerado no backend") — traduz rótulos/frases MONTADOS no backend
+// (categorias, insights) que não passam por tr(). No-op em PT; em EN usa um mapa
+// fechado + regras parametrizadas; sem casar, devolve o texto como está (nunca
+// quebra). Mantém intactos os valores interpolados (host, serviço, números).
+const _CAT_EN = {
+  "Zone transfer (AXFR) permitido": "Zone transfer (AXFR) allowed",
+  "Exposição confirmada (validação)": "Confirmed exposure (validation)",
+  "Lead OSINT (Google dork)": "OSINT lead (Google dork)",
+  "Subdomínio exposto": "Exposed subdomain",
+  "Certificado TLS (vencido/inválido)": "TLS certificate (expired/invalid)",
+  "Directory listing habilitado": "Directory listing enabled",
+  "Arquivo/segredo sensível exposto": "Exposed sensitive file/secret",
+  "SQL injection (indício)": "SQL injection (indication)",
+  "Cross-site scripting (indício)": "Cross-site scripting (indication)",
+  "Open redirect": "Open redirect",
+  "Path traversal / LFI": "Path traversal / LFI",
+  "Outros": "Other",
+};
+const _CAT_RE_EN = [
+  [/^Security header ausente \((.+)\)$/, (m) => `Security header missing (${m[1]})`],
+  [/^Serviço vulnerável \(CVE\): (.+)$/, (m) => `Vulnerable service (CVE): ${m[1]}`],
+  [/^Serviço\/porta exposto: (.+)$/, (m) => `Exposed service/port: ${m[1]}`],
+];
+const _INS_RE_EN = [
+  [/^Vulnerabilidade mais comum: '(.+)' — presente em (\d+) (unidade\(s\)|cliente\(s\)) \((\d+)% da base\)\.$/,
+    (m) => `Most common vulnerability: '${trDyn(m[1])}' — present in ${m[2]} ${m[3] === "unidade(s)" ? "unit(s)" : "client(s)"} (${m[4]}% of the base).`],
+  [/^(\d+) achado\(s\) de severidade alta\/crítica na base\.$/,
+    (m) => `${m[1]} finding(s) of high/critical severity in the base.`],
+  [/^(\d+) achado\(s\) com exploração ativa \(KEV\) — prioridade máxima\.$/,
+    (m) => `${m[1]} finding(s) with active exploitation (KEV) — top priority.`],
+];
+export function trDyn(s) {
+  if (lang !== "en" || s == null) return s;
+  const str = String(s);
+  if (_CAT_EN[str] !== undefined) return _CAT_EN[str];
+  for (const [re, fn] of _CAT_RE_EN) { const m = str.match(re); if (m) return fn(m); }
+  for (const [re, fn] of _INS_RE_EN) { const m = str.match(re); if (m) return fn(m); }
+  return str;
+}
+
 // t("chave", {var: valor}) — cai no português se faltar tradução, e na própria
 // chave se faltar nos dois (nunca quebra a tela).
 export function t(key, vars) {

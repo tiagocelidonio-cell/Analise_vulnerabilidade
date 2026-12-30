@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { tr } from "./i18n.js";
+import { tr, trDyn } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { fmtDateTime } from "./branding.js";
@@ -127,7 +127,7 @@ export default function Overview({ mode, onReport }) {
       <CustomDashboard storageKey="overview" widgets={[
         { id: "insights", title: "Insights", wide: true, node: (
           d.insights.length > 0
-            ? d.insights.map((t, i) => <p key={i} style={{ margin: "5px 0", fontSize: 14 }}>• {t}</p>)
+            ? d.insights.map((t, i) => <p key={i} style={{ margin: "5px 0", fontSize: 14 }}>• {trDyn(t)}</p>)
             : <p className="muted">{tr("Sem insights ainda.")}</p>
         ) },
         { id: "sev", title: tr("Severidade na base"), node: (
@@ -223,7 +223,7 @@ export default function Overview({ mode, onReport }) {
             <tbody>
               {d.benchmark.slice(0, 12).map((b, i) => (
                 <tr key={i}>
-                  <td><b>{b.category}</b>
+                  <td><b>{trDyn(b.category)}</b>
                     <div className="bartrack" style={{ marginTop: 4 }}>
                       <div className="barfill" style={{ width: `${(b.clients / maxBench) * 100}%`,
                         background: SEV_COLOR[b.worst_severity] || "#64748b" }} /></div>
