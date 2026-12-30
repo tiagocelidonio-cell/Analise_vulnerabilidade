@@ -34,7 +34,7 @@ Uma sprint termina quando todos os itens cumprem a definição de pronto, não p
 | **S5** | Conformidade e entrada de dados | REQ-18, REQ-15, REQ-14 |
 | **S6** | Ver o servidor por dentro, só leitura | REQ-10 |
 | **Agentes** | Aprofundar o Agente IA | REQ-30: agentes especialistas encadeados |
-| **Folga, a partir da S3** | Itens independentes | REQ-11, REQ-16 |
+| **Folga, a partir da S3** | Itens independentes | REQ-11, REQ-16, tradução dos títulos de achado no backend |
 
 Depois dessas etapas entram os P2, começando por REQ-17 (login corporativo e Jira).
 A sequência foi validada pelo PO em 30/12/2026.
@@ -59,7 +59,8 @@ A sequência foi validada pelo PO em 30/12/2026.
 8. **Login (REQ-08):** espera crescente e bloqueio de 30 minutos na 10ª falha seguida.
    Segundo fator opcional para todos, inclusive admin.
 9. **Chave mestra (REQ-09):** arquivo na VM, fora do banco, com cópia guardada pelo Tiago.
-10. **UI-13:** traduzir também as frases automáticas de análise.
+10. **UI-13:** traduzir também as frases automáticas de análise. Os títulos de achado
+    ficam em português por ora e são traduzidos no backend a partir da S3.
 11. **UI-17:** página única, executivo em cima e técnico embaixo. O Tiago aprova a
     imagem antes do código.
 12. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
