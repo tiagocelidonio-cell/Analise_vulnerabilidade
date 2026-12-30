@@ -66,7 +66,9 @@ A sequência foi validada pelo PO em 30/12/2026.
     junto dos quadros; menos espaço vazio no topo.
     Entra no painel do cliente, com score na escala real até 25. Sem dado, o painel
     mostra "Sem informações"; é o caso da cobertura, que o EXPOZ ainda não calcula.
-12. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
+12. **Diagnóstico conta como achado** no painel e no relatório, com o mesmo total nos
+    dois. A correção do relatório entra junto do REQ-02, na S1.
+13. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
     autorização de envio de código continua sendo dada por ele ao Desenvolvedor.
 
 ## Andamento
