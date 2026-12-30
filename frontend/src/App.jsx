@@ -661,15 +661,19 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
   const pendActions = allActions.filter((a) => !launched[a.id]);
   const doneActions = allActions.filter((a) => launched[a.id]);
   const agentPend = (ag) => (ag.action_ids || []).filter((id) => !launched[id]).length;
+  // Encadeamento: o PRÓXIMO passo recomendado é a 1ª ação pendente que pode rodar
+  // (não bloqueada por falta de autorização). O operador aprova passo a passo.
+  const nextId = pendActions.find((a) => !(a.gated && !engagement.allow_exploitation))?.id;
 
   function renderAction(a) {
     const k = AGENT_KIND[a.kind] || AGENT_KIND.recon;
     const locked = a.gated && !engagement.allow_exploitation;
     const agName = (plan.agents || []).find((x) => x.id === a.agent)?.nome;
     const ranAt = launched[a.id];
+    const isNext = a.id === nextId;
     return (
       <div className="card" key={a.id} style={{ opacity: locked ? 0.6 : ranAt ? 0.75 : 1,
-        borderLeft: ranAt ? "3px solid #0d9488" : undefined }}>
+        borderLeft: ranAt ? "3px solid #0d9488" : isNext ? "3px solid #0fdb2b" : undefined }}>
         <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={{ flex: 1 }}>
             <h3 style={{ margin: "0 0 4px" }}>
@@ -682,6 +686,10 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
               {ranAt && (
                 <span className="pill" style={{ background: "#0d9488", marginLeft: 6, fontSize: 11 }}>
                   <Icon name="check" size={11} /> {tr("disparada")} {agoLabel(ranAt)}</span>
+              )}
+              {isNext && !ranAt && (
+                <span className="pill" style={{ background: "#0fdb2b", color: "#000", marginLeft: 6, fontSize: 11, fontWeight: 600 }}>
+                  ▶ {tr("próximo passo")}</span>
               )}
             </h3>
             <p style={{ margin: "0 0 6px" }}>{a.reason}</p>
