@@ -829,30 +829,35 @@ async def cve_watchdog(ctx: dict) -> None:
 
 async def _ensure_nuclei_templates() -> None:
     """Garante templates do nuclei. O scan roda com -disable-update-check, entao
-    o nuclei NAO baixa templates sozinho em runtime; se a imagem veio sem eles,
-    o web_vuln falha com 'no templates provided'. Aqui, no boot, se faltarem,
-    baixa uma vez (SEM -disable-update-check, que anula o download). Roda em
-    segundo plano: nao bloqueia a subida do worker nem trava se faltar internet.
+    o nuclei NAO baixa templates sozinho em runtime; se a imagem/volume veio sem
+    eles, o web_vuln falha com 'no templates provided'. Aqui, no boot, se faltarem,
+    baixa por GIT CLONE.
+
+    NAO usar `nuclei -update-templates`: esse updater usa a API do GitHub e, sem
+    token, bate em rate-limit e falha em SILENCIO (grava o marcador de versao mas
+    nao baixa os .yaml). O git clone e o metodo confiavel. Roda em segundo plano:
+    nao bloqueia a subida do worker nem trava se faltar internet.
     """
     import os
     import shutil
 
-    if not shutil.which("nuclei"):
-        return
     home = os.path.expanduser("~")
-    for d in (os.path.join(home, "nuclei-templates"),
-              os.path.join(home, ".local", "nuclei-templates")):
+    dest = os.path.join(home, "nuclei-templates")
+    for d in (dest, os.path.join(home, ".local", "nuclei-templates")):
         try:
             if os.path.isdir(d) and next(os.scandir(d), None) is not None:
                 return  # ja tem templates
         except OSError:
             pass
+    if not shutil.which("git"):
+        return
     proc = None
     try:
         proc = await asyncio.create_subprocess_exec(
-            "nuclei", "-update-templates",
+            "git", "clone", "--depth", "1",
+            "https://github.com/projectdiscovery/nuclei-templates", dest,
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
-        await asyncio.wait_for(proc.communicate(), timeout=300)
+        await asyncio.wait_for(proc.communicate(), timeout=600)
     except Exception:  # noqa: BLE001  sem internet / timeout — segue sem travar
         if proc is not None:
             try:
