@@ -1,8 +1,8 @@
 # Requisitos: portal do cliente e agentes especialistas
 
 Escritos pelo PO em 30/12/2026. Portal depois da S3; agentes depois da S6.
-Pontos marcados com **[Tiago]** dependem de decisão e seguem a recomendação do PO
-até lá.
+O Tiago aprovou em 30/12/2026: achado visível só após liberação do consultor, pedido
+de reteste sem execução automática e acesso externo só com HTTPS e S2 validada.
 
 ## REQ-28 (P1): papel somente leitura
 
@@ -36,16 +36,15 @@ Critérios de aceite:
 3. Nunca expõe: notas internas, credenciais encontradas, listas de senhas, chaves,
    log de comandos, nome de ferramenta, outros clientes ou outros usuários. A API
    não envia esses campos; esconder na tela não basta.
-4. O achado só aparece depois de liberado pelo consultor. **[Tiago]**
+4. O achado só aparece depois de liberado pelo consultor.
 5. O cliente baixa o relatório executivo e o técnico já liberados.
 6. O cliente pode pedir reteste. O pedido avisa o consultor e não executa nada.
-   **[Tiago]**
 7. Falso-positivo não aparece. Risco aceito aparece com justificativa e validade.
 8. Português e inglês, celular e computador, com a marca configurada.
 
 Depende de: REQ-28, S1 completa e REQ-13 (aviso ao consultor).
 Fora desta entrega: comentário, edição de status, pagamento, abertura de chamado.
-Antes de abrir para fora da rede: HTTPS obrigatório e S2 validada. **[Tiago]**
+Antes de abrir para fora da rede: HTTPS obrigatório e S2 validada. Até lá, só rede interna ou VPN.
 NIST: CSF RS.CO-03, GV.OV-03; SP 800-53 AC-3, AC-6, SC-8.
 
 ## REQ-30 (P2): agentes especialistas encadeados
