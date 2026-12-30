@@ -156,10 +156,10 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-02** Tendência conta só exposição aberta.
 - [ ] **REQ-03** Reteste com alvo fora do ar é "inconclusivo", nunca "corrigido".
 - [ ] **REQ-04** Certificado TLS vencido gera achado.
-- [ ] **REQ-05** Monitoramento com base própria, sem validação intrusiva.
+- [ ] **REQ-05** Monitoramento configurável por cliente, sem validação intrusiva.
 - [ ] **REQ-06** Aceite de risco vencido reabre sozinho.
 - [ ] **REQ-07** Auditoria protegida contra exclusão, com registro de login.
-- [ ] **REQ-08** Limite de tentativas no login e MFA.
+- [ ] **REQ-08** Limite de tentativas no login e segundo fator opcional.
 - [ ] **REQ-09** Chaves cifradas no banco, token fora da URL, CORS restrito.
 
 ### 🚧 Em andamento (fechar primeiro)
