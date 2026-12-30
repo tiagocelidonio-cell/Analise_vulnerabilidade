@@ -21,6 +21,16 @@ O arquivo do passo 0 fica legível só para o administrador da VM, fora do repos
 pasta `backups/`. O Tiago copia e apaga da VM. Backups antigos e o `.env` ainda podem ter
 chaves legíveis: o comando avisa, sem apagar nada.
 
+**Se a chave mestra se perder:** repor a cópia guardada pelo Tiago. Sem a cópia, os
+valores cifrados não voltam: um comando na VM cria outra chave mestra, depois de
+confirmação, e as integrações são recadastradas a partir do arquivo do passo 0 ou do
+site de cada serviço. O login com senha não depende da chave mestra. Quem usa segundo
+fator entra pelo comando de recuperação. Esse caso também é testado.
+
+**Atualização sem passo escondido:** depois de atualizar, o sistema funciona como antes.
+Enquanto as chaves não estiverem cifradas, o painel mostra ao admin um aviso com o
+próximo passo.
+
 ## B. Ajustes no login
 
 | Nº | Lacuna no plano | Critério de aceite |
