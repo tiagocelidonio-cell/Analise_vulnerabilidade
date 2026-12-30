@@ -351,7 +351,7 @@ textarea { resize: vertical; }
 .prow:first-of-type { border-top: none; }
 .pl { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
 .pname { font-size: 13.5px; font-weight: 600; color: var(--text); }
-.reqpill { font-size: 9.5px; font-weight: 800; letter-spacing: .3px; color: #b45309;
+.reqpill { font-size: 9.5px; font-weight: 800; letter-spacing: .3px; color: var(--gate-hint);
   background: rgba(180, 83, 9, .12); border: 1px solid rgba(180, 83, 9, .35);
   border-radius: 4px; padding: 1px 6px; text-transform: uppercase; }
 .permi { position: relative; display: inline-flex; color: var(--muted); cursor: help; outline: none; }
