@@ -74,9 +74,10 @@ A sequência foi validada pelo PO em 30/12/2026.
 | Item | Situação em 30/12/2026 | Falta |
 |---|---|---|
 | Verificação web (`7293f93`) | Na `main`; validada pelo Testador no fluxo completo, sem Docker | Atualizar a VM |
-| UI-16 (`4bef003`), UI-15 (`7b3aeca`), UI-14 (`ae4ae35`), UI-13 (`8651ba9`, `9ed4b72`) | Na branch `testes` | Veredito do Testador; OK do Tiago para a `main` |
+| UI-16, UI-15, UI-14 | Aprovados pelo Testador; na `main` com OK do Tiago | Atualizar a VM |
+| UI-13 | Reprovado: textos em português no modo inglês | Correção do Desenvolvedor; novo teste |
 | UI-17 | Layout e dados definidos pelo Tiago | Código; envio à `testes`; teste |
-| DEF-01 a DEF-09 | Reproduzidos pelo PO, fora do sistema completo | Confirmação do Testador |
+| DEF-01 a DEF-09 | Confirmação antecipada pelo Tiago, sem esperar o UI-13 | Resultado do Testador |
 
 ### Por que esta ordem
 
