@@ -58,7 +58,8 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 **Programa, governança e entrega:**
 - **Ciclo de vida do achado**: aberto → confirmado → em correção → corrigido →
   aceito (risco) → falso-positivo, com reteste, responsável e SLA/MTTR.
-- **Exceções / aceite de risco** com validade e reativação automática.
+- **Exceções / aceite de risco** com validade; a reativação automática
+  ainda não funciona (REQ-06).
 - **Multi-modo**: **consultoria** (carteira de clientes, consultores) e **empresa**
   (unidades de negócio, tenant único) — vocabulário e governança adaptados.
 - **Validação SAFE/avançada** (não-destrutiva) em background.
@@ -69,7 +70,8 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
   panorama, programa, matriz, AEV, ranking, CVEs, insights) e **benchmarking**
   anonimizado (só consultoria); exportações CSV; dashboards customizáveis.
 - **Administração**: usuários/papéis, integrações/API keys, identidade visual,
-  fuso, base de CVE; **auditoria** imutável.
+  fuso, base de CVE; **auditoria** das alterações, ainda não
+  protegida contra exclusão (REQ-07).
 - **Operação**: deploy/backup/restore em um comando; EXPOZ auto-hospedado em VM.
 
 ---
