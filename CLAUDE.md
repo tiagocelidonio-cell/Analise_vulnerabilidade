@@ -40,12 +40,21 @@ Seguir SEMPRE antes de pedir ao usuário para atualizar na VM dele.
 
 - **nuclei sem templates**: o scan (`nuclei_scan.py`) roda com
   `-disable-update-check`, então os templates NÃO baixam em runtime. Sintoma:
-  `[FTL] ... no templates provided for scan` e `web_vuln` vazio. Correções (em
-  camadas): (1) o worker, no boot (`_startup` -> `_ensure_nuclei_templates`),
-  baixa os templates se faltarem — como `backend/` é montado por volume, basta
-  `git pull && docker compose restart worker` (SEM rebuild); (2) o Dockerfile já
-  baixa no build com `nuclei -update-templates` (SEM `-disable-update-check`, que
-  anula o download). NUNCA usar `-disable-update-check` junto do `-update-templates`.
+  `[FTL] ... no templates provided for scan` e `web_vuln` vazio. **CAUSA REAL já
+  vista em produção (VM do dono):** `nuclei -update-templates` usa a API do GitHub
+  e, SEM token, bate em rate-limit e FALHA EM SILÊNCIO — grava o marcador de versão
+  em `~/.config/nuclei/.templates-config.json` (`nuclei-templates-latest-version`)
+  mas NÃO baixa os `.yaml`. A pasta `~/nuclei-templates` fica vazia e o nuclei acha
+  que "já tem" (só avisa "outdated"), então nunca rebaixa. Diagnóstico: `find
+  ~/nuclei-templates -name '*.yaml' | wc -l` dá 0. **NUNCA usar `nuclei
+  -update-templates`** (nem no build nem no boot). Correções (em camadas, todas por
+  GIT CLONE — confiável, mesmo método do exploitdb): (1) o Dockerfile faz
+  `git clone --depth 1 .../nuclei-templates /root/nuclei-templates` no build; (2) o
+  worker, no boot (`_startup` -> `_ensure_nuclei_templates`), faz o mesmo git clone
+  se faltarem; (3) volume persistente `nuclei_templates:/root/nuclei-templates`
+  (compose) para não se perder em rebuild/recreate. Fix manual na VM, sem rebuild:
+  `docker compose exec worker git clone --depth 1
+  https://github.com/projectdiscovery/nuclei-templates /root/nuclei-templates`.
 
 - **"Failed to fetch" no login** = problema de REDE/alcance frontend→API
   (ou API caída), NUNCA senha errada (essa daria "Credenciais inválidas").

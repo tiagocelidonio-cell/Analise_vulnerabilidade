@@ -45,6 +45,8 @@ services:
       redis: { condition: service_healthy }
     volumes:
       - ./backend:/app
+      # Templates do nuclei persistidos (nao se perdem em rebuild/recreate).
+      - nuclei_templates:/root/nuclei-templates
     ports:
       - "8000:8000"
 
@@ -65,6 +67,8 @@ services:
       redis: { condition: service_healthy }
     volumes:
       - ./backend:/app
+      # Templates do nuclei persistidos (nao se perdem em rebuild/recreate).
+      - nuclei_templates:/root/nuclei-templates
 
   web:
     build: ./frontend
@@ -82,3 +86,4 @@ services:
 
 volumes:
   pgdata:
+  nuclei_templates:
