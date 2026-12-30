@@ -33,10 +33,10 @@ _CAT_HINT = {
     "Cross-site scripting": "Escapar a saída e aplicar uma política de CSP.",
     "Open redirect": "Validar/allowlist dos destinos de redirecionamento.",
     "Path traversal": "Normalizar e validar caminhos; negar acesso fora do diretório raiz.",
-    "Servico vulneravel": "Atualizar o serviço para uma versão sem a vulnerabilidade.",
-    "Servico/porta exposto": "Restringir a exposição (firewall/VPN) e desabilitar o serviço se não for necessário.",
+    "Serviço vulnerável": "Atualizar o serviço para uma versão sem a vulnerabilidade.",
+    "Serviço/porta exposto": "Restringir a exposição (firewall/VPN) e desabilitar o serviço se não for necessário.",
     "Zone transfer": "Restringir a transferência de zona (AXFR) aos secundários autorizados.",
-    "Subdominio exposto": "Revisar e desativar/segurar os subdomínios não necessários.",
+    "Subdomínio exposto": "Revisar e desativar/segurar os subdomínios não necessários.",
 }
 
 
