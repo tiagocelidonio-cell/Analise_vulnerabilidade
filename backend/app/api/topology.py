@@ -107,10 +107,14 @@ async def topology(
 
     nodes: dict[str, dict] = {}
     edges: set[tuple] = set()
-    # "Serviços" que são ARTEFATOS de coletor, não protocolos de rede: não devem
-    # virar o rótulo do nó de porta (ex.: screenshot é a captura de tela, não um
-    # serviço escutando na porta). Prefira sempre um protocolo real.
-    non_protocol = {"screenshot", "vuln", "subdomain"}
+    # "Serviços" que são ARTEFATOS de coletor/exploração, não protocolos de rede:
+    # não devem virar o rótulo do nó de porta (ex.: screenshot é a captura de tela;
+    # tech é o fingerprint de tecnologias; diag é diagnóstico). Prefira sempre um
+    # protocolo real (http/https/tls/dns/ot + o que o nmap descobrir: redis, ssh…).
+    non_protocol = {
+        "screenshot", "vuln", "subdomain", "tech", "diag", "osint", "leaks",
+        "host", "protection", "exploit", "content", "ai_exploit",
+    }
     proto_labeled: set[str] = set()
 
     def node(nid: str, ntype: str, sev: str | None = None):

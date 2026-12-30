@@ -596,7 +596,7 @@ export default function Topology({ engagement, onScanStarted }) {
           <button title={tr("Exportar PowerPoint editável (.pptx)")} onClick={exportPpt} disabled={busy === "ppt"}>
             {busy === "ppt" ? "…" : <><Icon name="chart" size={14} /> {tr("PPT")}</>}</button>
         </div>
-        {/* Legenda sobre a tela preta (canto inferior esquerdo). */}
+        {/* Legenda sobre a tela preta (canto superior esquerdo; barra no topo-direito). */}
         {data && data.nodes.length > 0 && (
           <div className="topoLegend">
             <div className="row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
