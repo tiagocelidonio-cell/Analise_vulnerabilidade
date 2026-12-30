@@ -29,11 +29,11 @@ Uma sprint termina quando todos os itens cumprem a definição de pronto, não p
 | **S1** | O número mostrado é verdadeiro | REQ-05, REQ-01, REQ-06, REQ-03, REQ-02, REQ-04 |
 | **S2** | A própria plataforma é segura | REQ-07, REQ-08, REQ-09 |
 | **S3** | Achado confiável e aviso na hora | REQ-27, REQ-13 |
-| **Portal** | Cliente acompanha sozinho, só leitura | Portal do cliente; requisito a escrever pelo PO |
+| **Portal** | Cliente acompanha sozinho, só leitura | REQ-28 (papel somente leitura), REQ-29 (portal) |
 | **S4** | Código e dependências | REQ-12: dependências, segredos e SBOM |
 | **S5** | Conformidade e entrada de dados | REQ-18, REQ-15, REQ-14 |
 | **S6** | Ver o servidor por dentro, só leitura | REQ-10 |
-| **Agentes** | Aprofundar o Agente IA | Agentes especialistas encadeados; requisito a escrever pelo PO |
+| **Agentes** | Aprofundar o Agente IA | REQ-30: agentes especialistas encadeados |
 | **Folga, a partir da S3** | Itens independentes | REQ-11, REQ-16 |
 
 Depois dessas etapas entram os P2, começando por REQ-17 (login corporativo e Jira).
