@@ -37,8 +37,8 @@ function slaCell(due, state) {
   const days = Math.round((new Date(due) - Date.now()) / 86400000);
   if (state === "overdue")
     return days >= 0
-      ? { text: tr("venceu hoje"), color: "#b91c1c" }
-      : { text: `${tr("vencido há")} ${-days}${tr("d")}`, color: "#b91c1c" };
+      ? { text: tr("venceu hoje"), color: "var(--danger)" }
+      : { text: `${tr("vencido há")} ${-days}${tr("d")}`, color: "var(--danger)" };
   if (state === "soon")
     return days <= 0
       ? { text: tr("vence hoje"), color: "#b45309" }
@@ -384,9 +384,9 @@ export default function Dashboard({ engagement, mode }) {
         <Kpi label={tr("Score de risco")} value={data.avg_score} color={scoreColor(data.avg_score)}
           gauge={(data.avg_score / 25) * 100} tag={scoreLabel(data.avg_score)} tagColor={scoreColor(data.avg_score)} />
         <Kpi label={tr("Achados abertos")} value={openCount} sub={`${tr("de")} ${data.total} ${tr("no total")}`} />
-        <Kpi label={tr("Crítico + alto")} value={critAlto} color={critAlto ? "#b91c1c" : undefined}
+        <Kpi label={tr("Crítico + alto")} value={critAlto} color={critAlto ? "var(--danger)" : undefined}
           sub={data.total ? `${Math.round((critAlto / data.total) * 100)}% ${tr("do total")}` : "—"} />
-        <Kpi label={tr("SLA vencido")} value={data.sla_overdue} color={data.sla_overdue ? "#b91c1c" : "#15803d"}
+        <Kpi label={tr("SLA vencido")} value={data.sla_overdue} color={data.sla_overdue ? "var(--danger)" : "#15803d"}
           sub={data.sla_soon ? `+${data.sla_soon} ${tr("vencendo em breve")}` : tr("nada vencendo")} />
         <Kpi label={tr("Explorados (KEV)")} value={data.kev_count} color={data.kev_count ? "#7f1d1d" : undefined}
           tag={data.kev_count ? tr("exploração ativa") : undefined} tagColor="#b91c1c" />

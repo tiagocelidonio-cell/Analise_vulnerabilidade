@@ -465,7 +465,9 @@ textarea { resize: vertical; }
 @media (max-width: 900px) { .dashGrid { grid-template-columns: 1fr; } }
 
 /* ---- Dashboard customizável (widgets arrastáveis) ---- */
-.wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+/* 'dense' deixa um cartão de 1 coluna preencher o vão deixado ao lado de um
+   cartão largo, para não sobrar metade vazia (ciclo de vida, CVEs). */
+.wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; grid-auto-flow: row dense; }
 @media (max-width: 900px) { .wgrid { grid-template-columns: 1fr; } }
 .widget { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px; min-width: 0; }
@@ -576,12 +578,15 @@ textarea { resize: vertical; }
 }
 
 /* ---------- Dashboard de risco (padrão de mercado) ---------- */
-.dgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+/* Faixa de indicadores do topo: 4 por linha (8 cartões = 4+4, sem a quebra 6+2). */
+.dgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .dgrid.surf { grid-template-columns: repeat(6, 1fr); }
 .kcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
   padding: 15px 15px 13px; position: relative; }
 .kcard .kl { font-size: 11px; font-weight: 700; letter-spacing: .4px; color: var(--muted);
   text-transform: uppercase; }
+/* Reserva espaço para o anel do score, para o título não encostar nele. */
+.kcard:has(.gauge) .kl { padding-right: 58px; }
 .kcard .kn { font-size: 28px; font-weight: 800; line-height: 1.1; margin-top: 7px;
   font-family: var(--heading-font, ui-monospace, monospace); }
 .kcard .ks { font-size: 12px; color: var(--muted); margin-top: 3px; }

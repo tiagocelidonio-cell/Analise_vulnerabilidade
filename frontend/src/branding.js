@@ -25,6 +25,8 @@ export const THEMES = {
     vars: {
       bg: "#1F2226", panel: "#272B30", card: "#2C3136", line: "#3A4047",
       text: "#EEF1F4", muted: "#9AA3AE", accent: "#2DB877", accent2: "#F3A02C",
+      // vermelho de alerta legível sobre fundo escuro (o #b91c1c fica apagado)
+      danger: "#F2706E",
       "accent-ink": "#06210f", "gate-hint": "#eab308",
       "overlay-bg": "#2C3136", "overlay-text": "#EEF1F4", "overlay-line": "#3A4047",
       "overlay-hover": "#353B42",
@@ -37,6 +39,7 @@ export const THEMES = {
     vars: {
       bg: "#F4F6F8", panel: "#FFFFFF", card: "#FFFFFF", line: "#E3E7EC",
       text: "#1F2733", muted: "#667085", accent: "#15A35B", accent2: "#F3A02C",
+      danger: "#b91c1c",
       "accent-ink": "#FFFFFF", "gate-hint": "#92600a",
       "overlay-bg": "#FFFFFF", "overlay-text": "#1F2733", "overlay-line": "#E3E7EC",
       "overlay-hover": "#EEF1F5",
