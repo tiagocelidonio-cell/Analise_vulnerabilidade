@@ -81,6 +81,19 @@ async def engagement_risk(
     data["sla_soon"] = sla_soon
     data["accept_expired"] = accept_expired
 
+    # Prazo de SLA por ITEM da fila (top_risks), pela MESMA regra (sla.py) —
+    # o painel só formata; a decisão de prazo/estado continua no backend.
+    by_id = {f.id: f for f in rows}
+    for r in data.get("top_risks", []):
+        f = by_id.get(r.get("id"))
+        if f is None:
+            r["due"] = None
+            r["sla_state"] = None
+            continue
+        due = due_at(f.created_at, f.severity.value, policy)
+        r["due"] = due.date().isoformat() if due else None
+        r["sla_state"] = sla_state(due, f.status or "open")
+
     data["engagement"] = {
         "id": eng.id, "name": eng.name, "client_name": eng.client_name,
         "business_value": getattr(eng, "business_value", "medium"),

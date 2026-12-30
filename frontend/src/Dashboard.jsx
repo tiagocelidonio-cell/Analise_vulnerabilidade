@@ -27,17 +27,32 @@ const LEVELS = [
   { key: "moderado", label: tr("Moderado"), color: "#a16207" },
   { key: "baixo", label: tr("Baixo"), color: "#15803d" },
 ];
+// Formata o prazo de SLA de um item da fila. O estado (overdue/soon) vem do
+// backend (sla.py); aqui só traduzimos e contamos os dias para exibir.
+function slaCell(due, state) {
+  if (!due) return { text: "—", color: "var(--muted)" };
+  const d = new Date(due + "T00:00:00");
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((d - today) / 86400000);
+  if (state === "overdue" || days < 0)
+    return { text: `${tr("vencido há")} ${Math.abs(days)}d`, color: "#b91c1c" };
+  if (state === "soon")
+    return { text: `${tr("vence em")} ${days}d`, color: "#b45309" };
+  return { text: `${days}d ${tr("restantes")}`, color: "var(--muted)" };
+}
 // Ciclo de vida do achado (espelha FINDING_STATUS do App.jsx).
 const STATUS = [
-  { k: "open", l: "Aberto", c: "#c2410c" },
-  { k: "confirmed", l: "Confirmado", c: "#b91c1c" },
+  { k: "open", l: tr("Aberto"), c: "#c2410c" },
+  { k: "confirmed", l: tr("Confirmado"), c: "#b91c1c" },
   { k: "in_progress", l: tr("Em correção"), c: "#475569" },
-  { k: "mitigated", l: "Mitigado", c: "#0d9488" },
-  { k: "fixed", l: "Corrigido", c: "#15803d" },
+  { k: "mitigated", l: tr("Mitigado"), c: "#0d9488" },
+  { k: "fixed", l: tr("Corrigido"), c: "#15803d" },
   { k: "accepted", l: tr("Risco aceito"), c: "#6b7280" },
-  { k: "false_positive", l: "Falso-positivo", c: "#94a3b8" },
+  { k: "false_positive", l: tr("Falso-positivo"), c: "#94a3b8" },
 ];
 const STATUS_MAP = Object.fromEntries(STATUS.map((s) => [s.k, s]));
+// nível de risco (backend manda a chave minúscula: critico/alto/...) -> rótulo traduzido
+const LEVEL_MAP = Object.fromEntries(LEVELS.map((l) => [l.key, l.label]));
 
 function RiskMatrix({ matrix }) {
   // matrix[prob-1][impact-1] = contagem. Probabilidade cresce para cima.
@@ -354,6 +369,8 @@ export default function Dashboard({ engagement, mode }) {
         <Kpi label={tr("Achados abertos")} value={openCount} sub={`${tr("de")} ${data.total} ${tr("no total")}`} />
         <Kpi label={tr("Crítico + alto")} value={critAlto} color={critAlto ? "#b91c1c" : undefined}
           sub={data.total ? `${Math.round((critAlto / data.total) * 100)}% ${tr("do total")}` : "—"} />
+        <Kpi label={tr("SLA vencido")} value={data.sla_overdue} color={data.sla_overdue ? "#b91c1c" : "#15803d"}
+          sub={data.sla_soon ? `+${data.sla_soon} ${tr("vencendo em breve")}` : tr("nada vencendo")} />
         <Kpi label={tr("Explorados (KEV)")} value={data.kev_count} color={data.kev_count ? "#7f1d1d" : undefined}
           tag={data.kev_count ? tr("exploração ativa") : undefined} tagColor="#b91c1c" />
         {/* Cobertura: sem cálculo real ainda — indicador fixo "Sem informações",
@@ -366,19 +383,19 @@ export default function Dashboard({ engagement, mode }) {
           sub={unassigned ? tr("atribuir dono") : tr("tudo atribuído")} />
       </div>
 
-      {(data.sla_overdue > 0 || data.accept_expired > 0) && (
+      {/* SLA agora é tile na faixa do topo; o aviso cobre só o aceite de risco a
+          revisar, para não repetir o mesmo número. */}
+      {data.accept_expired > 0 && (
         <div className="info" style={{ marginTop: 12, borderColor: "#fca5a5", background: "#fef2f2",
           display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
-          {data.sla_overdue > 0 && <span style={{ color: "#b91c1c", fontWeight: 700 }}>⏰ {data.sla_overdue} {tr("achado(s) com SLA vencido")}</span>}
-          {data.sla_soon > 0 && <span className="muted">· {data.sla_soon} {tr("vencendo em breve")}</span>}
-          {data.accept_expired > 0 && <span style={{ color: "#b45309", fontWeight: 700 }}>🔁 {data.accept_expired} {tr("aceite(s) de risco a revisar")}</span>}
+          <span style={{ color: "#b45309", fontWeight: 700 }}>🔁 {data.accept_expired} {tr("aceite(s) de risco a revisar")}</span>
           <span className="muted" style={{ fontSize: 12 }}>{tr("— veja a aba Remediação")}</span>
         </div>
       )}
 
       {/* Painéis de detalhe — personalizáveis (arraste/oculte, salvo no navegador) */}
       <CustomDashboard storageKey={`dash:${engagement.id}`}
-        defaultOrder={["nivel", "matriz", "fila", "ciclo", "tophosts", "topvulns", "tech", "surf", "cves", "tend"]}
+        defaultOrder={["nivel", "matriz", "fila", "ciclo", "tophosts", "tech", "tend", "topvulns", "surf", "cves"]}
         widgets={[
         { id: "nivel", title: tr("Distribuição por nível de risco"), node: (
           <>
@@ -462,12 +479,13 @@ export default function Dashboard({ engagement, mode }) {
             <table className="t">
               <thead><tr>
                 <th>#</th><th>{tr("Risco")}</th><th>{tr("Alvo")}</th><th>{tr("CVE")}</th><th>{tr("CVSS")}</th><th>{tr("EPSS")}</th>
-                <th>{tr("Explorado")}</th><th>{tr("Status")}</th><th>{tr("Nível")}</th>
+                <th>{tr("Explorado")}</th><th>{tr("Status")}</th><th>{tr("Nível")}</th><th>{tr("SLA / prazo")}</th>
               </tr></thead>
               <tbody>
                 {data.top_risks.slice(0, 10).map((r, idx) => {
                   const st = STATUS_MAP[r.status] || STATUS_MAP.open;
                   const cve = (r.cve_ids || [])[0];
+                  const sla = slaCell(r.due, r.sla_state);
                   return (
                     <tr key={r.id || idx}>
                       <td className="mono">{idx + 1}</td>
@@ -480,11 +498,12 @@ export default function Dashboard({ engagement, mode }) {
                       <td className="mono">{r.epss != null ? r.epss.toFixed(2) : "—"}</td>
                       <td>{r.in_kev ? <span className="kevb"><Icon name="zap" size={11} /> {tr("KEV")}</span> : <span className="muted">—</span>}</td>
                       <td><span className="sevpill" style={{ background: st.c }}>{st.l}</span></td>
-                      <td><span className="sevpill" style={{ background: scoreColor(r.score) }}>{r.level[0].toUpperCase() + r.level.slice(1)}</span></td>
+                      <td><span className="sevpill" style={{ background: scoreColor(r.score) }}>{LEVEL_MAP[r.level] || r.level}</span></td>
+                      <td style={{ color: sla.color, fontSize: 12, whiteSpace: "nowrap" }}>{sla.text}</td>
                     </tr>
                   );
                 })}
-                {data.top_risks.length === 0 && <tr><td colSpan={9} className="muted">{tr("Sem achados ainda.")}</td></tr>}
+                {data.top_risks.length === 0 && <tr><td colSpan={10} className="muted">{tr("Sem achados ainda.")}</td></tr>}
               </tbody>
             </table>
           </>
