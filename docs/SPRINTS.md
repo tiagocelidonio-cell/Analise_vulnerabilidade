@@ -64,6 +64,8 @@ A sequência foi validada pelo PO em 30/12/2026.
 11. **UI-17:** página única, executivo em cima e técnico embaixo. Layout aprovado
     com três ajustes: contagens coerentes entre topo, gráfico e matriz; eixo da matriz
     junto dos quadros; menos espaço vazio no topo.
+    Entra no painel do cliente, com score na escala real até 25. Sem dado, o painel
+    mostra "Sem informações"; é o caso da cobertura, que o EXPOZ ainda não calcula.
 12. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
     autorização de envio de código continua sendo dada por ele ao Desenvolvedor.
 
@@ -73,7 +75,7 @@ A sequência foi validada pelo PO em 30/12/2026.
 |---|---|---|
 | Verificação web (`7293f93`) | Na `main`; validada pelo Testador no fluxo completo, sem Docker | Atualizar a VM |
 | UI-16 (`4bef003`), UI-15 (`7b3aeca`), UI-14 (`ae4ae35`), UI-13 (`8651ba9`, `9ed4b72`) | Na branch `testes` | Veredito do Testador; OK do Tiago para a `main` |
-| UI-17 | Layout aprovado pelo Tiago com três ajustes | Código; envio à `testes`; teste |
+| UI-17 | Layout e dados definidos pelo Tiago | Código; envio à `testes`; teste |
 | DEF-01 a DEF-09 | Reproduzidos pelo PO, fora do sistema completo | Confirmação do Testador |
 
 ### Por que esta ordem
