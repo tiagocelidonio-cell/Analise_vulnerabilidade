@@ -162,6 +162,10 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-08** Limite de tentativas no login e segundo fator opcional.
 - [ ] **REQ-09** Chaves cifradas no banco, token fora da URL, CORS restrito.
 
+**P1 junto do REQ-02:**
+- [ ] **REQ-34** Relatório por cliente conta diagnóstico como achado, com o mesmo
+      total do painel.
+
 ### 🚧 Em andamento (fechar primeiro)
 - **Agente IA — encadeamento** 🟠
   - [x] Orquestrador fatia 1: planeja o próximo passo; operador aprova cada ação.
