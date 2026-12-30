@@ -165,6 +165,11 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
       CORS restrito.
   Plano de REQ-08 e REQ-09 aprovado: `docs/REVISAO_REQ08_09.md`.
 
+**Achados na auditoria da 0.2.0, também P0:**
+- [ ] **REQ-35** CVE por versão sem zero falso: o que não foi consultado aparece como
+      "não consultado", nunca como "sem CVE".
+- [ ] **REQ-36** Severidade reflete o CVE, com ou sem chave de IA.
+
 **P1 junto do REQ-02:**
 - [ ] **REQ-34** Relatório por cliente conta diagnóstico como achado, com o mesmo
       total do painel.
@@ -174,7 +179,7 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
   - [x] Orquestrador fatia 1: planeja o próximo passo; operador aprova cada ação.
   - [ ] **REQ-30** Agentes especialistas (recon, web, credenciais, API) encadeados
         pós-aprovação, no escopo, não-destrutivos, com evidência. Depois da S6.
-  - [ ] Narrativa automática da cadeia de ataque (sempre o caminho *provado*).
+  - [~] Narrativa automática da cadeia de ataque (sempre o caminho *provado*).
 - **Serviço/CTEM — vender como serviço contínuo** 🟢
   - [ ] **Modo contínuo**: re-scan agendado por engagement, tendência de exposição
         no tempo, diffs de achados ("o que mudou desde o último ciclo").
