@@ -3,8 +3,9 @@
 Revisão de 30/12/2026 sobre o plano do Desenvolvedor, conferida por leitura do código
 da `main` em `04d4848`. **Nenhum código antes de o Tiago aprovar.**
 
-**Parecer:** o plano segue as decisões do Tiago. Aprovar somente com os ajustes abaixo.
-Os itens A1 a A6 protegem as integrações e são obrigatórios.
+**Parecer final:** o Desenvolvedor aceitou todos os ajustes A1 a A6 e B1 a B9 na versão 2
+do plano. O PO recomenda a aprovação. Aprovar o plano não autoriza mexer na VM: isso só
+ocorre depois da validação em cópia (seção F) e de um OK próprio do Tiago.
 
 ## A. Ajustes para não perder as integrações
 
@@ -38,7 +39,7 @@ próximo passo.
 | B1 | "Sucesso zera tudo": com a senha certa, o segundo fator poderia ser tentado sem limite | O contador só zera depois do login completo. Código errado conta como falha |
 | B2 | A espera crescente não tem valores nem teste | Três falhas sem espera; da 4ª à 9ª, espera de 5, 10, 20, 40, 60 e 60 segundos; na 10ª, 30 minutos. Depois do bloqueio, a contagem recomeça |
 | B3 | Tentativas simultâneas podem furar o contador | 50 tentativas em paralelo não passam de 10 senhas avaliadas |
-| B4 | O bloqueio pode revelar quais e-mails existem | E-mail inexistente recebe a mesma resposta e o mesmo bloqueio. Maiúsculas e minúsculas contam como o mesmo e-mail |
+| B4 | O bloqueio pode revelar quais e-mails existem | E-mail inexistente recebe a mesma resposta e o mesmo bloqueio. Maiúsculas e minúsculas contam como o mesmo e-mail. As tentativas ficam em tabela própria, porque e-mail inexistente não tem linha em `users`, com limpeza automática das antigas |
 | B5 | O painel repassa a requisição, então a API vê o endereço do painel, não o do usuário | A auditoria grava o IP de quem acessou. Cabeçalho de IP só é aceito quando vem do painel |
 | B6 | Um código do aplicativo poderia ser usado duas vezes | Cada código vale uma vez |
 | B7 | O QR code pode expor o segredo se for gerado fora | QR gerado localmente, sem serviço externo |
