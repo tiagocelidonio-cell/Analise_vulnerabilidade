@@ -107,6 +107,11 @@ async def topology(
 
     nodes: dict[str, dict] = {}
     edges: set[tuple] = set()
+    # "Serviços" que são ARTEFATOS de coletor, não protocolos de rede: não devem
+    # virar o rótulo do nó de porta (ex.: screenshot é a captura de tela, não um
+    # serviço escutando na porta). Prefira sempre um protocolo real.
+    non_protocol = {"screenshot", "vuln", "subdomain"}
+    proto_labeled: set[str] = set()
 
     def node(nid: str, ntype: str, sev: str | None = None):
         if not nid:
@@ -175,7 +180,12 @@ async def topology(
             sid = f"{tgt}:{f.port}"
             sn = node(sid, "service", sev)
             if sn:
-                sn["label"] = f"{f.port}/{f.service or 'tcp'}"
+                svc = (f.service or "").strip()
+                if svc and svc.lower() not in non_protocol:
+                    sn["label"] = f"{f.port}/{svc}"      # protocolo real vence
+                    proto_labeled.add(sid)
+                elif sid not in proto_labeled:
+                    sn["label"] = f"{f.port}/tcp"         # neutro até achar protocolo
                 sn["findings"] = sn.get("findings", 0) + 1
                 add_item(sn, f, sev, d)
                 edges.add((tgt, sid))
