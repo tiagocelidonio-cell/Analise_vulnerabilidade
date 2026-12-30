@@ -34,7 +34,7 @@ Uma sprint termina quando todos os itens cumprem a definição de pronto, não p
 | **S5** | Conformidade e entrada de dados | REQ-18, REQ-15, REQ-14 |
 | **S6** | Ver o servidor por dentro, só leitura | REQ-10 |
 | **Agentes** | Aprofundar o Agente IA | REQ-30: agentes especialistas encadeados |
-| **Folga, a partir da S3** | Itens independentes | REQ-11, REQ-16, tradução dos títulos de achado no backend |
+| **Folga, a partir da S3** | Itens independentes | REQ-11, REQ-16, REQ-31 (títulos em inglês, após REQ-01), REQ-32 (cobertura real, após REQ-05) |
 
 Depois dessas etapas entram os P2, começando por REQ-17 (login corporativo e Jira).
 A sequência foi validada pelo PO em 30/12/2026.
