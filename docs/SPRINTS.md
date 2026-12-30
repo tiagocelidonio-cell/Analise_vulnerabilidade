@@ -1,0 +1,95 @@
+# EXPOZ: plano de execução
+
+Mantido pelo Scrum Master. Situação em 30/12/2026, sobre a `main` em `e6d42b1`.
+
+- **O que e por quê:** `ROADMAP.md`, do PO.
+- **Critério de aceite de cada REQ:** `docs/MATRIZ_PO_NIST.xlsx`, do PO.
+- **Em que ordem e em que pé está:** este arquivo.
+
+Mudança de rumo do produto só com decisão do Tiago. Este plano não cria escopo.
+
+## Quem faz o quê
+
+| Papel | Responsabilidade | Não faz |
+|---|---|---|
+| Tiago | Dono do produto. Decide rumo, aprova envio à `main` e atualiza a VM | |
+| PO | Prioridade e critério de aceite; atualiza roadmap e matriz | Não altera código |
+| Desenvolvedor | Implementa, valida o boot e entrega com teste | Não envia à `main` sem OK do Tiago |
+| Testador | Reproduz o defeito antes, valida depois, com evidência | Não corrige o produto |
+| Scrum Master | Ordem, impedimentos, acompanhamento | Não muda escopo nem prioridade do PO |
+
+## Sprints
+
+Uma sprint termina quando todos os itens cumprem a definição de pronto, não por data.
+
+| Sprint | Objetivo | Itens, em ordem |
+|---|---|---|
+| **Atual** | Painel e relatório apresentáveis | UI-16, UI-15, UI-14, UI-13, UI-17 |
+| **Confirmação** | Ter o "antes" registrado | Testador reproduz DEF-01 a DEF-09 no sistema completo e audita o roadmap |
+| **S1** | O número mostrado é verdadeiro | REQ-05, REQ-01, REQ-06, REQ-03, REQ-02, REQ-04 |
+| **S2** | A própria plataforma é segura | REQ-07, REQ-08, REQ-09 |
+| **S3** | Achado confiável e aviso na hora | REQ-27, REQ-13 |
+| **S4** | Código e dependências | REQ-12: dependências, segredos e SBOM |
+| **S5** | Conformidade e entrada de dados | REQ-18, REQ-15, REQ-14 |
+| **S6** | Ver o servidor por dentro, só leitura | REQ-10 |
+| **Folga, a partir da S3** | Itens independentes | REQ-11, REQ-16 |
+
+Depois da S6 entram os P2, começando por REQ-17 (login corporativo e Jira).
+A sequência foi validada pelo PO em 30/12/2026.
+
+**Sem sprint ainda:** portal do cliente e agentes especialistas encadeados. Estão no
+roadmap, mas sem requisito nem critério de aceite. O PO escreve os requisitos depois
+que o Tiago decidir quando entram.
+
+## Andamento
+
+| Item | Situação em 30/12/2026 | Falta |
+|---|---|---|
+| Verificação web (`7293f93`) | Na `main`; validada pelo Testador no fluxo completo, sem Docker | Atualizar a VM |
+| UI-16 (`369ac1a`) | Pronto no ambiente do Desenvolvedor | OK do Tiago para envio; teste |
+| UI-15 (`331842c`) | Pronto no ambiente do Desenvolvedor | OK do Tiago para envio; teste |
+| UI-14 | Não começou, sem impedimento | Exportação em planilha |
+| UI-13 | Não começou | Lista completa de textos do Testador |
+| UI-17 | Não começou | Aprovação de layout pelo Tiago |
+| DEF-01 a DEF-09 | Reproduzidos pelo PO, fora do sistema completo | Confirmação do Testador |
+
+### Por que esta ordem
+
+- **REQ-05 abre a S1.** O monitoramento pode repetir a validação avançada sem
+  aprovação, o que contraria o princípio "operador no comando".
+- **REQ-01 antes do REQ-06.** Os dois reabrem achado e devem usar a mesma rotina.
+- **REQ-02 depois de REQ-01, 03 e 06.** A tendência só fica certa quando os status
+  estão certos.
+- **REQ-07 antes do REQ-08.** O bloqueio de login precisa nascer auditado.
+- **REQ-09 fecha a S2.** Mexe nas chaves de integração, que não podem ser perdidas.
+- **REQ-08 e REQ-09 só começam com plano aprovado:** migração, recuperação de acesso
+  e volta à versão anterior. O PO revisa e o Tiago aprova. O Desenvolvedor escreve o
+  plano durante a S1, para não parar a S2.
+- **Defeito que o Testador não reproduzir sai da sprint** e volta ao PO.
+- **REQ-13 depois da S1.** Alerta sobre status errado só espalha o erro.
+- **REQ-17 depois do REQ-01 e do REQ-03.** Fechar chamado exige reteste confiável.
+
+## Definição de pronto
+
+1. Critério de aceite do PO cumprido.
+2. Teste automatizado que falha antes da correção e passa depois.
+3. `import app.main` e `npm run build` sem erro; smoke test completo.
+4. Coluna nova registrada em `_MIGRATIONS`.
+5. Testador validou no sistema rodando e anexou a evidência.
+6. PO atualizou roadmap e matriz.
+7. Tiago autorizou o envio à `main`.
+
+## Cuidado até o REQ-05 ficar pronto
+
+Não deixe o monitoramento automático ligado em um cliente cujo último scan foi a
+validação avançada: ela seria repetida sem aprovação.
+
+## Riscos acompanhados
+
+| Risco | Tratamento |
+|---|---|
+| Perder chaves de integração no REQ-09 | Backup, migração reversível e teste em cópia antes da VM |
+| Bloqueio de login ou MFA trancar o administrador (REQ-08) | Recuperação de acesso definida no plano, antes do código |
+| UI-17 parar a fila à espera de aprovação de layout | Decisão pendente do Tiago |
+| Testador só recebe o código depois que ele chega à `main` | Decisão pendente do Tiago |
+| Sem CI: só existe `backend/smoke_test.py` | Teste por REQ desde a S1 |
