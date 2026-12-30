@@ -98,11 +98,16 @@ class Engagement(Base):
     # low|medium|high|critical. Pondera a priorização entre clientes.
     business_value: Mapped[str] = mapped_column(String, default="medium")
     monitor_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
-    monitor_interval_hours: Mapped[int] = mapped_column(Integer, default=168)
+    # REQ-05 "sem valor inicial": a frequencia e NULA ate ser escolhida (sem
+    # default 168, senao marcar so o conteudo gravaria 168 sem escolha).
+    monitor_interval_hours: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
     # REQ-05: conteudo do monitoramento, ESCOLHIDO por cliente (sem valor
     # inicial). So' liga quando conteudo E frequencia foram definidos. Nunca
     # guarda coletor de exploracao/senha/validacao (filtrado na API).
     monitor_collectors: Mapped[list] = mapped_column(JSON, default=list)
+    # REQ-05: ligado antes da mudanca e pausado na atualizacao por nao ter
+    # conteudo. O painel avisa e mostra a frequencia anterior so como referencia.
+    monitor_autopaused: Mapped[bool] = mapped_column(Boolean, default=False)
     monitor_last_run: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True)
     # Imagem (data URI PNG) da topologia capturada no painel, para o relatório.

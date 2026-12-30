@@ -30,13 +30,15 @@ def _monitor_options() -> list[dict]:
 
 def _monitor_dict(eng: Engagement) -> dict:
     cols = list(getattr(eng, "monitor_collectors", None) or [])
-    # "Sem valor inicial" (REQ-05): o intervalo só é significativo quando já há
-    # conteúdo escolhido — os dois são definidos juntos. Sem conteúdo => None.
-    interval = eng.monitor_interval_hours if cols else None
+    # "Sem valor inicial" (REQ-05): a frequência é NULA até ser escolhida (a
+    # coluna não tem mais default 168). Num monitoramento pausado na atualização
+    # (autopaused, sem conteúdo), o valor guardado é só REFERÊNCIA da frequência
+    # anterior — o painel mostra, mas religar exige escolher conteúdo de novo.
     return {
         "enabled": bool(getattr(eng, "monitor_enabled", False)),
-        "interval_hours": interval,
+        "interval_hours": eng.monitor_interval_hours,
         "collectors": cols,
+        "autopaused": bool(getattr(eng, "monitor_autopaused", False)),
         "options": _monitor_options(),
         "last_run": eng.monitor_last_run.isoformat() if getattr(eng, "monitor_last_run", None) else None,
     }
@@ -101,14 +103,21 @@ async def set_monitor(
             raise HTTPException(status_code=400, detail="Frequência inválida.")
         eng.monitor_interval_hours = int(body.interval_hours)
 
-    # 3) LIGAR exige conteúdo escolhido E frequência escolhida no mesmo pedido —
-    #    sem valor inicial, nada liga por default.
+    # Escolher conteúdo tira o monitoramento do estado "pausado na atualização":
+    # o cliente agiu, então a referência de frequência deixa de valer como aviso.
+    if eng.monitor_collectors:
+        eng.monitor_autopaused = False
+
+    # 3) LIGAR exige conteúdo E frequência JÁ GUARDADOS (enviados agora ou antes)
+    #    — sem valor inicial, nada liga por default.
     if body.enabled:
-        if not eng.monitor_collectors or body.interval_hours is None or int(body.interval_hours) < 1:
+        freq = eng.monitor_interval_hours
+        if not eng.monitor_collectors or freq is None or int(freq) < 1:
             raise HTTPException(
                 status_code=400,
                 detail="Para ligar o monitoramento, escolha o conteúdo e a frequência.")
         eng.monitor_enabled = True
+        eng.monitor_autopaused = False
     else:
         eng.monitor_enabled = False
 

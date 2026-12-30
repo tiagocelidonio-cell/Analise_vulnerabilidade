@@ -56,6 +56,12 @@ const STATUS = [
   { k: "false_positive", l: tr("Falso-positivo"), c: "#94a3b8" },
 ];
 const STATUS_MAP = Object.fromEntries(STATUS.map((s) => [s.k, s]));
+// Rótulo legível da frequência de monitoramento (horas -> dias/horas).
+function freqLabel(h) {
+  if (!h) return "";
+  if (h % 24 === 0) { const d = h / 24; return d + " " + (d === 1 ? tr("dia") : tr("dias")); }
+  return h + " h";
+}
 // nível de risco (backend manda a chave minúscula: critico/alto/...) -> rótulo traduzido
 const LEVEL_MAP = Object.fromEntries(LEVELS.map((l) => [l.key, l.label]));
 
@@ -301,9 +307,11 @@ export default function Dashboard({ engagement, mode }) {
 
   async function setMon(patch) {
     const m = trend?.monitor || { enabled: false, interval_hours: null, collectors: [] };
+    // REQ-05 "sem valor inicial": NÃO assume 7 dias. Mantém o que estiver (pode
+    // ser null) e só muda o que o patch trouxer — a API recusa ligar sem os dois.
     const body = {
       enabled: m.enabled,
-      interval_hours: m.interval_hours || 168,
+      interval_hours: m.interval_hours ?? null,
       collectors: m.collectors || [],
       ...patch,
     };
@@ -327,7 +335,7 @@ export default function Dashboard({ engagement, mode }) {
 
   const snaps = trend?.snapshots || [];
   const ch = trend?.changed;
-  const mon = trend?.monitor || { enabled: false, interval_hours: 168 };
+  const mon = trend?.monitor || { enabled: false, interval_hours: null, collectors: [], autopaused: false };
   const expVal = (s) => ((s.counts.exposure || {}).confirmado || 0) + ((s.counts.exposure || {}).exposto || 0);
   const delta = (n, bad = true) => {
     if (!n) return <span className="muted">0</span>;
@@ -444,13 +452,24 @@ export default function Dashboard({ engagement, mode }) {
                 </label>
                 <label className="muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
                   {tr("a cada")}
-                  <select value={mon.interval_hours || 168} onChange={(e) => setMon({ interval_hours: parseInt(e.target.value, 10) })}
+                  {/* REQ-05 "sem valor inicial": começa em "Escolha a frequência"
+                      (valor vazio) até o cliente escolher; nada de 7 dias por default. */}
+                  <select value={mon.interval_hours || ""} onChange={(e) => setMon({ interval_hours: e.target.value ? parseInt(e.target.value, 10) : null })}
                     style={{ width: "auto", padding: "4px 8px", fontSize: 12 }}>
+                    <option value="">{tr("Escolha a frequência")}</option>
                     <option value={24}>{tr("24 h")}</option><option value={72}>{tr("3 dias")}</option>
                     <option value={168}>{tr("7 dias")}</option><option value={720}>{tr("30 dias")}</option>
                   </select>
                 </label>
               </div>
+              {/* REQ-05: monitoramento que estava ligado sem conteúdo foi pausado
+                  na atualização; frequência anterior só como referência. */}
+              {mon.autopaused && !(mon.collectors && mon.collectors.length) && (
+                <div style={{ fontSize: 11, marginTop: 4, color: "var(--danger)" }}>
+                  {tr("Monitoramento pausado na atualização: faltava escolher o conteúdo.")}
+                  {mon.interval_hours ? " " + tr("Frequência anterior") + ": " + freqLabel(mon.interval_hours) + " " + tr("(só como referência).") : ""}
+                </div>
+              )}
               {/* Conteúdo escolhido por cliente (REQ-05). Só base não-ofensiva —
                   exploração, teste de senhas e validação nunca aparecem aqui. */}
               <details style={{ marginTop: 6 }}>

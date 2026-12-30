@@ -49,6 +49,9 @@ _MIGRATIONS = [
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_collectors JSONB DEFAULT '[]'::jsonb",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS reopened_at TIMESTAMPTZ",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS reopen_count INTEGER DEFAULT 0",
+    # REQ-05: frequencia "sem valor inicial" -> sem default (nova linha = NULL).
+    "ALTER TABLE engagements ALTER COLUMN monitor_interval_hours DROP DEFAULT",
+    "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_autopaused BOOLEAN DEFAULT false",
     "ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS action VARCHAR",
     "ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS detail JSON",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_enabled BOOLEAN DEFAULT false",
@@ -125,3 +128,48 @@ async def init_db() -> None:
                 await conn.execute(text(stmt))
         except Exception:  # noqa: BLE001  valor ja existe / engine sem enum nativo
             pass
+
+    await _autopause_monitors_without_content()
+
+
+async def _autopause_monitors_without_content() -> None:
+    """REQ-05: monitoramento que ficou LIGADO sem conteudo escolhido (versao
+    antiga) e pausado na atualizacao, SEM rodar nada. O painel avisa e mostra a
+    frequencia anterior so como referencia; a pausa fica na auditoria.
+
+    Idempotente: casa so quem esta enabled E sem conteudo; depois de pausado
+    (enabled=false) nao volta a casar, e quem ja configurou (tem conteudo) nunca
+    casa -> repetir a migracao nao pausa quem ja configurou.
+    """
+    from sqlalchemy import select
+
+    from app.models import Engagement
+    from app.monitoring import monitor_should_autopause
+
+    try:
+        async with SessionLocal() as session:
+            rows = (await session.execute(
+                select(Engagement).where(Engagement.monitor_enabled.is_(True))
+            )).scalars().all()
+            paused = 0
+            for eng in rows:
+                if not monitor_should_autopause(eng.monitor_enabled, eng.monitor_collectors):
+                    continue
+                eng.monitor_enabled = False
+                eng.monitor_autopaused = True
+                paused += 1
+                try:  # auditoria e best-effort: nao derruba o boot
+                    from app.api.audit import record_event
+                    await record_event(
+                        session, None, "monitor.autopause", {
+                            "engagement_id": eng.id,
+                            "prev_interval_hours": eng.monitor_interval_hours,
+                            "summary": (f"monitoramento pausado na atualizacao "
+                                        f"(sem conteudo escolhido); freq anterior "
+                                        f"{eng.monitor_interval_hours}h so como referencia")})
+                except Exception:  # noqa: BLE001
+                    pass
+            if paused:
+                await session.commit()
+    except Exception:  # noqa: BLE001  engine sem as tabelas/colunas ainda
+        pass

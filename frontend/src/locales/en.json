@@ -1,4 +1,9 @@
 {
+"Escolha a frequência": "Choose the frequency",
+"Monitoramento pausado na atualização: faltava escolher o conteúdo.": "Monitoring paused during the update: content had not been chosen.",
+"Frequência anterior": "Previous frequency",
+"(só como referência).": "(for reference only).",
+"dia": "day",
 "Conteúdo monitorado": "Monitored content",
 "Só varredura não-ofensiva. Exploração, teste de senhas e validação nunca entram.": "Non-intrusive scanning only. Exploitation, password testing and validation never apply.",
 "Escolha o conteúdo e a frequência para ligar o monitoramento.": "Choose the content and frequency to turn monitoring on.",

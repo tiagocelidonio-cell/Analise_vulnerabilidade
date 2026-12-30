@@ -28,6 +28,7 @@ from app.findings_reopen import (
     reopen_finding,
     should_reopen_on_regression,
 )
+from app.monitoring import monitor_scan_plan
 from app.collectors.steps import collector_enabled_steps
 from app.config import settings
 from app.db import SessionLocal, init_db
@@ -938,8 +939,9 @@ async def worker_heartbeat(ctx: dict) -> None:
 
 
 async def scheduled_monitoring(ctx: dict) -> None:
-    """CTEM contínuo: a cada vez que roda, reexecuta a base NÃO-ofensiva do último
-    scan dos engagements com monitoramento ligado cujo intervalo venceu. Nunca
+    """CTEM contínuo: a cada vez que roda, dispara o re-scan NÃO-ofensivo dos
+    engagements com monitoramento ligado cujo intervalo venceu, usando alvos e
+    etapas PRÓPRIOS do engagement (escopo autorizado), não o último scan. Nunca
     dispara exploração sozinho — isso continua exigindo aprovação do operador."""
     from datetime import timedelta
 
@@ -956,26 +958,26 @@ async def scheduled_monitoring(ctx: dict) -> None:
             from arq import create_pool
             redis = await create_pool(RedisSettings.from_dsn(settings.redis_url))
         for eng in engs:
-            iv = eng.monitor_interval_hours or 168
+            # Sem frequência escolhida não roda (sem valor inicial; a API só liga
+            # com conteúdo E frequência, mas guardamos a trava aqui também).
+            iv = eng.monitor_interval_hours
+            if not iv or int(iv) < 1:
+                continue
             last = eng.monitor_last_run
-            if last is not None and (now - last) < timedelta(hours=iv):
+            if last is not None and (now - last) < timedelta(hours=int(iv)):
                 continue
-            prev = (await session.scalars(
-                select(ScanJob).where(ScanJob.engagement_id == eng.id)
-                .order_by(ScanJob.created_at.desc()).limit(1))).first()
-            if prev is None:
+            # REQ-05: alvos e etapas PRÓPRIOS do engagement (escopo autorizado),
+            # NUNCA copiados do último scan. Conteúdo sempre sanitizado (defesa em
+            # profundidade: exploração/senha/validação nunca entram). Sem conteúdo
+            # ou sem escopo => não roda nada.
+            plan = monitor_scan_plan(eng)
+            if plan is None:
                 continue
-            # REQ-05: o conteúdo é o ESCOLHIDO por cliente (sem valor inicial).
-            # Defesa em profundidade: sanitiza mesmo o que veio do banco, para
-            # NUNCA rodar exploração/senha/validação. Sem conteúdo => não roda
-            # (nada de lista fixa herdada do último scan).
-            cols = sanitize_monitor_collectors(eng.monitor_collectors)
-            if not cols:
-                continue
+            cols = plan["collectors"]
             new = ScanJob(
-                engagement_id=eng.id, targets=prev.targets, ports=prev.ports,
-                collectors=cols, profile=prev.profile or "full",
-                substeps=[], params={}, status=ScanStatus.queued)
+                engagement_id=eng.id, targets=plan["targets"], ports=plan["ports"],
+                collectors=cols, profile=plan["profile"],
+                substeps=[], params={"monitor": True}, status=ScanStatus.queued)
             session.add(new)
             await session.flush()
             eng.monitor_last_run = now

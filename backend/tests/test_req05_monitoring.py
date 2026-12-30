@@ -29,8 +29,10 @@ _FORBIDDEN = ["web_exploit", "cred_attack", "api_exploit", "ai_app_scan",
 
 
 def _fake_eng(**kw):
-    base = dict(monitor_enabled=False, monitor_interval_hours=168,
-                monitor_collectors=[], monitor_last_run=None)
+    # "Sem valor inicial" (REQ-05): a frequência nasce NULA (sem default 168).
+    base = dict(monitor_enabled=False, monitor_interval_hours=None,
+                monitor_collectors=[], monitor_last_run=None,
+                monitor_autopaused=False)
     base.update(kw)
     return SimpleNamespace(**base)
 
