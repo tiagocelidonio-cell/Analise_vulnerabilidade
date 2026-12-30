@@ -228,6 +228,8 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-27 Versão desconhecida não associa CVE**: mostra "versão não
       identificada" e lista os CVEs possíveis à parte.
 - [ ] **REQ-23 Campanhas de remediação**: meta, prazo e progresso por equipe.
+- [ ] **REQ-31 Títulos de achado no idioma do painel** (a partir da S3). Hoje o texto
+      do título identifica o achado: separar a chave do texto antes de traduzir.
 
 #### Onda Agentes de Endpoint 🟤 (já prevista — o maior multiplicador)
 > Agentes **nos servidores e desktops** do cliente, monitorando vulnerabilidades
