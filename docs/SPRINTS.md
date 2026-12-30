@@ -51,7 +51,8 @@ A sequência foi validada pelo PO em 30/12/2026.
 5. **Portal:** o achado só aparece depois de liberado pelo consultor; o cliente pode
    pedir reteste, que só avisa o consultor; acesso pela internet só com HTTPS e S2
    validada, até lá rede interna ou VPN.
-6. **Monitoramento (REQ-05):** configurável por cliente, conteúdo e frequência.
+6. **Monitoramento (REQ-05):** configurável por cliente, conteúdo e frequência. Sem
+   valor inicial: só liga depois que os dois forem escolhidos.
    Exploração, teste de senhas e validação intrusiva nunca entram, em nenhuma opção.
 7. **Auditoria (REQ-07):** ninguém apaga registros com menos de 12 meses, e o admin
    não pode desligá-la.
@@ -59,7 +60,9 @@ A sequência foi validada pelo PO em 30/12/2026.
    Segundo fator opcional para todos, inclusive admin.
 9. **Chave mestra (REQ-09):** arquivo na VM, fora do banco, com cópia guardada pelo Tiago.
 10. **UI-13:** traduzir também as frases automáticas de análise.
-11. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
+11. **UI-17:** página única, executivo em cima e técnico embaixo. O Tiago aprova a
+    imagem antes do código.
+12. **Canal único:** toda decisão que depende do Tiago passa pelo Scrum Master. A
     autorização de envio de código continua sendo dada por ele ao Desenvolvedor.
 
 ## Andamento
@@ -71,7 +74,7 @@ A sequência foi validada pelo PO em 30/12/2026.
 | UI-15 (`331842c`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
 | UI-14 (`8f9faf8`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
 | UI-13 | Não começou | Testador concluir a lista de textos das telas restantes |
-| UI-17 | Não começou | Aprovação de layout pelo Tiago |
+| UI-17 | Direção escolhida: página única | Imagem do Desenvolvedor; aprovação do Tiago |
 | DEF-01 a DEF-09 | Reproduzidos pelo PO, fora do sistema completo | Confirmação do Testador |
 
 ### Por que esta ordem
