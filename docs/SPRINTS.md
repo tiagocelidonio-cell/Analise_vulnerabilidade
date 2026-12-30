@@ -29,26 +29,34 @@ Uma sprint termina quando todos os itens cumprem a definição de pronto, não p
 | **S1** | O número mostrado é verdadeiro | REQ-05, REQ-01, REQ-06, REQ-03, REQ-02, REQ-04 |
 | **S2** | A própria plataforma é segura | REQ-07, REQ-08, REQ-09 |
 | **S3** | Achado confiável e aviso na hora | REQ-27, REQ-13 |
+| **Portal** | Cliente acompanha sozinho, só leitura | Portal do cliente; requisito a escrever pelo PO |
 | **S4** | Código e dependências | REQ-12: dependências, segredos e SBOM |
 | **S5** | Conformidade e entrada de dados | REQ-18, REQ-15, REQ-14 |
 | **S6** | Ver o servidor por dentro, só leitura | REQ-10 |
+| **Agentes** | Aprofundar o Agente IA | Agentes especialistas encadeados; requisito a escrever pelo PO |
 | **Folga, a partir da S3** | Itens independentes | REQ-11, REQ-16 |
 
-Depois da S6 entram os P2, começando por REQ-17 (login corporativo e Jira).
+Depois dessas etapas entram os P2, começando por REQ-17 (login corporativo e Jira).
 A sequência foi validada pelo PO em 30/12/2026.
 
-**Sem sprint ainda:** portal do cliente e agentes especialistas encadeados. Estão no
-roadmap, mas sem requisito nem critério de aceite. O PO escreve os requisitos depois
-que o Tiago decidir quando entram.
+## Decisões do Tiago sobre a execução (30/12/2026)
+
+1. **Ainda não há cliente usando o EXPOZ.** Mantida a ordem S1, depois S2. Rever
+   antes de instalar no primeiro cliente.
+2. **Branch de testes:** o Desenvolvedor envia para `testes` sem pedir OK a cada vez.
+   O Testador valida lá. A `main` continua exigindo o OK do Tiago, já com o resultado.
+3. **UI-17 não segura a fila.** Enquanto o Tiago avalia o layout, o time segue para a
+   confirmação dos defeitos e a S1. Código do UI-17 só depois da aprovação.
+4. **Portal do cliente depois da S3; agentes especialistas depois da S6.**
 
 ## Andamento
 
 | Item | Situação em 30/12/2026 | Falta |
 |---|---|---|
 | Verificação web (`7293f93`) | Na `main`; validada pelo Testador no fluxo completo, sem Docker | Atualizar a VM |
-| UI-16 (`369ac1a`) | Pronto no ambiente do Desenvolvedor | OK do Tiago para envio; teste |
-| UI-15 (`331842c`) | Pronto no ambiente do Desenvolvedor | OK do Tiago para envio; teste |
-| UI-14 | Não começou, sem impedimento | Exportação em planilha |
+| UI-16 (`369ac1a`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
+| UI-15 (`331842c`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
+| UI-14 | Em desenvolvimento | Exportação em planilha |
 | UI-13 | Não começou | Lista completa de textos do Testador |
 | UI-17 | Não começou | Aprovação de layout pelo Tiago |
 | DEF-01 a DEF-09 | Reproduzidos pelo PO, fora do sistema completo | Confirmação do Testador |
@@ -77,7 +85,7 @@ que o Tiago decidir quando entram.
 4. Coluna nova registrada em `_MIGRATIONS`.
 5. Testador validou no sistema rodando e anexou a evidência.
 6. PO atualizou roadmap e matriz.
-7. Tiago autorizou o envio à `main`.
+7. Tiago autorizou o envio da `testes` para a `main`.
 
 ## Cuidado até o REQ-05 ficar pronto
 
@@ -90,6 +98,5 @@ validação avançada: ela seria repetida sem aprovação.
 |---|---|
 | Perder chaves de integração no REQ-09 | Backup, migração reversível e teste em cópia antes da VM |
 | Bloqueio de login ou MFA trancar o administrador (REQ-08) | Recuperação de acesso definida no plano, antes do código |
-| UI-17 parar a fila à espera de aprovação de layout | Decisão pendente do Tiago |
-| Testador só recebe o código depois que ele chega à `main` | Decisão pendente do Tiago |
+| Instalar em cliente antes da S2 | Antecipar REQ-07, REQ-08 e REQ-09 |
 | Sem CI: só existe `backend/smoke_test.py` | Teste por REQ desde a S1 |
