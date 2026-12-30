@@ -3,6 +3,7 @@ import { tr } from "./i18n.js";
 import Icon from "./Icon.jsx";
 import { api } from "./api.js";
 import { confirmDialog, alertDialog } from "./dialogs.jsx";
+import { downloadXlsx } from "./xlsx.js";
 
 // Ciclo de vida (espelha FINDING_STATUS do App.jsx / do backend).
 const STATUS = [
@@ -119,6 +120,42 @@ export default function Remediation({ engagement }) {
     catch (e) { alertDialog(e.message); }
     finally { setBusy(false); }
   }
+  function exportXlsx() {
+    const rows = [[tr("Risco"), tr("Alvo"), tr("Severidade"), tr("CVSS"), tr("EPSS"), tr("KEV"),
+      tr("Status"), tr("Responsável"), tr("CVEs"), tr("SLA"), tr("Prazo")]];
+    for (const f of filtered) {
+      const s = slaStateOf(f, slaPolicy, now);
+      const acc = (f.status || "") === "accepted";
+      let slaTxt = "", prazo = "";
+      if (acc) {
+        if (s.k === "expired") slaTxt = `${tr("aceite a revisar — vencido há")} ${s.d}${tr("d")}`;
+        else if (s.k === "review") slaTxt = `${tr("revisar em")} ${s.d}${tr("d")}`;
+        else if (s.k === "noreview") slaTxt = tr("aceite sem data de revisão");
+        prazo = f.accepted_until ? f.accepted_until.slice(0, 10) : "";
+      } else {
+        if (s.k === "overdue") slaTxt = `${tr("vencido há")} ${s.d}${tr("d")}`;
+        else if (s.k === "soon") slaTxt = `${tr("vence em")} ${s.d}${tr("d")}`;
+        else if (s.k === "ok") slaTxt = `${s.d}${tr("d restantes")}`;
+        const due = dueFor(f, slaPolicy);
+        prazo = due ? due.toISOString().slice(0, 10) : "";
+      }
+      rows.push([
+        f.title,
+        `${f.target || ""}${f.port ? `:${f.port}` : ""}`,
+        (SEVC[f.severity] || {}).l || f.severity || "",
+        f.cvss != null ? f.cvss : "",
+        f.epss != null ? f.epss : "",
+        f.in_kev ? tr("Sim") : "",
+        (ST[f.status] || ST.open).l,
+        f.assignee || "",
+        (f.cve_ids || []).join(", "),
+        slaTxt, prazo,
+      ]);
+    }
+    const slug = String(engagement.name || `eng-${engagement.id}`).replace(/[^\w.-]+/g, "_");
+    downloadXlsx(`remediacao-${slug}`, [{ name: tr("Remediação"), rows, cols: [40, 26, 12, 8, 8, 8, 14, 18, 24, 26, 12] }]);
+  }
+
   const setRowStatus = (f, status) => apply([f.id], { status });
   const bulkStatus = (status) => { apply(Array.from(sel), { status }); };
   const bulkAssign = () => { apply(Array.from(sel), { assignee: bulkAssignee }); setBulkAssignee(""); };
@@ -135,7 +172,12 @@ export default function Remediation({ engagement }) {
             {tr("Ciclo de vida de cada achado — atribua responsável, mova o status e priorize a correção.")}
           </p>
         </div>
-        <button className="btn" onClick={load}>{tr("Atualizar")}</button>
+        <div className="row" style={{ gap: 8 }}>
+          <button className="btn" onClick={exportXlsx} disabled={filtered.length === 0}
+            title={tr("Exporta os achados filtrados em planilha (.xlsx)")}>
+            {tr("Exportar XLSX")} {filtered.length > 0 ? `(${filtered.length})` : ""}</button>
+          <button className="btn" onClick={load}>{tr("Atualizar")}</button>
+        </div>
       </div>
 
       {/* Resumo por status (clicável = filtra) */}

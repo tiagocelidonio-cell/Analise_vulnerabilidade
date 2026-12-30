@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { tr } from "./i18n.js";
 import { api } from "./api.js";
+import { downloadXlsx } from "./xlsx.js";
 
 // Causa-raiz (etapa Improve): agrupa achados pela mesma origem para corrigir
 // uma vez e resolver vários. Vem ordenado do backend pelo que mais rende.
@@ -19,6 +20,19 @@ export default function RootCause({ engagement, onOpen }) {
 
   const toggle = (k) => setOpen((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
+  function exportXlsx() {
+    const rows = [[tr("Tipo"), tr("Causa"), tr("Severidade"), tr("Achados"), tr("Ativos"), tr("Abertos"), tr("Remediação"), tr("Alvos")]];
+    for (const g of d.groups) {
+      const sv = (SEV[g.worst_severity] || [g.worst_severity])[0];
+      rows.push([
+        g.kind === "cve" ? tr("CVE") : tr("Categoria"),
+        g.label, sv, g.findings, g.assets, g.open, g.hint, (g.targets || []).join(", "),
+      ]);
+    }
+    const slug = String(engagement.name || `eng-${engagement.id}`).replace(/[^\w.-]+/g, "_");
+    downloadXlsx(`causa-raiz-${slug}`, [{ name: tr("Causa-raiz"), rows, cols: [12, 40, 12, 10, 10, 10, 52, 44] }]);
+  }
+
   if (err) return <div className="err" style={{ margin: "12px 0" }}>{err}</div>;
   if (!d) return <p className="muted" style={{ marginTop: 16 }}>{tr("Agrupando por causa-raiz…")}</p>;
 
@@ -33,7 +47,11 @@ export default function RootCause({ engagement, onOpen }) {
             {tr("Corrija uma vez, resolva vários —")} {d.total_findings} {tr("achados em")} <b>{d.total_groups}</b> {tr("causa(s).")}
           </div>
         </div>
-        <button className="btn" onClick={load}>{tr("Atualizar")}</button>
+        <div className="row" style={{ gap: 8 }}>
+          <button className="btn" onClick={exportXlsx} disabled={d.groups.length === 0}
+            title={tr("Exporta as causas-raiz agrupadas em planilha (.xlsx)")}>{tr("Exportar XLSX")}</button>
+          <button className="btn" onClick={load}>{tr("Atualizar")}</button>
+        </div>
       </div>
 
       {d.groups.length === 0 && <p className="muted">{tr("Sem achados para agrupar ainda.")}</p>}
