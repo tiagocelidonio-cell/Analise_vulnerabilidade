@@ -23,10 +23,15 @@ function saveLayout(key, layout) {
   try { localStorage.setItem(key, JSON.stringify(layout)); } catch { /* ignore */ }
 }
 
-export default function CustomDashboard({ storageKey, widgets, actions, title, subtitle }) {
+export default function CustomDashboard({ storageKey, widgets, actions, title, subtitle, defaultOrder }) {
   const allIds = widgets.map((w) => w.id);
+  // Ordem-base (padrão da tela): respeita defaultOrder e acrescenta no fim
+  // qualquer widget não listado. É o que vale para quem nunca personalizou e
+  // o alvo do "Restaurar padrão". Quem já arrastou mantém a ordem salva.
+  const baseOrder = (Array.isArray(defaultOrder) ? defaultOrder.filter((i) => allIds.includes(i)) : [])
+    .concat(allIds.filter((i) => !(defaultOrder || []).includes(i)));
   const byId = Object.fromEntries(widgets.map((w) => [w.id, w]));
-  const [layout, setLayout] = useState(() => loadLayout(storageKey, allIds));
+  const [layout, setLayout] = useState(() => loadLayout(storageKey, baseOrder));
   const [edit, setEdit] = useState(false);
   const [drag, setDrag] = useState(null);
 
@@ -46,7 +51,7 @@ export default function CustomDashboard({ storageKey, widgets, actions, title, s
   }
   const hide = (id) => update({ ...layout, hidden: [...layout.hidden, id] });
   const show = (id) => update({ ...layout, hidden: layout.hidden.filter((x) => x !== id) });
-  const reset = () => { update({ order: allIds, hidden: [] }); };
+  const reset = () => { update({ order: baseOrder, hidden: [] }); };
 
   return (
     <div>

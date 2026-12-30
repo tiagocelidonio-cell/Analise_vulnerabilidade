@@ -75,7 +75,7 @@ function RiskMatrix({ matrix }) {
 }
 
 // --- KPI (tile de indicador, com medidor opcional) ---
-function Kpi({ label, value, sub, color, tag, tagColor, gauge }) {
+function Kpi({ label, value, sub, color, tag, tagColor, gauge, muted }) {
   return (
     <div className="kcard">
       {gauge != null && (
@@ -84,7 +84,9 @@ function Kpi({ label, value, sub, color, tag, tagColor, gauge }) {
         </div>
       )}
       <div className="kl">{label}</div>
-      <div className="kn" style={{ color: color || "var(--text)" }}>{value}</div>
+      <div className="kn" style={muted
+        ? { color: "var(--muted)", fontSize: 15, fontWeight: 600, lineHeight: 1.3 }
+        : { color: color || "var(--text)" }}>{value}</div>
       {sub && <div className="ks">{sub}</div>}
       {tag && <span className="ktag" style={{ background: (tagColor || "#7f1d1d") + "22", color: tagColor || "#b91c1c" }}>{tag}</span>}
     </div>
@@ -354,6 +356,10 @@ export default function Dashboard({ engagement, mode }) {
           sub={data.total ? `${Math.round((critAlto / data.total) * 100)}% ${tr("do total")}` : "—"} />
         <Kpi label={tr("Explorados (KEV)")} value={data.kev_count} color={data.kev_count ? "#7f1d1d" : undefined}
           tag={data.kev_count ? tr("exploração ativa") : undefined} tagColor="#b91c1c" />
+        {/* Cobertura: sem cálculo real ainda — indicador fixo "Sem informações",
+            nunca estimado por nº de scans/achados (REQ: dado real ou nada). */}
+        <Kpi label={tr("Cobertura")} value={tr("Sem informações")} muted
+          sub={tr("superfície varrida")} />
         <Kpi label="MTTR" value={mttr != null ? `${mttr}d` : "—"}
           sub={mttr != null ? tr("tempo médio de correção") : tr("sem correções ainda")} />
         <Kpi label={tr("Sem responsáveis")} value={unassigned} color={unassigned ? "#c2410c" : "#15803d"}
@@ -371,7 +377,9 @@ export default function Dashboard({ engagement, mode }) {
       )}
 
       {/* Painéis de detalhe — personalizáveis (arraste/oculte, salvo no navegador) */}
-      <CustomDashboard storageKey={`dash:${engagement.id}`} widgets={[
+      <CustomDashboard storageKey={`dash:${engagement.id}`}
+        defaultOrder={["nivel", "matriz", "fila", "ciclo", "tophosts", "topvulns", "tech", "surf", "cves", "tend"]}
+        widgets={[
         { id: "nivel", title: tr("Distribuição por nível de risco"), node: (
           <>
             <Donut byLevel={data.by_level} total={data.total} />
