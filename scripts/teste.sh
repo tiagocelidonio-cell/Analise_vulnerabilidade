@@ -272,7 +272,7 @@ ev_shot() { # valida o PNG real (bytes) e mostra o erro se falhar
   local bytes; bytes=$(grep -oE 'BYTES:[0-9]+' "$f" | head -1 | cut -d: -f2)
   if [ "${bytes:-0}" -gt 100 ]; then
     emit ok "$label" "imagem gerada (${bytes} bytes)"
-    evid "ABRA para conferir: backend/.teste_screenshot.png (na raiz do projeto)"
+    evid "ABRA para conferir: backend/teste_screenshot.png (na raiz do projeto)"
     return
   fi
   emit warn "$label" "não gerou a imagem (opcional) — motivo abaixo"
@@ -338,7 +338,7 @@ run_step "Verificação por templates"     150 ev_nuclei \
 run_step "Base de exploits (autoteste)"   40 ev_searchsploit \
   searchsploit nginx
 run_step "Captura de tela"                90 ev_shot \
-  sh -lc "chromium --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --screenshot=/app/.teste_screenshot.png 'http://$TARGET_DOM' 2>/tmp/_mnt_err; echo BYTES:\$(wc -c </app/.teste_screenshot.png 2>/dev/null || echo 0); echo ERR:; tail -4 /tmp/_mnt_err 2>/dev/null"
+  sh -lc "chromium --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --screenshot=/app/teste_screenshot.png 'http://$TARGET_DOM' 2>/tmp/_mnt_err; echo BYTES:\$(wc -c </app/teste_screenshot.png 2>/dev/null || echo 0); echo ERR:; tail -4 /tmp/_mnt_err 2>/dev/null"
 run_step "Suporte a SSH (credenciais)"    30 ev_pyimp \
   python -c "import asyncssh"
 run_step "Automação de navegador"         30 ev_pyimp \

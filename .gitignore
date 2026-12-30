@@ -11,4 +11,4 @@ dist/
 .DS_Store
 *.sqlite3
 # artefato do scripts/teste.sh (captura de tela de verificação)
-backend/.teste_screenshot.png
+backend/teste_screenshot.png
