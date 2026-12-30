@@ -165,14 +165,15 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 ### 🚧 Em andamento (fechar primeiro)
 - **Agente IA — encadeamento** 🟠
   - [x] Orquestrador fatia 1: planeja o próximo passo; operador aprova cada ação.
-  - [ ] Agentes especialistas (recon, web, credenciais, API) encadeados
-        pós-aprovação, no escopo, não-destrutivos, com evidência.
+  - [ ] **REQ-30** Agentes especialistas (recon, web, credenciais, API) encadeados
+        pós-aprovação, no escopo, não-destrutivos, com evidência. Depois da S6.
   - [ ] Narrativa automática da cadeia de ataque (sempre o caminho *provado*).
 - **Serviço/CTEM — vender como serviço contínuo** 🟢
   - [ ] **Modo contínuo**: re-scan agendado por engagement, tendência de exposição
         no tempo, diffs de achados ("o que mudou desde o último ciclo").
-  - [ ] **Portal do cliente** (read-only): acompanha achados, risco, status e
-        reteste — o entregável de assinatura.
+  - [ ] **REQ-28 e REQ-29 Portal do cliente** (read-only): acompanha achados, risco,
+        status e reteste — o entregável de assinatura. Depois da S3. Critérios em
+        `docs/REQUISITOS_PORTAL_AGENTES.md`.
   - [ ] Proposta/SOW e catálogo de serviços (one-shot vs contínuo).
   - [ ] SLAs e alertas: achado crítico novo → notifica; reteste sob demanda.
 - **Threat Intelligence — feed e alertas**
