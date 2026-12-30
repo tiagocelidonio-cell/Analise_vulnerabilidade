@@ -19,11 +19,44 @@ import tempfile
 from app.collectors.base import CollectedFact
 
 
-def _urls_for(target: str) -> list[str]:
+# Mesma regra de esquema do coletor de reconhecimento web (http_probe).
+_HTTPS_PORTS = {443, 8443}
+
+
+def _scheme_for_port(p: int) -> str:
+    return "https" if p in _HTTPS_PORTS else "http"
+
+
+def _urls_for(target: str, ports: list | None = None) -> list[str]:
+    """URLs que o nuclei vai varrer para um host. Além de http/https nas portas
+    padrão (80/443 — comportamento preservado), monta URLs para as PORTAS web
+    descobertas (ex.: 8080/8443/8899), senão o serviço web em porta não-padrão
+    nunca seria varrido."""
     t = target.strip()
     if t.startswith("http://") or t.startswith("https://"):
         return [t]
-    return [f"http://{t}", f"https://{t}"]
+    urls: list[str] = []
+    for p in (ports or []):
+        try:
+            p = int(p)
+        except (TypeError, ValueError):
+            continue
+        if p == 80:
+            urls.append(f"http://{t}")
+        elif p == 443:
+            urls.append(f"https://{t}")
+        else:
+            urls.append(f"{_scheme_for_port(p)}://{t}:{p}")
+    # Sempre cobre as portas padrão (preserva o comportamento anterior).
+    urls.append(f"http://{t}")
+    urls.append(f"https://{t}")
+    seen: set[str] = set()
+    out: list[str] = []
+    for u in urls:
+        if u not in seen:
+            seen.add(u)
+            out.append(u)
+    return out
 
 
 def _parse_line(line: str) -> CollectedFact | None:
@@ -61,6 +94,7 @@ class NucleiCollector:
     async def run(self, targets: list[str], **kwargs) -> list[CollectedFact]:
         if not shutil.which("nuclei"):
             return []
+        ports = kwargs.get("ports")
         urls: list[str] = []
         for t in targets:
             # ignora ranges (nuclei trabalha com hosts/urls)
@@ -70,7 +104,7 @@ class NucleiCollector:
                     continue
             except ValueError:
                 pass
-            urls += _urls_for(t)
+            urls += _urls_for(t, ports)
         if not urls:
             return []
 
