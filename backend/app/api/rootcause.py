@@ -6,6 +6,8 @@ categoria do achado (ex.: header ausente, TLS invalido, porta exposta).
 """
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,6 +24,7 @@ _SEV_RANK = {"critical": 5, "high": 4, "medium": 3, "low": 2, "info": 1}
 
 # Remediacao generica por categoria (quando nao ha CVE com solucao na base).
 _CAT_HINT = {
+    "Cabeçalhos de segurança": "Configurar os cabeçalhos de segurança no servidor/proxy (uma vez por host).",
     "Security header": "Configurar os cabeçalhos de segurança no servidor/proxy (uma vez por host).",
     "Certificado TLS": "Renovar/instalar um certificado válido e desabilitar protocolos TLS antigos.",
     "Directory listing": "Desligar a listagem de diretórios na configuração do servidor web.",
@@ -55,19 +58,29 @@ async def root_causes(
     groups: dict[tuple, dict] = {}
     for f in rows:
         cves = f.cve_ids or []
+        hdr_comp = None
         if cves:
             key = ("cve", cves[0])
             label = cves[0]
             kind = "cve"
         else:
             cat = categorize(f.title, f.service, cves)
+            # Todos os "Security header ausente (X)" têm a MESMA remediação (configurar
+            # os cabeçalhos no servidor, uma vez por host). Consolida numa única causa-raiz
+            # e lista os headers como componentes — reforça "corrigir uma vez resolve vários".
+            hdr_m = re.match(r"Security header ausente \(([^)]+)\)", cat)
+            if hdr_m:
+                hdr_comp = hdr_m.group(1).upper()
+                cat = "Cabeçalhos de segurança ausentes"
             key = ("cat", cat)
             label = cat
             kind = "cat"
         g = groups.setdefault(key, {
             "key": f"{key[0]}:{key[1]}", "label": label, "kind": kind,
             "findings": 0, "open": 0, "targets": set(), "worst_rank": 0,
-            "sev_mix": {}, "cve": cves[0] if cves else None})
+            "sev_mix": {}, "cve": cves[0] if cves else None, "components": set()})
+        if hdr_comp:
+            g["components"].add(hdr_comp)
         g["findings"] += 1
         if (f.status or "open") in OPEN_STATES:
             g["open"] += 1
@@ -94,11 +107,14 @@ async def root_causes(
             hint = sol.get(g["cve"]) or "Aplicar o patch/atualização do componente afetado — resolve todos os hosts."
         else:
             hint = _cat_hint(g["label"])
+        comps = sorted(g["components"])
+        label = f"{g['label']} ({', '.join(comps)})" if comps else g["label"]
         out.append({
-            "key": g["key"], "label": g["label"], "kind": g["kind"],
+            "key": g["key"], "label": label, "kind": g["kind"],
             "findings": g["findings"], "open": g["open"],
             "assets": len(g["targets"]),
             "targets": sorted(g["targets"])[:40],
+            "components": comps,
             "worst_severity": worst, "sev_mix": g["sev_mix"], "hint": hint,
         })
     # Prioriza o que mais rende: muitos abertos, muitos ativos, pior severidade.
