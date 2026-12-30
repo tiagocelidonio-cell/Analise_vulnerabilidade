@@ -49,9 +49,14 @@ _MIGRATIONS = [
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_collectors JSONB DEFAULT '[]'::jsonb",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS reopened_at TIMESTAMPTZ",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS reopen_count INTEGER DEFAULT 0",
-    # REQ-05: frequencia "sem valor inicial" -> sem default (nova linha = NULL).
+    # REQ-05: frequencia "sem valor inicial" -> sem default E nullable (o schema
+    # antigo criou a coluna NOT NULL DEFAULT 168; sem o DROP NOT NULL, criar
+    # cliente novo falha com NotNullViolation, pois a nova linha grava NULL).
     "ALTER TABLE engagements ALTER COLUMN monitor_interval_hours DROP DEFAULT",
+    "ALTER TABLE engagements ALTER COLUMN monitor_interval_hours DROP NOT NULL",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_autopaused BOOLEAN DEFAULT false",
+    "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_prev_interval_hours INTEGER",
+    "ALTER TABLE platform_config ADD COLUMN IF NOT EXISTS monitor_initial_cleanup_done BOOLEAN DEFAULT false",
     "ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS action VARCHAR",
     "ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS detail JSON",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_enabled BOOLEAN DEFAULT false",
@@ -129,47 +134,62 @@ async def init_db() -> None:
         except Exception:  # noqa: BLE001  valor ja existe / engine sem enum nativo
             pass
 
-    await _autopause_monitors_without_content()
+    await _monitor_initial_migration()
 
 
-async def _autopause_monitors_without_content() -> None:
-    """REQ-05: monitoramento que ficou LIGADO sem conteudo escolhido (versao
-    antiga) e pausado na atualizacao, SEM rodar nada. O painel avisa e mostra a
-    frequencia anterior so como referencia; a pausa fica na auditoria.
+async def _monitor_initial_migration() -> None:
+    """REQ-05, UMA VEZ SO (guardada por platform_config.monitor_initial_cleanup_done):
 
-    Idempotente: casa so quem esta enabled E sem conteudo; depois de pausado
-    (enabled=false) nao volta a casar, e quem ja configurou (tem conteudo) nunca
-    casa -> repetir a migracao nao pausa quem ja configurou.
+    - Monitoramento que ficou LIGADO sem conteudo escolhido (versao antiga) e
+      pausado, SEM rodar nada: enabled=false, autopaused=true, a frequencia vai
+      para monitor_prev_interval_hours (referencia) e a atual fica NULA; a pausa
+      fica na auditoria.
+    - Cliente DESLIGADO e sem conteudo que herdou 168 do default antigo: a
+      frequencia atual e zerada (NULA), para o painel nao mostrar "7 dias" ja
+      escolhido ("sem valor inicial").
+
+    Roda uma unica vez para NAO apagar uma frequencia escolhida DEPOIS da
+    atualizacao (ex.: cliente desligado que escolheu so a frequencia).
     """
     from sqlalchemy import select
 
-    from app.models import Engagement
-    from app.monitoring import monitor_should_autopause
+    from app.models import Engagement, PlatformConfig
+
+    def _empty(cols) -> bool:
+        return not (cols or [])
 
     try:
         async with SessionLocal() as session:
-            rows = (await session.execute(
-                select(Engagement).where(Engagement.monitor_enabled.is_(True))
-            )).scalars().all()
-            paused = 0
+            cfg = await session.get(PlatformConfig, "main")
+            if cfg is None:
+                cfg = PlatformConfig(id="main")
+                session.add(cfg)
+            if getattr(cfg, "monitor_initial_cleanup_done", False):
+                return  # ja rodou -> nunca mexe de novo
+            rows = (await session.execute(select(Engagement))).scalars().all()
             for eng in rows:
-                if not monitor_should_autopause(eng.monitor_enabled, eng.monitor_collectors):
-                    continue
-                eng.monitor_enabled = False
-                eng.monitor_autopaused = True
-                paused += 1
-                try:  # auditoria e best-effort: nao derruba o boot
-                    from app.api.audit import record_event
-                    await record_event(
-                        session, None, "monitor.autopause", {
-                            "engagement_id": eng.id,
-                            "prev_interval_hours": eng.monitor_interval_hours,
-                            "summary": (f"monitoramento pausado na atualizacao "
-                                        f"(sem conteudo escolhido); freq anterior "
-                                        f"{eng.monitor_interval_hours}h so como referencia")})
-                except Exception:  # noqa: BLE001
-                    pass
-            if paused:
-                await session.commit()
+                if not _empty(eng.monitor_collectors):
+                    continue  # quem ja configurou nunca e tocado
+                if eng.monitor_enabled:
+                    eng.monitor_prev_interval_hours = eng.monitor_interval_hours
+                    eng.monitor_interval_hours = None
+                    eng.monitor_enabled = False
+                    eng.monitor_autopaused = True
+                    try:  # auditoria best-effort: nao derruba o boot
+                        from app.api.audit import record_event
+                        await record_event(
+                            session, None, "monitor.autopause", {
+                                "engagement_id": eng.id,
+                                "prev_interval_hours": eng.monitor_prev_interval_hours,
+                                "summary": ("monitoramento pausado na atualizacao "
+                                            "(sem conteudo escolhido); freq anterior "
+                                            "so como referencia")})
+                    except Exception:  # noqa: BLE001
+                        pass
+                else:
+                    # desligado sem conteudo: zera o 168 herdado do default antigo
+                    eng.monitor_interval_hours = None
+            cfg.monitor_initial_cleanup_done = True
+            await session.commit()
     except Exception:  # noqa: BLE001  engine sem as tabelas/colunas ainda
         pass

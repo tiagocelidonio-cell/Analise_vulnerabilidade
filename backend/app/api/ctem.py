@@ -37,6 +37,7 @@ def _monitor_dict(eng: Engagement) -> dict:
     return {
         "enabled": bool(getattr(eng, "monitor_enabled", False)),
         "interval_hours": eng.monitor_interval_hours,
+        "prev_interval_hours": getattr(eng, "monitor_prev_interval_hours", None),
         "collectors": cols,
         "autopaused": bool(getattr(eng, "monitor_autopaused", False)),
         "options": _monitor_options(),

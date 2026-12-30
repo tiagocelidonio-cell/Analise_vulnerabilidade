@@ -108,6 +108,10 @@ class Engagement(Base):
     # REQ-05: ligado antes da mudanca e pausado na atualizacao por nao ter
     # conteudo. O painel avisa e mostra a frequencia anterior so como referencia.
     monitor_autopaused: Mapped[bool] = mapped_column(Boolean, default=False)
+    # REQ-05: frequencia ANTERIOR guardada so como REFERENCIA (campo proprio), para
+    # a atual (monitor_interval_hours) poder ficar NULA e nao religar sozinha ao
+    # escolher so o conteudo.
+    monitor_prev_interval_hours: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
     monitor_last_run: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True)
     # Imagem (data URI PNG) da topologia capturada no painel, para o relatório.
@@ -314,6 +318,10 @@ class PlatformConfig(Base):
     sla_days: Mapped[dict] = mapped_column(JSON, default=dict)
     # Trilha de auditoria ligada? (admin pode desabilitar).
     audit_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    # REQ-05: a limpeza inicial do monitoramento (pausar os ligados sem conteudo
+    # e zerar a frequencia 168 herdada) roda UMA VEZ so; esta flag garante isso
+    # sem apagar uma frequencia escolhida depois da atualizacao.
+    monitor_initial_cleanup_done: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 

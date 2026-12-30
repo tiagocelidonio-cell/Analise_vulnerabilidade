@@ -446,7 +446,7 @@ export default function Dashboard({ engagement, mode }) {
               <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                 <label className="check" style={{ fontSize: 12 }}>
                   <input type="checkbox" checked={!!mon.enabled}
-                    disabled={!(mon.collectors && mon.collectors.length)}
+                    disabled={!((mon.collectors && mon.collectors.length) && mon.interval_hours)}
                     onChange={(e) => setMon({ enabled: e.target.checked })} />
                   {tr("Monitoramento")}
                 </label>
@@ -467,7 +467,7 @@ export default function Dashboard({ engagement, mode }) {
               {mon.autopaused && !(mon.collectors && mon.collectors.length) && (
                 <div style={{ fontSize: 11, marginTop: 4, color: "var(--danger)" }}>
                   {tr("Monitoramento pausado na atualização: faltava escolher o conteúdo.")}
-                  {mon.interval_hours ? " " + tr("Frequência anterior") + ": " + freqLabel(mon.interval_hours) + " " + tr("(só como referência).") : ""}
+                  {mon.prev_interval_hours ? " " + tr("Frequência anterior") + ": " + freqLabel(mon.prev_interval_hours) + " " + tr("(só como referência).") : ""}
                 </div>
               )}
               {/* Conteúdo escolhido por cliente (REQ-05). Só base não-ofensiva —
@@ -489,7 +489,7 @@ export default function Dashboard({ engagement, mode }) {
                   {tr("Só varredura não-ofensiva. Exploração, teste de senhas e validação nunca entram.")}
                 </div>
               </details>
-              {!(mon.collectors && mon.collectors.length) && (
+              {!((mon.collectors && mon.collectors.length) && mon.interval_hours) && (
                 <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
                   {tr("Escolha o conteúdo e a frequência para ligar o monitoramento.")}
                 </div>
