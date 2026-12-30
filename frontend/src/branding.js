@@ -25,7 +25,7 @@ export const THEMES = {
     vars: {
       bg: "#1F2226", panel: "#272B30", card: "#2C3136", line: "#3A4047",
       text: "#EEF1F4", muted: "#9AA3AE", accent: "#2DB877", accent2: "#F3A02C",
-      "accent-ink": "#06210f",
+      "accent-ink": "#06210f", "gate-hint": "#eab308",
       "overlay-bg": "#2C3136", "overlay-text": "#EEF1F4", "overlay-line": "#3A4047",
       "overlay-hover": "#353B42",
       "glass-bg": "rgba(39,43,48,.93)", "glass-line": "#3A4047", "glass-hover": "rgba(255,255,255,.07)",
@@ -37,7 +37,7 @@ export const THEMES = {
     vars: {
       bg: "#F4F6F8", panel: "#FFFFFF", card: "#FFFFFF", line: "#E3E7EC",
       text: "#1F2733", muted: "#667085", accent: "#15A35B", accent2: "#F3A02C",
-      "accent-ink": "#FFFFFF",
+      "accent-ink": "#FFFFFF", "gate-hint": "#92600a",
       "overlay-bg": "#FFFFFF", "overlay-text": "#1F2733", "overlay-line": "#E3E7EC",
       "overlay-hover": "#EEF1F5",
       "glass-bg": "rgba(255,255,255,.93)", "glass-line": "#E3E7EC", "glass-hover": "#EEF1F5",

@@ -37,12 +37,12 @@ export default function ToolCatalog({ engagement, onRan, onUpdated }) {
                     <div className="toolName">{tr(t.name)}</div>
                     <div className="muted" style={{ fontSize: 12 }}>{tr(t.desc)}</div>
                     {lockInt && (
-                      <div style={{ fontSize: 11, color: "#a16207" }}>
+                      <div className="gatehint">
                         {tr("ative sondas intrusivas em Editar escopo")}
                       </div>
                     )}
                     {lockExp && !lockInt && (
-                      <div style={{ fontSize: 11, color: "#a16207" }}>
+                      <div className="gatehint">
                         {tr("ative exploração em Editar escopo")}
                       </div>
                     )}

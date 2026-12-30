@@ -391,6 +391,9 @@ textarea { resize: vertical; }
 .ovtbl td.sec { background: var(--panel); font-weight: 700; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
 .est { color: var(--muted); font-size: 11px; font-style: italic; margin-left: 6px; opacity: .85; }
 
+/* Aviso de gate (ative exploração/sondas) — cor por tema p/ passar contraste AA */
+.gatehint { font-size: 11px; color: var(--gate-hint); }
+
 /* Dashboard — barras empilhadas por severidade (Top hosts / vulnerabilidades) */
 .sevbars { display: flex; flex-direction: column; gap: 9px; }
 .sbar { display: grid; grid-template-columns: 190px 1fr 36px; align-items: center; gap: 10px; }
