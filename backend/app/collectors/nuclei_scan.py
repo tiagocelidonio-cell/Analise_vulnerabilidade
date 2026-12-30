@@ -27,26 +27,34 @@ def _scheme_for_port(p: int) -> str:
     return "https" if p in _HTTPS_PORTS else "http"
 
 
+# Teto de portas não-padrão por host: evita multiplicar os alvos do nuclei (e o
+# tempo da etapa) quando o scan trouxe uma lista LARGA de portas (varredura ampla).
+# Até este nº, expande porta a porta; acima, fica só nas padrão (80/443).
+_MAX_EXPAND_PORTS = 30
+
+
 def _urls_for(target: str, ports: list | None = None) -> list[str]:
     """URLs que o nuclei vai varrer para um host. Além de http/https nas portas
     padrão (80/443 — comportamento preservado), monta URLs para as PORTAS web
     descobertas (ex.: 8080/8443/8899), senão o serviço web em porta não-padrão
-    nunca seria varrido."""
+    nunca seria varrido. Com lista de portas muito grande, não expande (perf)."""
     t = target.strip()
     if t.startswith("http://") or t.startswith("https://"):
         return [t]
     urls: list[str] = []
-    for p in (ports or []):
-        try:
-            p = int(p)
-        except (TypeError, ValueError):
-            continue
-        if p == 80:
-            urls.append(f"http://{t}")
-        elif p == 443:
-            urls.append(f"https://{t}")
-        else:
-            urls.append(f"{_scheme_for_port(p)}://{t}:{p}")
+    plist = list(ports or [])
+    if 0 < len(plist) <= _MAX_EXPAND_PORTS:
+        for p in plist:
+            try:
+                p = int(p)
+            except (TypeError, ValueError):
+                continue
+            if p == 80:
+                urls.append(f"http://{t}")
+            elif p == 443:
+                urls.append(f"https://{t}")
+            else:
+                urls.append(f"{_scheme_for_port(p)}://{t}:{p}")
     # Sempre cobre as portas padrão (preserva o comportamento anterior).
     urls.append(f"http://{t}")
     urls.append(f"https://{t}")
