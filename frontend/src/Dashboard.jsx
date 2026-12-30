@@ -300,10 +300,22 @@ export default function Dashboard({ engagement, mode }) {
   }, [engagement.id]);
 
   async function setMon(patch) {
-    const m = trend?.monitor || { enabled: false, interval_hours: 168 };
-    const body = { enabled: m.enabled, interval_hours: m.interval_hours, ...patch };
+    const m = trend?.monitor || { enabled: false, interval_hours: null, collectors: [] };
+    const body = {
+      enabled: m.enabled,
+      interval_hours: m.interval_hours || 168,
+      collectors: m.collectors || [],
+      ...patch,
+    };
     try { await api.setMonitor(engagement.id, body); setTrend(await api.trend(engagement.id)); }
     catch (e) { setMsg(e.message); }
+  }
+
+  // REQ-05: liga/desliga um coletor do conteúdo monitorado (sem mexer no resto).
+  function toggleMonCol(id) {
+    const cur = new Set((trend?.monitor?.collectors) || []);
+    if (cur.has(id)) cur.delete(id); else cur.add(id);
+    setMon({ collectors: Array.from(cur) });
   }
 
   useEffect(() => { load(); }, [load]);
@@ -422,16 +434,47 @@ export default function Dashboard({ engagement, mode }) {
         ) },
         { id: "tend", title: tr("Tendência de exposição"), node: (
           <>
-            <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 4 }}>
-              <label className="check" style={{ fontSize: 12 }}>
-                <input type="checkbox" checked={!!mon.enabled} onChange={(e) => setMon({ enabled: e.target.checked })} />
-                {tr("Monitoramento")}
-              </label>
-              <select value={mon.interval_hours} onChange={(e) => setMon({ interval_hours: parseInt(e.target.value, 10) })}
-                style={{ width: "auto", padding: "4px 8px", fontSize: 12 }}>
-                <option value={24}>{tr("24 h")}</option><option value={72}>{tr("3 dias")}</option>
-                <option value={168}>{tr("7 dias")}</option><option value={720}>{tr("30 dias")}</option>
-              </select>
+            <div style={{ marginBottom: 4 }}>
+              <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                <label className="check" style={{ fontSize: 12 }}>
+                  <input type="checkbox" checked={!!mon.enabled}
+                    disabled={!(mon.collectors && mon.collectors.length)}
+                    onChange={(e) => setMon({ enabled: e.target.checked })} />
+                  {tr("Monitoramento")}
+                </label>
+                <label className="muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
+                  {tr("a cada")}
+                  <select value={mon.interval_hours || 168} onChange={(e) => setMon({ interval_hours: parseInt(e.target.value, 10) })}
+                    style={{ width: "auto", padding: "4px 8px", fontSize: 12 }}>
+                    <option value={24}>{tr("24 h")}</option><option value={72}>{tr("3 dias")}</option>
+                    <option value={168}>{tr("7 dias")}</option><option value={720}>{tr("30 dias")}</option>
+                  </select>
+                </label>
+              </div>
+              {/* Conteúdo escolhido por cliente (REQ-05). Só base não-ofensiva —
+                  exploração, teste de senhas e validação nunca aparecem aqui. */}
+              <details style={{ marginTop: 6 }}>
+                <summary className="muted" style={{ fontSize: 12, cursor: "pointer" }}>
+                  {tr("Conteúdo monitorado")} ({(mon.collectors || []).length})
+                </summary>
+                <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 6 }}>
+                  {(mon.options || []).map((o) => (
+                    <label key={o.id} className="check" style={{ fontSize: 11 }}>
+                      <input type="checkbox" checked={(mon.collectors || []).includes(o.id)}
+                        onChange={() => toggleMonCol(o.id)} />
+                      {tr(o.label)}
+                    </label>
+                  ))}
+                </div>
+                <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>
+                  {tr("Só varredura não-ofensiva. Exploração, teste de senhas e validação nunca entram.")}
+                </div>
+              </details>
+              {!(mon.collectors && mon.collectors.length) && (
+                <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+                  {tr("Escolha o conteúdo e a frequência para ligar o monitoramento.")}
+                </div>
+              )}
             </div>
             {ch && !ch.first && (
               <div className="row" style={{ gap: 16, marginTop: 6, flexWrap: "wrap", fontSize: 13 }}>

@@ -46,6 +46,7 @@ _MIGRATIONS = [
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS topology_png TEXT",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS egress_proxy VARCHAR",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS source_ips VARCHAR",
+    "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_collectors JSONB DEFAULT '[]'::jsonb",
     "ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS action VARCHAR",
     "ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS detail JSON",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_enabled BOOLEAN DEFAULT false",

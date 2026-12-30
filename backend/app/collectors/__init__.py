@@ -53,6 +53,32 @@ HOST_COLLECTORS = {"host_discovery", "port_scan", "http_probe", "web_content",
 # Coletores de EXPLORACAO (gated): so' rodam com autorizacao de exploracao.
 EXPLOIT_COLLECTORS = {"web_exploit", "cred_attack", "api_exploit", "ai_app_scan", "mcp_probe"}
 
+# REQ-05 — Monitoramento continuo: NUNCA executa exploracao, teste de senhas
+# (cred_attack ja esta em EXPLOIT) nem validacao (intrusiva OU nao). O
+# monitoramento re-roda apenas a BASE NAO-OFENSIVA, sem operador no loop, entao
+# nada que toque/valide o alvo de forma ativa pode entrar "em nenhuma opcao".
+# "validate"/"validate_intrusive" nao estao em COLLECTORS (sao fluxo a parte no
+# worker), mas ficam listados aqui para barrar se vierem numa lista de scan.
+MONITOR_FORBIDDEN_COLLECTORS = EXPLOIT_COLLECTORS | {"validate", "validate_intrusive"}
+
+# Conteudo que o monitoramento PODE executar: todo coletor registrado, menos os
+# proibidos. E a lista valida para a configuracao por cliente (REQ-05).
+MONITOR_ALLOWED_COLLECTORS = set(COLLECTORS) - MONITOR_FORBIDDEN_COLLECTORS
+
+
+def sanitize_monitor_collectors(cols) -> list[str]:
+    """Filtra uma lista de coletores para o que o monitoramento pode rodar:
+    remove exploracao/senha/validacao e qualquer nome desconhecido, preservando
+    a ordem e sem duplicar. Fonte unica usada pela API (ao configurar) e pelo
+    worker (defesa em profundidade, antes de enfileirar)."""
+    seen: set[str] = set()
+    out: list[str] = []
+    for c in cols or []:
+        if c in MONITOR_ALLOWED_COLLECTORS and c not in seen:
+            seen.add(c)
+            out.append(c)
+    return out
+
 # Ordem canonica das ETAPAS do pipeline (quando varias sao selecionadas).
 # Cada etapa usa o resultado da anterior (hosts vivos -> portas -> web...).
 STAGE_ORDER = [

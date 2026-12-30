@@ -99,6 +99,10 @@ class Engagement(Base):
     business_value: Mapped[str] = mapped_column(String, default="medium")
     monitor_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     monitor_interval_hours: Mapped[int] = mapped_column(Integer, default=168)
+    # REQ-05: conteudo do monitoramento, ESCOLHIDO por cliente (sem valor
+    # inicial). So' liga quando conteudo E frequencia foram definidos. Nunca
+    # guarda coletor de exploracao/senha/validacao (filtrado na API).
+    monitor_collectors: Mapped[list] = mapped_column(JSON, default=list)
     monitor_last_run: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True)
     # Imagem (data URI PNG) da topologia capturada no painel, para o relatório.

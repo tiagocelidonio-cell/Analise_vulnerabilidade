@@ -21,6 +21,7 @@ from app.collectors import (
     STAGE_LABELS,
     STAGE_ORDER,
     WEB_PORTS,
+    sanitize_monitor_collectors,
     WEB_STAGES,
 )
 from app.collectors.steps import collector_enabled_steps
@@ -955,10 +956,13 @@ async def scheduled_monitoring(ctx: dict) -> None:
                 .order_by(ScanJob.created_at.desc()).limit(1))).first()
             if prev is None:
                 continue
-            # Remove coletores de exploração: monitoramento é só da base segura.
-            cols = [c for c in (prev.collectors or []) if c not in EXPLOIT_COLLECTORS]
+            # REQ-05: o conteúdo é o ESCOLHIDO por cliente (sem valor inicial).
+            # Defesa em profundidade: sanitiza mesmo o que veio do banco, para
+            # NUNCA rodar exploração/senha/validação. Sem conteúdo => não roda
+            # (nada de lista fixa herdada do último scan).
+            cols = sanitize_monitor_collectors(eng.monitor_collectors)
             if not cols:
-                cols = ["port_scan", "http_probe", "web_content", "web_vuln"]
+                continue
             new = ScanJob(
                 engagement_id=eng.id, targets=prev.targets, ports=prev.ports,
                 collectors=cols, profile=prev.profile or "full",

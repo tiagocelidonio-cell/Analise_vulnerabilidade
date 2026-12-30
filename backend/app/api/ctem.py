@@ -2,17 +2,44 @@
 from __future__ import annotations
 
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import require_engagement_access
+from app.collectors import (
+    MONITOR_ALLOWED_COLLECTORS,
+    MONITOR_FORBIDDEN_COLLECTORS,
+    STAGE_LABELS,
+    sanitize_monitor_collectors,
+)
 from app.ctem import diff_counts
 from app.db import get_session
 from app.models import Engagement, ExposureSnapshot
 
 router = APIRouter(tags=["ctem"])
+
+
+def _monitor_options() -> list[dict]:
+    """Conteúdo que o monitoramento pode rodar (REQ-05), com rótulo funcional —
+    a UI nunca vê o nome do binário. Exploração/senha/validação ficam de fora."""
+    return [{"id": c, "label": STAGE_LABELS.get(c, c)}
+            for c in sorted(MONITOR_ALLOWED_COLLECTORS)]
+
+
+def _monitor_dict(eng: Engagement) -> dict:
+    cols = list(getattr(eng, "monitor_collectors", None) or [])
+    # "Sem valor inicial" (REQ-05): o intervalo só é significativo quando já há
+    # conteúdo escolhido — os dois são definidos juntos. Sem conteúdo => None.
+    interval = eng.monitor_interval_hours if cols else None
+    return {
+        "enabled": bool(getattr(eng, "monitor_enabled", False)),
+        "interval_hours": interval,
+        "collectors": cols,
+        "options": _monitor_options(),
+        "last_run": eng.monitor_last_run.isoformat() if getattr(eng, "monitor_last_run", None) else None,
+    }
 
 
 @router.get("/engagements/{engagement_id}/trend")
@@ -34,17 +61,14 @@ async def trend(
         changed = diff_counts(prev, rows[-1].counts or {})
     return {
         "snapshots": snaps, "changed": changed,
-        "monitor": {
-            "enabled": bool(getattr(eng, "monitor_enabled", False)),
-            "interval_hours": int(getattr(eng, "monitor_interval_hours", 168) or 168),
-            "last_run": eng.monitor_last_run.isoformat() if getattr(eng, "monitor_last_run", None) else None,
-        },
+        "monitor": _monitor_dict(eng),
     }
 
 
 class MonitorBody(BaseModel):
     enabled: bool = False
-    interval_hours: int = 168
+    interval_hours: int | None = None
+    collectors: list[str] | None = None
 
 
 @router.put("/engagements/{engagement_id}/monitor")
@@ -53,9 +77,40 @@ async def set_monitor(
     eng: Engagement = Depends(require_engagement_access),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    """Liga ou desliga o re-scan agendado e define o intervalo. O worker reexecuta
-    o último scan do engagement quando o intervalo vence."""
-    eng.monitor_enabled = bool(body.enabled)
-    eng.monitor_interval_hours = max(1, int(body.interval_hours or 168))
+    """Liga/desliga e configura o monitoramento contínuo (REQ-05).
+
+    Para LIGAR exige conteúdo E frequência escolhidos — não há valor inicial. O
+    conteúdo nunca inclui exploração, teste de senhas ou validação (intrusiva ou
+    não): se vier algum, a requisição é recusada. Desligar só pausa e preserva a
+    configuração."""
+    # 1) Persiste o CONTEÚDO escolhido (mesmo com o monitoramento desligado — o
+    #    fluxo é escolher conteúdo e frequência e só então ligar). Rejeita, sem
+    #    silenciar, qualquer coletor de exploração/senha/validação.
+    if body.collectors is not None:
+        forbidden = sorted({c for c in body.collectors if c in MONITOR_FORBIDDEN_COLLECTORS})
+        if forbidden:
+            raise HTTPException(
+                status_code=400,
+                detail=("Conteúdo não permitido no monitoramento: " + ", ".join(forbidden)
+                        + ". Exploração, teste de senhas e validação nunca entram."))
+        eng.monitor_collectors = sanitize_monitor_collectors(body.collectors)
+
+    # 2) Persiste a FREQUÊNCIA se veio (e for válida).
+    if body.interval_hours is not None:
+        if int(body.interval_hours) < 1:
+            raise HTTPException(status_code=400, detail="Frequência inválida.")
+        eng.monitor_interval_hours = int(body.interval_hours)
+
+    # 3) LIGAR exige conteúdo escolhido E frequência escolhida no mesmo pedido —
+    #    sem valor inicial, nada liga por default.
+    if body.enabled:
+        if not eng.monitor_collectors or body.interval_hours is None or int(body.interval_hours) < 1:
+            raise HTTPException(
+                status_code=400,
+                detail="Para ligar o monitoramento, escolha o conteúdo e a frequência.")
+        eng.monitor_enabled = True
+    else:
+        eng.monitor_enabled = False
+
     await session.commit()
-    return {"enabled": eng.monitor_enabled, "interval_hours": eng.monitor_interval_hours}
+    return _monitor_dict(eng)
