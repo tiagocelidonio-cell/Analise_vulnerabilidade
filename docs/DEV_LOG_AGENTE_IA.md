@@ -6,10 +6,24 @@
 
 ## Commits locais (ainda NÃO enviados)
 ```
+8caa3dc  web_vuln: nuclei passa a varrer as PORTAS web descobertas, nao so 80/443
+1569d65  docs: dev log do trabalho noturno do Agente IA
 200d0ca  Agente IA: destaca o PROXIMO PASSO da cadeia no painel (fatia B, parte 1)
 d619cf6  Agente IA: narrativa automatica da cadeia de ataque PROVADA (fatia A)
 ```
 (origin/main está em `2fb1ba2` — tudo acima é local.)
+
+## Correção de motor (Prioridade 1) — web_vuln varre portas não-padrão ✅
+A sessão testadora achou: o `nuclei` (CLI) encontra vulns, mas o collector
+`web_vuln` devolvia **0** nos mesmos alvos. Causa: `app/collectors/nuclei_scan.py`
+**ignorava** o `ports` que o pipeline passa — montava só `http://host`/`https://host`
+(80/443). Serviço web em porta não-padrão (8080/8443/8899) nunca era varrido.
+- Corrigido: `_urls_for(target, ports)` monta URL por porta descoberta (mesmo
+  critério de esquema do `http_probe`), preservando 80/443. Sem tocar nas flags do
+  nuclei.
+- **Pendente item (b):** sem `-t`, o nuclei carrega ~14.941 templates e pode
+  estourar o tempo da etapa. Aguardando a testadora medir o tempo real pra decidir
+  entre seleção de templates (por tecnologia detectada) ou ajuste de timeout.
 
 ## O que entrou
 
