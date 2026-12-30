@@ -149,9 +149,8 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - **Relatórios** — consolidado executivo, benchmarking anonimizado, por engagement.
 
 ### 🔴 Confiabilidade e segurança da plataforma — P0 (depois dos UI-13 a UI-17)
-> Defeitos em recursos já existentes, reproduzidos pelo PO em ambiente isolado e
-> ainda a confirmar pelo Testador no sistema completo. Critérios de aceite em
-> `docs/MATRIZ_PO_NIST.xlsx`.
+> Defeitos em recursos já existentes. Situação de cada confirmação e critérios de
+> aceite em `docs/MATRIZ_PO_NIST.xlsx`.
 - [ ] **REQ-01** Falha corrigida que reaparece volta a "aberto".
 - [ ] **REQ-02** Tendência conta só exposição aberta.
 - [ ] **REQ-03** Reteste com alvo fora do ar é "inconclusivo", nunca "corrigido".
@@ -169,6 +168,7 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-35** CVE por versão sem zero falso: o que não foi consultado aparece como
       "não consultado", nunca como "sem CVE".
 - [ ] **REQ-36** Severidade reflete o CVE, com ou sem chave de IA.
+- [ ] **REQ-38** KEV e EPSS indisponíveis aparecem como "não consultado".
 
 **P1 junto do REQ-02:**
 - [ ] **REQ-34** Relatório por cliente conta diagnóstico como achado, com o mesmo
@@ -242,6 +242,8 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-23 Campanhas de remediação**: meta, prazo e progresso por equipe.
 - [ ] **REQ-31 Títulos de achado no idioma do painel** (a partir da S3). Hoje o texto
       do título identifica o achado: separar a chave do texto antes de traduzir.
+- [ ] **REQ-37 Procura de ativos novos** no monitoramento (P1); o que estiver fora do
+      escopo é só listado.
 - [ ] **REQ-32 Cobertura real**: ativos do escopo verificados por completo dentro do
       prazo definido para o cliente. Sem dado, o painel mostra "Sem informações".
 
