@@ -230,6 +230,8 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-23 Campanhas de remediação**: meta, prazo e progresso por equipe.
 - [ ] **REQ-31 Títulos de achado no idioma do painel** (a partir da S3). Hoje o texto
       do título identifica o achado: separar a chave do texto antes de traduzir.
+- [ ] **REQ-32 Cobertura real**: ativos do escopo verificados por completo dentro do
+      prazo definido para o cliente. Sem dado, o painel mostra "Sem informações".
 
 #### Onda Agentes de Endpoint 🟤 (já prevista — o maior multiplicador)
 > Agentes **nos servidores e desktops** do cliente, monitorando vulnerabilidades
