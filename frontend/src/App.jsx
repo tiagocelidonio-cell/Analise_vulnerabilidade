@@ -601,6 +601,7 @@ function agoLabel(iso) {
 function AgentPanel({ engagement, onRan, onUpdated }) {
   const LKEY = `agent:launched:${engagement.id}`;
   const [plan, setPlan] = useState(null);
+  const [chain, setChain] = useState(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [review, setReview] = useState(null);  // {tool, target, actionId, label}
@@ -610,10 +611,17 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
     try { return JSON.parse(localStorage.getItem(LKEY) || "{}"); } catch { return {}; }
   });
   const [showDone, setShowDone] = useState(false);
+  const sevBg = { critical: "#7f1d1d", high: "#b45309", medium: "#92600a", low: "#334155", info: "#334155" };
 
   const load = useCallback(async () => {
     setLoading(true); setErr("");
-    try { setPlan(await api.agentPlan(engagement.id)); setPlannedAt(new Date()); }
+    try {
+      const [p, c] = await Promise.all([
+        api.agentPlan(engagement.id),
+        api.attackChain(engagement.id).catch(() => null),
+      ]);
+      setPlan(p); setChain(c); setPlannedAt(new Date());
+    }
     catch (e) { setErr(e.message); }
     finally { setLoading(false); }
   }, [engagement.id]);
@@ -742,6 +750,32 @@ function AgentPanel({ engagement, onRan, onUpdated }) {
               </p>
             )}
           </div>
+
+          {chain && chain.proven_count > 0 && (
+            <div className="card" style={{ marginTop: 10, borderLeft: "3px solid #b91c1c" }}>
+              <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                <b style={{ fontSize: 13 }}>{tr("Cadeia de ataque provada")}</b>
+                <span className="pill" style={{ background: "#b91c1c", fontSize: 10 }}>
+                  {chain.proven_count} {tr("etapa(s) confirmada(s)")}</span>
+              </div>
+              <div className="muted" style={{ fontSize: 11, margin: "2px 0 8px" }}>
+                {tr("Somente o que foi CONFIRMADO com evidência — o caminho provado, nunca suposto.")}
+              </div>
+              {chain.narrative && <p style={{ margin: "0 0 8px" }}>{chain.narrative}</p>}
+              <ol style={{ margin: 0, paddingLeft: 18 }}>
+                {chain.steps.map((s) => (
+                  <li key={s.step} style={{ marginBottom: 6 }}>
+                    <span style={{ fontWeight: 600 }}>{s.phase_label}</span>
+                    {" — "}{s.title} <span className="muted">@ {s.target}</span>
+                    <span className="pill" style={{ background: sevBg[s.severity] || "#334155", marginLeft: 6, fontSize: 10 }}>{s.severity}</span>
+                    {s.cve_ids && s.cve_ids.length > 0 && (
+                      <span className="muted" style={{ fontSize: 11 }}> · {s.cve_ids.join(", ")}</span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
 
           {plan.agents && plan.agents.length > 0 && (
             <div className="card" style={{ marginTop: 10 }}>

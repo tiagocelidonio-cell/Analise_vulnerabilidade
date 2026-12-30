@@ -12,7 +12,13 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.orchestrator import ai_plan, build_plan, narrate_plan
+from app.ai.orchestrator import (
+    ai_plan,
+    attack_chain,
+    build_plan,
+    narrate_chain,
+    narrate_plan,
+)
 from app.auth import require_engagement_access
 from app.db import get_session
 from app.models import Engagement, Finding
@@ -39,3 +45,20 @@ async def agent_plan(
     if narrative:
         plan["narrative"] = narrative
     return plan
+
+
+@router.get("/engagements/{engagement_id}/agent/attack-chain")
+async def agent_attack_chain(
+    eng: Engagement = Depends(require_engagement_access),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Cadeia de ataque PROVADA do engagement: só as etapas confirmadas com
+    evidência, em ordem de escalonamento, com narrativa da IA quando há chave.
+    Somente leitura — não executa nada."""
+    findings = list(await session.scalars(
+        select(Finding).where(Finding.engagement_id == eng.id)))
+    chain = attack_chain(eng, findings)
+    narrative = await narrate_chain(eng, chain)
+    if narrative:
+        chain["narrative"] = narrative
+    return chain

@@ -417,3 +417,122 @@ async def ai_plan(eng, findings: list) -> dict | None:
     return {"summary": summary, "narrative": avaliacao or None,
             "actions": actions, "agents": agents,
             "authorized_exploitation": allow_expl, "engine": "ia"}
+
+
+# ===========================================================================
+# NARRATIVA DA CADEIA DE ATAQUE — sempre o caminho PROVADO.
+# Monta a sequência de etapas CONFIRMADAS (com evidência) e, quando há chave de
+# IA, escreve a narrativa por cima — sem inventar passos, acessos ou impactos
+# não provados. Puramente de leitura: não executa nada, não altera gates.
+# ===========================================================================
+# Fase da cadeia (ordem de escalonamento) -> rótulo funcional (sem nome de tool).
+_CHAIN_PHASES = {
+    "vuln_cve":          (1, "Vulnerabilidade confirmada (CVE)"),
+    "injecao_web":       (2, "Injeção web confirmada (XSS/SQLi)"),
+    "autorizacao_api":   (3, "Falha de autorização de API (BOLA/IDOR)"),
+    "ia":                (3, "Falha em aplicação de IA (injeção de prompt)"),
+    "mcp":               (3, "Exposição de servidor MCP"),
+    "acesso_credencial": (4, "Acesso por credencial fraca ou padrão"),
+    "exposicao":         (5, "Exposição sensível confirmada"),
+}
+
+
+def _chain_phase(f, d: dict) -> str:
+    """Classifica um achado PROVADO na fase da cadeia, por sinais reais
+    (probe da exploração, categoria, CVE), nunca por suposição."""
+    probe = (d.get("probe") or "").lower()
+    cat = (d.get("category") or "").lower()
+    title = (f.title or "").lower()
+    if probe.startswith("sqli") or probe == "reflected_xss" \
+            or "sql injection" in title or "sqli" in title or "xss" in title:
+        return "injecao_web"
+    if probe in ("api_noauth", "api_idor") or cat == "endpoint_api" \
+            or "idor" in title or "bola" in title:
+        return "autorizacao_api"
+    if d.get("username") or d.get("password") or probe == "cred" \
+            or "credencial" in title or "senha" in title:
+        return "acesso_credencial"
+    if probe == "ai_prompt" or "prompt" in title:
+        return "ia"
+    if probe == "mcp" or "mcp" in title:
+        return "mcp"
+    if f.cve_ids or []:
+        return "vuln_cve"
+    return "exposicao"
+
+
+def attack_chain(eng, findings: list) -> dict:
+    """Cadeia de ataque PROVADA: só etapas confirmadas (data.validated ou
+    ai_assessment.validated). Devolve {steps, proven_count, hosts, summary}.
+    Cada etapa: {step, phase, phase_label, phase_order, target, service, port,
+    title, severity, cve_ids, probe}."""
+    rows = [(f, f.data or {}, getattr(f, "ai_assessment", None) or {})
+            for f in findings]
+    proven = [(f, d) for f, d, ai in rows
+              if d.get("validated") or ai.get("validated")]
+
+    steps = []
+    for f, d in proven:
+        ph = _chain_phase(f, d)
+        order, label = _CHAIN_PHASES[ph]
+        sev = f.severity.value if getattr(f, "severity", None) else "info"
+        steps.append({
+            "phase": ph, "phase_label": label, "phase_order": order,
+            "target": f.target, "service": f.service, "port": f.port,
+            "title": f.title, "severity": sev,
+            "cve_ids": (f.cve_ids or [])[:5], "probe": d.get("probe"),
+        })
+    steps.sort(key=lambda s: (s["phase_order"], -_SEV_RANK.get(s["severity"], 1)))
+    for i, s in enumerate(steps, 1):
+        s["step"] = i
+
+    hosts = sorted({s["target"] for s in steps if s["target"]})
+    if not steps:
+        summary = ("Nenhuma etapa provada ainda. A cadeia de ataque mostra apenas o "
+                   "que foi CONFIRMADO com evidência — rode a validação ou a "
+                   "exploração autorizada para transformar achados inferidos em prova.")
+    else:
+        phases_seen = []
+        for s in steps:
+            if s["phase_label"] not in phases_seen:
+                phases_seen.append(s["phase_label"])
+        summary = (f"Cadeia provada: {len(steps)} etapa(s) confirmada(s) em "
+                   f"{len(hosts)} alvo(s). Caminho: " + " → ".join(phases_seen) + ".")
+    return {"steps": steps, "proven_count": len(steps), "hosts": hosts,
+            "summary": summary}
+
+
+async def narrate_chain(eng, chain: dict) -> str | None:
+    """IA escreve a narrativa da cadeia PROVADA (só as etapas dadas). None sem
+    chave/erro/sem etapas → o painel usa o resumo determinístico."""
+    if not chain.get("steps"):
+        return None
+    from app.ai.agent import analyst
+    client = analyst._get_client()
+    if client is None:
+        return None
+    import json as _json
+
+    from app.config import settings
+    sys = (
+        "Você é um pentester escrevendo a NARRATIVA da cadeia de ataque para um "
+        "relatório. Recebe as ETAPAS JÁ PROVADAS (confirmadas com evidência), em "
+        "ordem de escalonamento. Escreva um parágrafo coeso de 3-6 frases ligando-as "
+        "como um caminho de ataque: ponto de entrada, o que cada etapa permitiu e o "
+        "impacto demonstrado. Use SOMENTE as etapas dadas — NÃO invente passos, "
+        "acessos, pivôs ou impactos que não estejam na lista. Seja concreto: cite o "
+        "alvo, o serviço e o CVE quando houver. Sem sensacionalismo.")
+    ctx = {"cliente": eng.client_name,
+           "etapas": [{"ordem": s["step"], "fase": s["phase_label"],
+                       "alvo": s["target"], "servico": s["service"],
+                       "porta": s["port"], "titulo": s["title"],
+                       "severidade": s["severity"], "cve": s["cve_ids"]}
+                      for s in chain["steps"]]}
+    try:
+        msg = await client.messages.create(
+            model=settings.ai_model, max_tokens=500, system=sys,
+            messages=[{"role": "user", "content": _json.dumps(ctx, ensure_ascii=False)}])
+        txt = "".join(b.text for b in msg.content if b.type == "text").strip()
+        return txt or None
+    except Exception:  # noqa: BLE001
+        return None
