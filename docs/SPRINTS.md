@@ -48,6 +48,9 @@ A sequência foi validada pelo PO em 30/12/2026.
 3. **UI-17 não segura a fila.** Enquanto o Tiago avalia o layout, o time segue para a
    confirmação dos defeitos e a S1. Código do UI-17 só depois da aprovação.
 4. **Portal do cliente depois da S3; agentes especialistas depois da S6.**
+5. **Portal:** o achado só aparece depois de liberado pelo consultor; o cliente pode
+   pedir reteste, que só avisa o consultor; acesso pela internet só com HTTPS e S2
+   validada, até lá rede interna ou VPN.
 
 ## Andamento
 
