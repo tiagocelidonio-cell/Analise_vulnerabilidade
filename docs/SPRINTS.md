@@ -1,6 +1,6 @@
 # EXPOZ: plano de execução
 
-Mantido pelo Scrum Master. Situação em 30/12/2026, sobre a `main` em `e6d42b1`.
+Mantido pelo Scrum Master. Situação em 30/12/2026, com o código da `main` em `e6d42b1`.
 
 - **O que e por quê:** `ROADMAP.md`, do PO.
 - **Critério de aceite de cada REQ:** `docs/MATRIZ_PO_NIST.xlsx`, do PO.
@@ -59,8 +59,8 @@ A sequência foi validada pelo PO em 30/12/2026.
 | Verificação web (`7293f93`) | Na `main`; validada pelo Testador no fluxo completo, sem Docker | Atualizar a VM |
 | UI-16 (`369ac1a`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
 | UI-15 (`331842c`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
-| UI-14 | Em desenvolvimento | Exportação em planilha |
-| UI-13 | Não começou | Lista completa de textos do Testador |
+| UI-14 (`8f9faf8`) | Pronto no ambiente do Desenvolvedor | Envio à `testes`; teste; OK do Tiago para a `main` |
+| UI-13 | Não começou | Testador concluir a lista de textos das telas restantes |
 | UI-17 | Não começou | Aprovação de layout pelo Tiago |
 | DEF-01 a DEF-09 | Reproduzidos pelo PO, fora do sistema completo | Confirmação do Testador |
 
