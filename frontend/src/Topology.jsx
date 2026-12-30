@@ -228,7 +228,7 @@ export default function Topology({ engagement, onScanStarted }) {
       const hidden = (n) => n.style("display") === "none";
 
       const bb = cy.elements().boundingBox();
-      const AX = 0.4, AY = 1.15, AW = 12.5, AH = 5.95;
+      const AX = 0.4, AY = 1.15, AW = 12.5, AH = 5.55;
       const scale = Math.min(AW / (bb.w || 1), AH / (bb.h || 1));
       const offX = AX + (AW - bb.w * scale) / 2;
       const offY = AY + (AH - bb.h * scale) / 2;
@@ -247,27 +247,63 @@ export default function Topology({ engagement, onScanStarted }) {
           flipV: (x2 - x1) * (y2 - y1) < 0,
         });
       });
-      // Nós (formas) + rótulos. Tamanho PROPORCIONAL à escala (= tela), senão
-      // as portas do anel se empilham no slide.
-      cy.nodes().forEach((n) => {
-        if (hidden(n)) return;
+      // Nós: formas com RÓTULO DENTRO (centralizado, legível) e tamanho em
+      // polegadas controlado — varia de forma modesta com o nº de achados (anel
+      // = risco), sem estourar como caixas vazias gigantes.
+      const vis = cy.nodes().filter((n) => !hidden(n));
+      const ws = vis.map((n) => n.width());
+      const wMin = ws.length ? Math.min(...ws) : 0;
+      const wMax = ws.length ? Math.max(...ws) : 0;
+      const bump = (n) => (wMax > wMin ? 0.3 * (n.width() - wMin) / (wMax - wMin) : 0);
+      const boxFor = (d, n) => {
+        const e = bump(n);
+        if (d.type === "ip") return { w: 0.95 + e, h: 0.72 + e * 0.5 }; // losango menor
+        if (d.type === "service") return { w: 1.05 + e, h: 0.34 };
+        return { w: 1.32 + e, h: 0.42 };
+      };
+      vis.forEach((n) => {
         const d = n.data(); const pos = n.position();
         const orphan = n.hasClass("orphan");
         const prot = d.protection === 1;
         const isSvc = d.type === "service";
-        const sz = Math.max(0.16, n.width() * scale);
+        const { w: bw, h: bh } = boxFor(d, n);
         const cx = mx(pos.x), cy2 = my(pos.y);
         const shp = prot ? S.roundRect : shapeFor(d.type);
         slide.addShape(shp, {
-          x: cx - sz / 2, y: cy2 - sz / 2, w: sz, h: sz,
+          x: cx - bw / 2, y: cy2 - bh / 2, w: bw, h: bh,
           fill: { color: prot ? "E7F7ED" : (orphan ? "FDF3D6" : (TINT_HEX[d.risk] || "ECEFF3")) },
           line: prot ? { color: "16A34A", width: 1.5 }
             : orphan ? { color: "D97706", width: 1.5, dashType: "dash" }
             : { color: RISK_HEX[d.risk] || "64748B", width: 1.5 },
         });
         slide.addText(String(d.label || ""), {
-          x: cx - 0.9, y: cy2 + sz / 2 + 0.01, w: 1.8, h: 0.18, align: "center",
-          fontSize: isSvc ? 6 : 7.5, bold: !isSvc, color: "334155" });
+          x: cx - bw / 2, y: cy2 - bh / 2, w: bw, h: bh,
+          align: "center", valign: "middle", wrap: true, fit: "shrink", margin: 2,
+          fontSize: isSvc ? 8 : 9, bold: !isSvc, color: "0F172A" });
+      });
+
+      // Legenda (rodapé): mapeia cor -> nível de risco + proteção e sem conexão.
+      const LEG = [
+        [tr("Crítico"), TINT_HEX.critical, RISK_HEX.critical, false],
+        [tr("Alto"), TINT_HEX.high, RISK_HEX.high, false],
+        [tr("Médio"), TINT_HEX.medium, RISK_HEX.medium, false],
+        [tr("Baixo"), TINT_HEX.low, RISK_HEX.low, false],
+        [tr("Informativo"), TINT_HEX.info, RISK_HEX.info, false],
+        [tr("Com proteção"), "E7F7ED", "16A34A", false],
+        [tr("Sem conexão"), "FDF3D6", "D97706", true],
+      ];
+      const ly = 6.98;
+      slide.addText(tr("Risco:"), {
+        x: 0.4, y: ly - 0.02, w: 0.62, h: 0.26, fontSize: 10, bold: true, color: "334155" });
+      let lx = 0.98;
+      LEG.forEach(([lbl, fillc, linec, dash]) => {
+        slide.addShape(S.rect, {
+          x: lx, y: ly + 0.03, w: 0.17, h: 0.17, fill: { color: fillc },
+          line: dash ? { color: linec, width: 1.25, dashType: "dash" } : { color: linec, width: 1.25 },
+        });
+        slide.addText(lbl, {
+          x: lx + 0.22, y: ly - 0.02, w: 0.2 + lbl.length * 0.082, h: 0.26, fontSize: 10, color: "334155" });
+        lx += 0.22 + 0.2 + lbl.length * 0.082 + 0.18;
       });
       await p.writeFile({ fileName: `topologia-${_slug}.pptx` });
     } catch (e) { setErr((tr("Falha ao gerar PPT: ") + (e.message))); }

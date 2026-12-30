@@ -125,8 +125,7 @@ _TEMPLATE = Template(
 </tbody></table>
 
 <h2>Insights</h2>
-<ul>{% for i in d.insights %}<li>{{ i }}</li>{% endfor %}
-{% if not d.insights %}<li class="muted">Sem insights ainda — rode varreduras.</li>{% endif %}</ul>
+<ul>{% for i in d.insights if i %}<li>{{ i }}</li>{% endfor %}{% if not d.insights %}<li class="muted">Sem insights ainda — rode varreduras.</li>{% endif %}</ul>
 
 <p class="muted" style="margin-top:28px; font-size:9px;">
   Relatório de inteligência interna. Não identifica clientes. Uso restrito à equipe.</p>
@@ -290,8 +289,7 @@ _CONSOLIDATED = Template(
 </tbody></table>
 
 <h2>9. Insights e prioridades</h2>
-<ul>{% for i in d.insights %}<li>{{ i }}</li>{% endfor %}
-{% if not d.insights %}<li class="muted">Sem insights ainda — execute varreduras para consolidar a base.</li>{% endif %}</ul>
+<ul>{% for i in d.insights if i %}<li>{{ i }}</li>{% endfor %}{% if not d.insights %}<li class="muted">Sem insights ainda — execute varreduras para consolidar a base.</li>{% endif %}</ul>
 
 <div class="legal" style="margin-top:22px;">A segurança é dinâmica: novos CVEs surgem
    diariamente e a superfície muda. Este consolidado reflete o estado de {{ T.scope }}
