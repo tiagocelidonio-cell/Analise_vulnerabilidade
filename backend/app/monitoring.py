@@ -9,6 +9,7 @@ usar e os testes cobrirem sem banco.
 from __future__ import annotations
 
 from app.collectors import sanitize_monitor_collectors
+from app.targets import MAX_HOSTS, count_scope_hosts
 
 
 def monitor_should_autopause(enabled, collectors) -> bool:
@@ -33,3 +34,33 @@ def monitor_scan_plan(eng) -> dict | None:
     if not targets:
         return None
     return {"targets": targets, "ports": [], "collectors": cols, "profile": "full"}
+
+
+def monitor_over_cap(eng, max_hosts: int = MAX_HOSTS) -> tuple[bool, int]:
+    """REQ-46: (passou_do_teto, N). Quando o escopo do cliente geraria mais de
+    `max_hosts` por varredura, o monitoramento DAQUELE cliente auto-pausa (motivo
+    visível) em vez de gerar scan falho a cada ciclo, e retoma sozinho quando o
+    escopo volta a caber. N é a contagem estimada de hosts do escopo."""
+    targets = [t for t in (getattr(eng, "scope", None) or []) if t]
+    if not targets:
+        return False, 0
+    n = count_scope_hosts(targets)
+    return n > max_hosts, n
+
+
+def monitor_over_cap_reason(n: int, max_hosts: int = MAX_HOSTS) -> str:
+    """Texto do aviso (definido pelo PO)."""
+    return (f"Monitoramento pausado: o escopo tem {n} hosts, acima do limite de "
+            f"{max_hosts} por varredura. Reduza o escopo ou divida em faixas "
+            f"menores para retomar.")
+
+
+def monitor_scope_transition(scope_paused: bool, over_cap: bool) -> str:
+    """Decide a transição do pause-por-escopo (REQ-46), para AUDITAR/avisar UMA
+    vez só. Retorna 'pause' (entrar em pausa), 'resume' (voltar sozinho) ou
+    'none' (sem mudança)."""
+    if over_cap and not scope_paused:
+        return "pause"
+    if not over_cap and scope_paused:
+        return "resume"
+    return "none"

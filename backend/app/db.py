@@ -57,6 +57,9 @@ _MIGRATIONS = [
     "ALTER TABLE engagements ALTER COLUMN monitor_interval_hours DROP NOT NULL",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_autopaused BOOLEAN DEFAULT false",
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_prev_interval_hours INTEGER",
+    # REQ-46: pausa automatica por escopo acima do teto (retoma sozinha).
+    "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_scope_paused BOOLEAN DEFAULT false",
+    "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_scope_reason TEXT",
     "ALTER TABLE platform_config ADD COLUMN IF NOT EXISTS monitor_initial_cleanup_done BOOLEAN DEFAULT false",
     "ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS action VARCHAR",
     "ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS detail JSON",

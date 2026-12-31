@@ -119,6 +119,9 @@ async def _run(port: int) -> None:
         await c.execute(text("ALTER TABLE findings DROP COLUMN severity_raised_at"))
         # REQ-38: schema antigo nao tinha a tabela do catalogo KEV
         await c.execute(text("DROP TABLE IF EXISTS kev_catalog"))
+        # REQ-46: schema antigo nao tinha as colunas de pausa por escopo
+        await c.execute(text("ALTER TABLE engagements DROP COLUMN monitor_scope_paused"))
+        await c.execute(text("ALTER TABLE engagements DROP COLUMN monitor_scope_reason"))
     await engine.dispose()
 
     # 3) init_db da versão NOVA (migrações + limpeza one-time)
@@ -168,6 +171,13 @@ async def _run(port: int) -> None:
         kev_exists = await c.scalar(text(
             "SELECT 1 FROM information_schema.tables WHERE table_name='kev_catalog'"))
     ok(kev_exists == 1, "7. kev_catalog re-criada pela migracao (REQ-38)")
+
+    # 4d) REQ-46: colunas de pausa por escopo re-adicionadas e aceitam escrita.
+    async with engine.begin() as c:
+        sp = await c.scalar(text(
+            "SELECT 1 FROM information_schema.columns WHERE table_name='engagements' "
+            "AND column_name='monitor_scope_paused'"))
+    ok(sp == 1, "8. engagements.monitor_scope_paused re-adicionada (REQ-46)")
 
     # 5) frequência escolhida DEPOIS da atualização não é apagada no 2º boot
     async with SessionLocal() as s:

@@ -478,6 +478,11 @@ export default function Dashboard({ engagement, mode }) {
                   {mon.prev_interval_hours ? " " + tr("Frequência anterior") + ": " + freqLabel(mon.prev_interval_hours) + " " + tr("(só como referência).") : ""}
                 </div>
               )}
+              {mon.scope_paused && (
+                <div style={{ fontSize: 11, marginTop: 4, color: "var(--danger)" }}>
+                  ⚠ {mon.scope_reason || tr("Monitoramento pausado: escopo acima do limite de hosts por varredura. Retoma sozinho quando couber.")}
+                </div>
+              )}
               {/* Conteúdo escolhido por cliente (REQ-05). Só base não-ofensiva —
                   exploração, teste de senhas e validação nunca aparecem aqui. */}
               <details style={{ marginTop: 6 }}>

@@ -112,6 +112,11 @@ class Engagement(Base):
     # a atual (monitor_interval_hours) poder ficar NULA e nao religar sozinha ao
     # escolher so o conteudo.
     monitor_prev_interval_hours: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
+    # REQ-46: pausa AUTOMATICA por escopo acima do teto de hosts/varredura. Difere
+    # do autopause do REQ-05 (sem conteudo, religa manual): este RETOMA sozinho
+    # quando o escopo volta a caber. Campo proprio para nao reabrir o REQ-05.
+    monitor_scope_paused: Mapped[bool] = mapped_column(Boolean, default=False)
+    monitor_scope_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     monitor_last_run: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True)
     # Imagem (data URI PNG) da topologia capturada no painel, para o relatório.

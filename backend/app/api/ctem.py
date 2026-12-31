@@ -40,6 +40,9 @@ def _monitor_dict(eng: Engagement) -> dict:
         "prev_interval_hours": getattr(eng, "monitor_prev_interval_hours", None),
         "collectors": cols,
         "autopaused": bool(getattr(eng, "monitor_autopaused", False)),
+        # REQ-46: pausa automática por escopo acima do teto (retoma sozinha).
+        "scope_paused": bool(getattr(eng, "monitor_scope_paused", False)),
+        "scope_reason": getattr(eng, "monitor_scope_reason", None),
         "options": _monitor_options(),
         "last_run": eng.monitor_last_run.isoformat() if getattr(eng, "monitor_last_run", None) else None,
     }

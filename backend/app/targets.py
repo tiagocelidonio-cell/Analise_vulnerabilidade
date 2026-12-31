@@ -47,3 +47,28 @@ def expand_targets(targets: list[str], max_hosts: int = MAX_HOSTS) -> list[str]:
 def host_count(targets: list[str], max_hosts: int = MAX_HOSTS) -> int:
     """Conta quantos hosts a varredura geraria (valida tamanho antes de rodar)."""
     return len(expand_targets(targets, max_hosts))
+
+
+def count_scope_hosts(targets: list[str]) -> int:
+    """REQ-46: estimativa BARATA de quantos hosts o escopo geraria, SEM expandir
+    (expand_targets explodiria memoria/tempo num /8). Usa num_addresses e espelha
+    a contagem de expand_targets: /32 -> 1, /31 -> 2, senao num_addresses-2
+    (exclui rede+broadcast). Dominios/hostnames contam 1. Nao deduplica faixas
+    sobrepostas (e' estimativa para o aviso e para a decisao de teto)."""
+    total = 0
+    for raw in targets or []:
+        t = (raw or "").strip()
+        if not t:
+            continue
+        try:
+            net = ipaddress.ip_network(t, strict=False)
+        except ValueError:
+            total += 1  # dominio/hostname
+            continue
+        if net.num_addresses == 1:
+            total += 1
+        elif net.prefixlen >= net.max_prefixlen - 1:  # /31,/32 (v4); /127,/128 (v6)
+            total += net.num_addresses
+        else:
+            total += net.num_addresses - 2
+    return total

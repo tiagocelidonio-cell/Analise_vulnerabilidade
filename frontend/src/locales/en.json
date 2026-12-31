@@ -585,6 +585,7 @@
 "CVE não consultado": "CVE not consulted",
 "Não é o mesmo que “sem CVE”: a consulta por versão não foi possível.": "This is not the same as “no CVE”: the version lookup was not possible.",
 "CVE consultado na base por versão — nenhum CVE conhecido para esta versão.": "CVE consulted in the version base — no known CVE for this version.",
+"Monitoramento pausado: escopo acima do limite de hosts por varredura. Retoma sozinho quando couber.": "Monitoring paused: scope above the hosts-per-scan limit. Resumes on its own when it fits.",
 "Limites": "Limits",
 "Limpar": "Clear",
 "Limpar dono": "Clear owner",

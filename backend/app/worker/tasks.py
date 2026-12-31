@@ -28,7 +28,10 @@ from app.findings_reopen import (
     reopen_finding,
     should_reopen_on_regression,
 )
-from app.monitoring import monitor_scan_plan
+from app.monitoring import (
+    monitor_over_cap, monitor_over_cap_reason, monitor_scan_plan,
+    monitor_scope_transition,
+)
 from app.severity import SEV_ORDER, apply_cvss_floor
 from app.collectors.steps import collector_enabled_steps
 from app.config import settings
@@ -1049,6 +1052,38 @@ async def scheduled_monitoring(ctx: dict) -> None:
             last = eng.monitor_last_run
             if last is not None and (now - last) < timedelta(hours=int(iv)):
                 continue
+            # REQ-46: escopo acima do teto de hosts/varredura -> auto-pausa ESTE
+            # cliente (motivo visível, audita 1x) em vez de gerar scan falho a
+            # cada ciclo; retoma sozinho quando o escopo voltar a caber.
+            over, nhosts = monitor_over_cap(eng)
+            transition = monitor_scope_transition(eng.monitor_scope_paused, over)
+            if transition == "pause":
+                eng.monitor_scope_paused = True
+                eng.monitor_scope_reason = monitor_over_cap_reason(nhosts)
+                try:
+                    from app.api.audit import record_event
+                    await record_event(session, None, "monitor.autopause", {
+                        "engagement_id": eng.id, "cliente": eng.client_name,
+                        "causa": "escopo_acima_do_teto", "hosts": nhosts,
+                        "summary": eng.monitor_scope_reason})
+                except Exception:  # noqa: BLE001
+                    pass
+                await session.commit()
+            elif transition == "resume":
+                eng.monitor_scope_paused = False
+                eng.monitor_scope_reason = None
+                try:
+                    from app.api.audit import record_event
+                    await record_event(session, None, "monitor.resume", {
+                        "engagement_id": eng.id, "cliente": eng.client_name,
+                        "causa": "escopo_voltou_a_caber",
+                        "summary": (f"monitoramento retomado em {eng.client_name} "
+                                    f"(escopo dentro do limite)")})
+                except Exception:  # noqa: BLE001
+                    pass
+                await session.commit()
+            if over:
+                continue  # não enfileira scan falho enquanto acima do teto
             # REQ-05: alvos e etapas PRÓPRIOS do engagement (escopo autorizado),
             # NUNCA copiados do último scan. Conteúdo sempre sanitizado (defesa em
             # profundidade: exploração/senha/validação nunca entram). Sem conteúdo
