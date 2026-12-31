@@ -94,4 +94,24 @@ def acceptance_expiring_soon(accepted_until: datetime | None, status: str,
     now = now or datetime.now(timezone.utc)
     if now > accepted_until:
         return False  # ja venceu -> e acceptance_expired, nao "em breve"
-    return (accepted_until - now).days <= days
+    # Comparar o timedelta inteiro (nao .days, que trunca: 7,5 dias daria <= 7).
+    return (accepted_until - now) <= timedelta(days=days)
+
+
+def _last_reopen_reason(finding) -> str | None:
+    """Motivo da ÚLTIMA reabertura (de finding.data['reopen_history'])."""
+    data = getattr(finding, "data", None) or {}
+    hist = data.get("reopen_history") or []
+    return hist[-1].get("reason") if hist else None
+
+
+def counts_as_acceptance_review(finding, now: datetime | None = None) -> bool:
+    """REQ-06: achado que precisa de atenção por ACEITE VENCIDO. Conta tanto o
+    aceite ainda vencido (status 'accepted', data passada) quanto o que o job já
+    reabriu — status 'open' cuja ÚLTIMA reabertura foi por aceite_vencido —, para
+    o aviso não sumir quando o job reabre em até uma hora. Ao mudar o status
+    (reavaliar/corrigir/re-aceitar), sai da conta."""
+    st = getattr(finding, "status", None) or "open"
+    if acceptance_expired(getattr(finding, "accepted_until", None), st, now):
+        return True
+    return st in OPEN_STATES and _last_reopen_reason(finding) == "aceite_vencido"

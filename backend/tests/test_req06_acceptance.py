@@ -13,7 +13,11 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from app.findings_reopen import reopen_finding
-from app.sla import acceptance_expired, acceptance_expiring_soon
+from app.sla import (
+    acceptance_expired,
+    acceptance_expiring_soon,
+    counts_as_acceptance_review,
+)
 
 NOW = datetime(2026, 12, 31, 12, 0, tzinfo=timezone.utc)
 
@@ -53,6 +57,41 @@ def test_nao_avisa_se_ja_venceu():
 def test_aviso_so_para_aceite():
     soon = NOW + timedelta(days=3)
     assert acceptance_expiring_soon(soon, "open", NOW) is False
+
+
+def test_aviso_usa_timedelta_nao_dias_truncados():
+    # 7,5 dias NÃO deve avisar (antes .days truncava para 7 e dava verdadeiro)
+    assert acceptance_expiring_soon(NOW + timedelta(days=7, hours=12), "accepted", NOW) is False
+    assert acceptance_expiring_soon(NOW + timedelta(days=6), "accepted", NOW) is True
+
+
+# --- "a revisar" não some quando o job reabre (contagem compartilhada) ------
+
+def test_conta_a_revisar_inclui_reaberto_por_aceite():
+    # 1) aceite ainda vencido
+    f1 = _fake_finding(status="accepted", accepted_until=NOW - timedelta(days=1), data={})
+    assert counts_as_acceptance_review(f1, NOW) is True
+    # 2) já reaberto pelo job (status open, última reabertura = aceite_vencido)
+    f2 = SimpleNamespace(status="open", accepted_until=None,
+                         data={"reopen_history": [{"reason": "aceite_vencido"}]})
+    assert counts_as_acceptance_review(f2, NOW) is True
+    # 3) reaberto por regressão NÃO conta como aceite a revisar
+    f3 = SimpleNamespace(status="open", accepted_until=None,
+                         data={"reopen_history": [{"reason": "regressao"}]})
+    assert counts_as_acceptance_review(f3, NOW) is False
+    # 4) aceite ainda vigente (futuro) não conta
+    f4 = _fake_finding(status="accepted", accepted_until=NOW + timedelta(days=30), data={})
+    assert counts_as_acceptance_review(f4, NOW) is False
+
+
+def test_reabrir_limpa_aceite_e_guarda_anterior():
+    # REQ-06 ajuste: reabrir limpa accepted_until (senão o job reabriria de novo
+    # após re-aceite só de status) e guarda a data anterior no histórico.
+    venc = NOW - timedelta(days=1)
+    f = _fake_finding(status="accepted", accepted_until=venc, data={})
+    asyncio.run(reopen_finding(_FakeSession(), f, reason="aceite_vencido", when=NOW))
+    assert f.accepted_until is None
+    assert f.data["reopen_history"][-1]["prev_accepted_until"] == venc.isoformat()
 
 
 # --- reabertura no vencimento ----------------------------------------------

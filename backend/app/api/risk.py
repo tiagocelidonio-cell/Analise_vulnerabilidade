@@ -9,7 +9,12 @@ from app.auth import require_engagement_access
 from app.db import get_session
 from app.models import AssetValue, Engagement, Finding, PlatformConfig
 from app.risk import build_matrix
-from app.sla import acceptance_expired, acceptance_expiring_soon, due_for, sla_state
+from app.sla import (
+    acceptance_expiring_soon,
+    counts_as_acceptance_review,
+    due_for,
+    sla_state,
+)
 
 router = APIRouter(tags=["risk"])
 
@@ -77,7 +82,9 @@ async def engagement_risk(
             sla_overdue += 1
         elif state == "soon":
             sla_soon += 1
-        if acceptance_expired(f.accepted_until, st):
+        # REQ-06: "a revisar" inclui o que o job ja reabriu por aceite vencido,
+        # senao o aviso sumiria quando o job reabre em ate uma hora.
+        if counts_as_acceptance_review(f):
             accept_expired += 1
         elif acceptance_expiring_soon(f.accepted_until, st):
             accept_soon += 1  # REQ-06: aviso 7 dias antes do vencimento

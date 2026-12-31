@@ -15,7 +15,7 @@ from app.benchmark import build_benchmark, categorize
 from app.db import get_session
 from app.models import Engagement, Finding, PlatformConfig, User
 from app.risk import build_matrix, score_finding
-from app.sla import acceptance_expired, due_for, sla_state
+from app.sla import counts_as_acceptance_review, due_for, sla_state
 
 router = APIRouter(tags=["overview"])
 
@@ -155,7 +155,9 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
             prog_sla_overdue += 1
         elif state == "soon":
             prog_sla_soon += 1
-        if acceptance_expired(f.accepted_until, st):
+        # REQ-06: inclui o que o job ja reabriu por aceite vencido (status 'open'
+        # com ultima reabertura = aceite_vencido), para nao ficar quase sempre 0.
+        if counts_as_acceptance_review(f):
             prog_accept_expired += 1
     program = {
         "status_dist": prog_status,

@@ -27,14 +27,25 @@ async def reopen_finding(session, finding, *, reason: str, when: datetime | None
     'aceite_vencido', ...). `when` é o instante da reabertura (default: agora)."""
     when = when or datetime.now(timezone.utc)
     prev = finding.status
+    prev_accepted_until = getattr(finding, "accepted_until", None)
     finding.status = "open"
     finding.fixed_at = None            # limpa a data de correção
     finding.reopened_at = when         # o prazo de SLA passa a contar daqui
     finding.reopen_count = (finding.reopen_count or 0) + 1
+    # REQ-06: limpa o aceite ao reabrir. Senão, a data vencida ficaria e o job
+    # de aceite vencido reabriria de novo mesmo depois de o cliente re-aceitar
+    # só o status (a tela manda o status primeiro e a data depois). A data
+    # anterior fica no histórico e na auditoria.
+    finding.accepted_until = None
     # Histórico: a data original (created_at) permanece intacta; registramos o
     # evento de reabertura em finding.data para a trilha do achado.
     hist = list((finding.data or {}).get("reopen_history") or [])
-    hist.append({"at": when.isoformat(), "from": prev, "reason": reason})
+    entry = {"at": when.isoformat(), "from": prev, "reason": reason}
+    if prev_accepted_until is not None:
+        entry["prev_accepted_until"] = (
+            prev_accepted_until.isoformat()
+            if hasattr(prev_accepted_until, "isoformat") else str(prev_accepted_until))
+    hist.append(entry)
     finding.data = {**(finding.data or {}), "reopen_history": hist}
     # Auditoria (não derruba o fluxo se falhar).
     try:
@@ -44,8 +55,10 @@ async def reopen_finding(session, finding, *, reason: str, when: datetime | None
             "from": prev,
             "reason": reason,
             "reopen_count": finding.reopen_count,
+            "prev_accepted_until": entry.get("prev_accepted_until"),
             "target": finding.target,
             "title": finding.title,
+            "summary": f"achado reaberto ({reason})",
         })
     except Exception:  # noqa: BLE001
         pass
