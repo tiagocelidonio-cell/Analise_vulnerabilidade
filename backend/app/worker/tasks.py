@@ -29,6 +29,7 @@ from app.findings_reopen import (
     should_reopen_on_regression,
 )
 from app.monitoring import monitor_scan_plan
+from app.severity import SEV_ORDER, apply_cvss_floor
 from app.collectors.steps import collector_enabled_steps
 from app.config import settings
 from app.db import SessionLocal, init_db
@@ -150,6 +151,33 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
         assessment = await analyst.assess(fact_dict, enrichment)
         assess_dict = assessment.to_dict()
 
+        # REQ-36: a severidade NUNCA fica abaixo da faixa do CVE (com ou sem IA,
+        # inclusive se a IA falhou e caiu no stub). KEV e sempre critica. Se a
+        # IA sugeriu abaixo do piso, o piso prevalece e a diferenca e auditada.
+        _raw_sev = assessment.severity
+        final_sev, _floor_up = apply_cvss_floor(
+            _raw_sev, correlation.get("max_cvss"), enrichment.get("any_kev", False))
+        if _floor_up:
+            assess_dict["severity"] = final_sev
+            assess_dict["severity_floor"] = {
+                "raw": _raw_sev, "applied": final_sev,
+                "cvss": correlation.get("max_cvss"),
+                "in_kev": bool(enrichment.get("any_kev", False)),
+                "motivo": "piso minimo da faixa do CVE (CVSS/KEV)"}
+            # A IA so "reduz" com registro: se a avaliacao da IA ficou abaixo do
+            # piso do CVE, auditamos a correcao (o stub nao precisa, e esperado).
+            if assessment.model not in ("stub", "coverage", "", None):
+                try:
+                    from app.api.audit import record_event
+                    await record_event(session, None, "finding.severity_floor", {
+                        "target": fact.target, "title": fact.title,
+                        "raw": _raw_sev, "applied": final_sev,
+                        "cvss": correlation.get("max_cvss"),
+                        "summary": (f"severidade elevada ao piso do CVE "
+                                    f"({_raw_sev} -> {final_sev})")})
+                except Exception:  # noqa: BLE001
+                    pass
+
         # 3a) AEV — nível de EXPOSIÇÃO (validado/exposto/mitigado/inferido). Base,
         #     sem contexto de WAF do host (esse refinamento é no revalidate).
         from app.enrichment.exposure import compute_exposure
@@ -194,7 +222,11 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
             existing.times_seen += 1
             existing.last_seen = now
             existing.scan_id = scan.id
-            existing.severity = Severity(assessment.severity)
+            # REQ-36: achado ANTIGO que SOBE de severidade conta o prazo a partir
+            # da mudanca (severity_raised_at), para nao "nascer vencido".
+            if SEV_ORDER.index(final_sev) > SEV_ORDER.index(existing.severity.value):
+                existing.severity_raised_at = now
+            existing.severity = Severity(final_sev)
             # BUG CORRIGIDO: o re-scan agora ATUALIZA os CVEs do achado existente.
             # Antes nao gravava cve_ids -> re-escanear nunca associava CVE.
             if cve_ids:
@@ -227,7 +259,7 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
                 engagement_id=eng.id, scan_id=scan.id,
                 target=fact.target, port=fact.port, service=fact.service,
                 title=fact.title, description=assessment.risk_summary,
-                severity=Severity(assessment.severity),
+                severity=Severity(final_sev),
                 cvss=correlation.get("max_cvss"),
                 epss=enrichment.get("max_epss") or None,
                 in_kev=enrichment.get("any_kev", False),

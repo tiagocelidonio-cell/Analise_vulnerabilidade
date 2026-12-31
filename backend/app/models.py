@@ -223,6 +223,9 @@ class Finding(Base):
     # quantas vezes reabriu.
     reopened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     reopen_count: Mapped[int] = mapped_column(Integer, default=0)
+    # REQ-36: quando a severidade SUBIU (ex.: CVE elevou a faixa). O prazo de SLA
+    # conta daqui para o achado antigo nao "nascer vencido" na severidade nova.
+    severity_raised_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # Aceite de risco com expiracao (fluxo Gartner: exceção com revisão na data).
     accepted_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

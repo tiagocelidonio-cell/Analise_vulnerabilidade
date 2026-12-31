@@ -13,6 +13,7 @@ import json
 from dataclasses import asdict, dataclass
 
 from app.config import settings
+from app.severity import apply_cvss_floor
 
 SYSTEM_PROMPT = """Voce e um analista de seguranca ofensiva assistindo um pentester \
 autorizado. Voce recebe FATOS ja coletados e enriquecidos sobre um alvo.
@@ -98,6 +99,11 @@ def _stub_assessment(fact: dict, enrichment: dict) -> AiAssessment:
     source = data.get("source")
     has_cve = bool(data.get("cve_ids") or (fact.get("correlation") or {}).get("cve_ids"))
     has_cvss = bool(data.get("cvss") or (fact.get("correlation") or {}).get("max_cvss"))
+
+    # REQ-36 (DEF-11): o stub NAO ignora o CVSS. Severidade no minimo a faixa do
+    # CVE casado por versao (KEV -> critica). Antes, CVSS 8.8 sem IA virava info.
+    _cvss_val = data.get("cvss") or (fact.get("correlation") or {}).get("max_cvss")
+    sev, _ = apply_cvss_floor(sev, _cvss_val, any_kev)
     if any_kev:
         conf = 0.95                       # exploracao ativa confirmada (KEV)
     elif source == "nuclei":
@@ -132,6 +138,8 @@ def _stub_assessment(fact: dict, enrichment: dict) -> AiAssessment:
         exploitability=(
             "Explorado ativamente (KEV)." if any_kev
             else f"EPSS max={max_epss:.2f}." if max_epss
+            # REQ-36: nunca dizer "sem CVE" quando HA CVE casado.
+            else "CVE associado por versao; avaliar exploracao." if has_cve
             else "Sem CVE associado; exposicao/observacao de superficie."
         ),
         risk_summary=risk_summary,

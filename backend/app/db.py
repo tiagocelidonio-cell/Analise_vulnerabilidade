@@ -49,6 +49,7 @@ _MIGRATIONS = [
     "ALTER TABLE engagements ADD COLUMN IF NOT EXISTS monitor_collectors JSONB DEFAULT '[]'::jsonb",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS reopened_at TIMESTAMPTZ",
     "ALTER TABLE findings ADD COLUMN IF NOT EXISTS reopen_count INTEGER DEFAULT 0",
+    "ALTER TABLE findings ADD COLUMN IF NOT EXISTS severity_raised_at TIMESTAMPTZ",
     # REQ-05: frequencia "sem valor inicial" -> sem default E nullable (o schema
     # antigo criou a coluna NOT NULL DEFAULT 168; sem o DROP NOT NULL, criar
     # cliente novo falha com NotNullViolation, pois a nova linha grava NULL).

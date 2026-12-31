@@ -115,6 +115,8 @@ async def _run(port: int) -> None:
         await c.execute(text("ALTER TABLE platform_config DROP COLUMN monitor_initial_cleanup_done"))
         await c.execute(text("ALTER TABLE engagements ALTER COLUMN monitor_interval_hours SET DEFAULT 168"))
         await c.execute(text("ALTER TABLE engagements ALTER COLUMN monitor_interval_hours SET NOT NULL"))
+        # REQ-36: schema antigo tambem nao tinha a coluna de subida de severidade
+        await c.execute(text("ALTER TABLE findings DROP COLUMN severity_raised_at"))
     await engine.dispose()
 
     # 3) init_db da versão NOVA (migrações + limpeza one-time)
@@ -149,6 +151,14 @@ async def _run(port: int) -> None:
            "4. quem já tinha conteúdo não foi tocado")
         ok(cfg is not None and cfg.monitor_initial_cleanup_done is True,
            "   flag de limpeza one-time marcada")
+
+    # 4b) REQ-36: a coluna findings.severity_raised_at foi RE-adicionada pela
+    #     migracao (schema antigo nao tinha) e aceita escrita.
+    async with engine.begin() as c:
+        exists = await c.scalar(text(
+            "SELECT 1 FROM information_schema.columns WHERE table_name='findings' "
+            "AND column_name='severity_raised_at'"))
+    ok(exists == 1, "6. findings.severity_raised_at re-adicionada pela migracao (REQ-36)")
 
     # 5) frequência escolhida DEPOIS da atualização não é apagada no 2º boot
     async with SessionLocal() as s:

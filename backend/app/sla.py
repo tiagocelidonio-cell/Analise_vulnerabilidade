@@ -50,7 +50,12 @@ def due_for(finding, policy: dict | None) -> datetime | None:
     (reopened_at); senão, da criação (created_at). Usado por risk.py (painel do
     cliente) e overview.py (visão geral), para os dois nunca divergirem.
     """
-    base = getattr(finding, "reopened_at", None) or getattr(finding, "created_at", None)
+    # O prazo conta do evento mais RECENTE: reabertura (REQ-01) ou subida de
+    # severidade (REQ-36), senão da criação. Assim o achado nunca "nasce vencido".
+    candidates = [getattr(finding, "reopened_at", None),
+                  getattr(finding, "severity_raised_at", None),
+                  getattr(finding, "created_at", None)]
+    base = max((d for d in candidates if d is not None), default=None)
     sev = getattr(finding, "severity", None)
     sev = sev.value if hasattr(sev, "value") else sev
     return due_at(base, sev, policy)

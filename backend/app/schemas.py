@@ -153,6 +153,7 @@ class FindingOut(BaseModel):
     accepted_until: datetime | None = None
     reopened_at: datetime | None = None
     reopen_count: int = 0
+    severity_raised_at: datetime | None = None
     times_seen: int
     last_seen: datetime | None
     created_at: datetime
