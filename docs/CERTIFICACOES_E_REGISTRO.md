@@ -56,14 +56,19 @@ Ordem recomendada: **LGPD primeiro** (menor custo, maior encaixe no Brasil),
 depois decidir entre ISO 27001 e SOC 2 conforme o primeiro cliente grande pedir.
 Não anunciar nenhuma como obtida antes do certificado em mãos.
 
-## 4. Decisões que dependem do Tiago
+## 4. Decisões do Tiago
 
-1. Conduzir o registro INPI internamente ou por escritório de marcas e patentes?
-2. Onde ficam os dados do cliente por padrão (VM do próprio cliente, ou nuvem em
+**Decididas (31/12/2026):**
+- **Quem conduz o INPI:** o próprio Tiago protocola; a equipe entrega o dossiê
+  pronto (seções 7 e 8). Ele usa o certificado digital ICP-Brasil.
+- **Tipo da marca:** MISTA (nome + logo).
+
+**Ainda em aberto (o Scrum Master leva ao Tiago depois da S2):**
+1. Onde ficam os dados do cliente por padrão (VM do próprio cliente, ou nuvem em
    região no Brasil)? Define a resposta de LGPD no RFI (REQ-39).
-3. Há orçamento e prazo para iniciar a trilha de ISO 27001 ou SOC 2, ou deixamos
+2. Há orçamento e prazo para iniciar a trilha de ISO 27001 ou SOC 2, ou deixamos
    para quando um cliente exigir?
-4. Quem assina como encarregado de dados (DPO) e quem cuida da parte jurídica
+3. Quem assina como encarregado de dados (DPO) e quem cuida da parte jurídica
    (LICENSE/EULA, contrato de tratamento)?
 
 ## 6. Checklist de documentação para o INPI (rascunho — não submeter)
@@ -81,7 +86,7 @@ Confirmar a lista atual no site do INPI antes de montar o dossiê.
       informação) pela tabela do INPI.
 - [ ] Código-fonte preparado: arquivo cifrado + resumo digital (hash) do conteúdo,
       conforme o sistema do INPI exige. A equipe gera o hash; o conteúdo não é lido.
-- [ ] Certificado digital ICP-Brasil do titular/procurador.
+- [ ] Certificado digital ICP-Brasil do titular — **item do Tiago** (ele protocola).
 - [ ] GRU paga (código 730).
 - [ ] Declaração de veracidade assinada digitalmente.
 
@@ -121,10 +126,55 @@ deve ser feita antes do depósito. Fiz só uma checagem de mercado na web:
   mesmo segmento, então vale confirmar essas no BuscaWeb e considerar depositar a
   marca como **mista** (nome + logo) para reforçar a distintividade.
 - Recomendo a busca formal no BuscaWeb nas classes 9 e 42 antes de pagar a GRU.
+- **Decisão do Tiago (31/12/2026): marca MISTA (nome + logo)**, justamente para reforçar
+  a distintividade diante de EXPOSEC/Unxpose. Logo já existe em frontend/public/logo.svg.
+  A busca formal no BuscaWeb nas classes 9 e 42 é obrigatória antes de pagar a GRU.
 
 > O que a equipe pode preparar sem decisão do Tiago: o resumo técnico do programa
 > (título, versão, linguagens, campo de aplicação, data) e o hash do código. O
 > resto (titularidade, tipo de marca, quem conduz, pagamento) depende dele.
+
+## 7. Dossiê técnico do programa (rascunho — não submeter)
+
+Dados levantados do repositório. O que depende do Tiago está marcado "a preencher".
+
+- **Título do programa:** EXPOZ.
+- **Versão:** 0.2.0.
+- **Campo de aplicação:** segurança da informação — análise, gestão e teste de
+  vulnerabilidades e de exposição.
+- **Linguagens:** Python (backend, ~99 arquivos) e JavaScript/React (frontend,
+  ~35 arquivos); containers Docker.
+- **Resumo funcional:** plataforma que coleta fatos (portas, serviços, versões,
+  subdomínios), enriquece com CVE/EPSS/KEV, prioriza por risco e gera relatórios;
+  camada de IA que interpreta os fatos provados.
+- **Hash de referência do código-fonte (SHA-256):**
+  `ba3df1adc2fd41990353f6e9e9a1ec2812d7a5a689740bd60ad5432498f7402d`
+  Método reprodutível: `git ls-files backend frontend/src frontend/public frontend/index.html docker-compose.yml | sort | while read f; do sha256sum "$f"; done | sha256sum` (145 arquivos). É uma referência da equipe; **o resumo digital oficial é o que o sistema e-Software do INPI gera** ao cifrar o arquivo, e deve ser refeito para a versão exata que for depositada.
+- **Titular / CNPJ ou CPF:** a preencher pelo Tiago.
+- **Autores (nome e nacionalidade):** a preencher pelo Tiago; declaração de vínculo
+  ou cessão se houver.
+- **Data de criação:** a confirmar pelo Tiago (o clone aqui é raso e não alcança o
+  primeiro commit real).
+
+## 8. Rascunho do pedido da marca mista "EXPOZ" (não submeter)
+
+Dois pedidos, uma GRU cada (classe 9 e classe 42). Antes de pagar: busca de
+anterioridade no BuscaWeb nas duas classes.
+
+- **Marca:** EXPOZ, apresentação **mista** (nome + logo).
+- **Arquivo do logo:** frontend/public/logo.svg (converter ao formato/tamanho que
+  o INPI exigir no depósito).
+- **Classe 9 (produto):** "Programas de computador gravados e baixáveis para
+  análise, gestão e teste de vulnerabilidades e de exposição de segurança da
+  informação; software de segurança cibernética para varredura, detecção,
+  avaliação e priorização de vulnerabilidades em redes, sistemas e aplicações."
+- **Classe 42 (serviço):** "Software como serviço (SaaS) para análise, gestão e
+  teste de exposição de vulnerabilidades; serviços de teste de vulnerabilidade e
+  de penetração de sistemas de computador; monitoramento de segurança de redes;
+  consultoria em segurança da informação."
+- **Titular:** a preencher pelo Tiago; valor da GRU reduzido se ME/EPP/MEI/pessoa
+  física (confirmar tabela). Procuração só se decidir usar escritório — ele optou
+  por protocolar ele mesmo.
 
 ## 5. Fontes consultadas (confirmar antes de agir)
 
