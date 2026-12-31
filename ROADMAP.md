@@ -170,6 +170,9 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-36** Severidade reflete o CVE, com ou sem chave de IA.
 - [ ] **REQ-38** KEV e EPSS indisponíveis aparecem como "não consultado".
 
+**Ajuste de tela, P2:**
+- [ ] **UI-18** Painel legível no celular: barra de clientes recolhida em tela estreita.
+
 **P1 junto do REQ-02:**
 - [ ] **REQ-34** Relatório por cliente conta diagnóstico como achado, com o mesmo
       total do painel.
