@@ -37,7 +37,9 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
                          "fixed_count": 0, "mttr_days": None, "sla_overdue": 0,
                          "sla_soon": 0, "accept_expired": 0, "assets_total": 0,
                          "crit_high": 0, "authorized_units": 0},
-             "app_mode": _settings.app_mode, "report_logo": None, "kev_base": None}
+             "app_mode": _settings.app_mode, "report_logo": None, "kev_base": None,
+             "cve_base": {"ready": False, "count": 0, "with_cpe": 0,
+                          "last_updated": None, "not_consulted": 0}}
     if not engagements:
         _cfg0 = await session.get(PlatformConfig, "main")
         empty["report_logo"] = (_cfg0.logo if _cfg0 else None) or None
@@ -132,6 +134,7 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
     policy = getattr(cfg, "sla_days", None) if cfg else None
     prog_status: dict[str, int] = {}
     prog_open = prog_unassigned = prog_sla_overdue = prog_sla_soon = prog_accept_expired = 0
+    cve_not_consulted = 0  # REQ-35: serviços cuja consulta de CVE não foi possível
     prog_durations: list[float] = []
     targets: set[str] = set()
     for eng in engagements:
@@ -159,6 +162,9 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
         # com ultima reabertura = aceite_vencido), para nao ficar quase sempre 0.
         if counts_as_acceptance_review(f):
             prog_accept_expired += 1
+        # REQ-35: achado cuja consulta de CVE por versão não foi possível.
+        if (f.data or {}).get("cve_status") == "nao_consultado":
+            cve_not_consulted += 1
     program = {
         "status_dist": prog_status,
         "open_count": prog_open,
@@ -200,10 +206,25 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
     except Exception:  # noqa: BLE001
         kev_base = None
 
+    # REQ-35 (DEF-10): estado da base local de CVE + quantos serviços ficaram sem
+    # consulta, para o painel avisar em vez de o "zero CVE" parecer "limpo".
+    cve_base = {"ready": False, "count": 0, "with_cpe": 0, "last_updated": None,
+                "not_consulted": cve_not_consulted}
+    try:
+        from app.enrichment.cve_import import base_status as _cve_base_status
+        _bs = await _cve_base_status(session)
+        cve_base.update({"ready": bool(_bs.get("ready_for_match")),
+                         "count": _bs.get("count", 0),
+                         "with_cpe": _bs.get("with_cpe", 0),
+                         "last_updated": _bs.get("last_updated")})
+    except Exception:  # noqa: BLE001
+        pass
+
     return {
         "total_clients": len(engagements),
         "total_findings": len(findings),
         "kev_base": kev_base,
+        "cve_base": cve_base,
         "severity_dist": severity_dist,
         "level_dist": level_dist,
         "top_clients": top_clients,

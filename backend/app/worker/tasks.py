@@ -49,6 +49,15 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
     Chamada ao fim de CADA etapa -> os achados sobem para o banco
     incrementalmente (nao mais so no fim do scan). Retorna (criados, parou)."""
     created = 0
+    # REQ-35 (DEF-10): estado da base local de CVE, 1x por chamada. Se vazia/sem
+    # CPE, o achado marca "nao consultado" em vez de sair info silencioso.
+    try:
+        from app.enrichment.cve_import import base_status as _cve_base_status
+        _bs = await _cve_base_status(session)
+    except Exception:  # noqa: BLE001
+        _bs = {"ready_for_match": False, "count": 0, "with_cpe": 0,
+               "last_updated": None}
+    _base_ready = bool(_bs.get("ready_for_match"))
     for n, fact in enumerate(facts):
         if n % 20 == 0 and await halted():
             return created, True
@@ -142,6 +151,21 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
                         if others:
                             fdata["potential_cves"] = others
         fact_dict["correlation"] = correlation
+
+        # REQ-35 (DEF-10): grava o ESTADO da consulta de CVE (encontrado /
+        # consultado-sem-cve / versao-nao-identificada / NAO-consultado), para o
+        # painel/relatorio nunca confundir "zero CVE" com "nao consegui consultar".
+        if not is_exposure:
+            from app.enrichment.local_cve import classify_cve_status, extract_pv
+            _prod, _ver = extract_pv(fact.data, fact.title or "")
+            _cve_status, _cve_reason = classify_cve_status(
+                has_cve=bool(cve_ids), product=_prod, version=_ver,
+                base_ready=_base_ready,
+                lookup_error=bool(fdata.get("cve_lookup_error")))
+            fdata["cve_status"] = _cve_status
+            if _cve_reason:
+                fdata["cve_status_reason"] = _cve_reason
+            fdata["cve_base_ready"] = _base_ready
 
         # 2) Enriquece com EPSS (probabilidade) e KEV (exploracao ativa).
         #    REQ-38: passa a sessao para servir o KEV persistido offline e marcar

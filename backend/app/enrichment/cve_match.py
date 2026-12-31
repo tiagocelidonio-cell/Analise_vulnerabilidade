@@ -31,6 +31,11 @@ _BANNER_PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"vsftpd\s+(\d+\.\d+\.\d+)", re.I), "vsftpd"),
     (re.compile(r"MySQL[-/]?(\d+\.\d+\.\d+)", re.I), "mysql"),
     (re.compile(r"Redis.*?(\d+\.\d+\.\d+)", re.I | re.S), "redis"),
+    # DEF-10: faltavam postgresql e tomcat -> o fallback NVD nem era tentado.
+    (re.compile(r"PostgreSQL\s+(\d+\.\d+(?:\.\d+)?)", re.I), "postgresql"),
+    (re.compile(r"Apache[ /-]?Tomcat/?\s*(\d+\.\d+\.\d+)", re.I), "apache tomcat"),
+    (re.compile(r"MariaDB[-/]?(\d+\.\d+\.\d+)", re.I), "mariadb"),
+    (re.compile(r"OpenSSL/(\d+\.\d+\.\d+[a-z]?)", re.I), "openssl"),
 ]
 
 

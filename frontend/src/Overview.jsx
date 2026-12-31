@@ -245,6 +245,16 @@ export default function Overview({ mode, onReport }) {
                 ? ` · ${tr("base KEV de")} ${fmtDateTime(d.kev_base.fetched_at)}`
                 : ` · ${tr("base KEV não consultada")}`}
             </div>
+            {d.cve_base && !d.cve_base.ready && (
+              <div style={{ fontSize: 12, marginBottom: 6, color: "#b45309" }}>
+                ⚠ {tr("Base de CVE vazia ou sem dados de versão: achados saem como “CVE não consultado”, não como “sem CVE”. Atualize a base.")}
+              </div>
+            )}
+            {d.cve_base?.not_consulted > 0 && (
+              <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+                {d.cve_base.not_consulted} {tr("serviço(s) sem consulta de CVE possível (ver motivo no achado).")}
+              </div>
+            )}
             <table className="t">
               <thead><tr><th>{tr("CVE")}</th><th>{T.unitsShort}</th><th>{tr("Prev.")}</th><th>{tr("CVSS")}</th><th>{tr("EPSS")}</th><th>{tr("KEV")}</th></tr></thead>
               <tbody>

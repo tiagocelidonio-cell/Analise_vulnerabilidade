@@ -198,3 +198,44 @@ async def cves_for_product(session: AsyncSession, product: str,
             return [{"cve_id": r.cve_id, "cvss": r.cvss, "description": r.description}
                     for r in hits[:limit]]
     return []
+
+
+# REQ-35 (DEF-10): estado explicito da consulta de CVE por versao. "Zero CVE"
+# NUNCA pode mascarar "nao consegui consultar" (base vazia, produto nao
+# identificado, versao ausente, ou consulta externa fora do ar).
+CVE_STATUS_LABELS = {
+    "encontrado": "CVE(s) encontrado(s) para a versao",
+    "consultado_sem_cve": "Consultado; nenhum CVE conhecido para esta versao",
+    "versao_nao_identificada": "Produto identificado, versao nao detectada",
+    "nao_consultado": "NAO consultado",
+    "nao_aplicavel": "Nao se aplica (achado sem fingerprint de servico)",
+}
+
+
+def classify_cve_status(*, has_cve: bool, product: str | None, version: str | None,
+                        base_ready: bool, lookup_error: bool,
+                        is_exposure: bool = False) -> tuple[str, str | None]:
+    """Classifica por que um achado tem (ou nao) CVE. Retorna (status, motivo).
+
+    'nao_consultado' = base local vazia/sem CPE, OU produto nao identificado, OU
+    a consulta externa falhou. NUNCA e' o mesmo que 'consultado_sem_cve'."""
+    if is_exposure:
+        return "nao_aplicavel", None
+    if has_cve:
+        return "encontrado", None
+    if not base_ready and lookup_error:
+        return ("nao_consultado",
+                "base local de CVE vazia/sem CPE e consulta externa indisponivel")
+    if not product:
+        return ("nao_consultado",
+                "produto/servico nao identificado — sem como consultar CVE por versao")
+    if not base_ready:
+        return ("nao_consultado",
+                "base local de CVE vazia ou sem dados de versao (CPE) — nao consultada")
+    if lookup_error:
+        return ("nao_consultado", "consulta externa de CVE indisponivel")
+    if product and not version:
+        return ("versao_nao_identificada",
+                "produto identificado, mas a versao do servico nao foi detectada")
+    return ("consultado_sem_cve",
+            "consultado na base local; nenhum CVE conhecido para esta versao")

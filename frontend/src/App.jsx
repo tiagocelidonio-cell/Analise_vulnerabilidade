@@ -403,6 +403,16 @@ function FindingRow({ f, selected, onToggle, onUpdated }) {
                 <b> {tr("NVD_API_KEY")}</b> {tr("em Administração e rode de novo.")}
               </p>
             )}
+            {f.data?.cve_status === "nao_consultado" && !(f.cve_ids?.length) && (
+              <p style={{ fontSize: 12, color: "#b45309" }}>
+                ⚠ <b>{tr("CVE não consultado")}</b>{f.data.cve_status_reason ? ` — ${f.data.cve_status_reason}` : ""}. {tr("Não é o mesmo que “sem CVE”: a consulta por versão não foi possível.")}
+              </p>
+            )}
+            {f.data?.cve_status === "consultado_sem_cve" && !(f.cve_ids?.length) && (
+              <p className="muted" style={{ fontSize: 12 }}>
+                {tr("CVE consultado na base por versão — nenhum CVE conhecido para esta versão.")}
+              </p>
+            )}
             {f.data?.potential_cves?.length > 0 && (
               <div style={{ margin: "6px 0", padding: 8, border: "1px solid #78350f", borderRadius: 6 }}>
                 <b style={{ color: "#f59e0b" }}>{tr("CVEs possíveis do produto (")}{f.data.potential_cves.length})</b>
