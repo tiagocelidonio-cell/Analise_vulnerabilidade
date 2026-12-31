@@ -170,6 +170,7 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
 - [ ] **REQ-36** Severidade reflete o CVE, com ou sem chave de IA.
 - [ ] **REQ-38** KEV e EPSS indisponíveis aparecem como "não consultado".
 - [ ] **REQ-45** Teste de credenciais só confirma senha com prova real de autenticação.
+- [ ] **REQ-46** Monitoramento com escopo acima do teto auto-pausa com motivo visível (P2).
 
 **Ajuste de tela, P2:**
 - [ ] **UI-18** Painel legível no celular: barra de clientes recolhida em tela estreita.
