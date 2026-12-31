@@ -164,7 +164,7 @@ Legenda de status: `[x]` concluído · `[~]` parcial / em andamento · `[ ]` pre
       CORS restrito.
   Plano de REQ-08 e REQ-09 aprovado: `docs/REVISAO_REQ08_09.md`.
 
-**Achados na auditoria da 0.2.0, também P0:**
+**Achados na auditoria da 0.2.0, também P0, aprovados para a S1:**
 - [ ] **REQ-35** CVE por versão sem zero falso: o que não foi consultado aparece como
       "não consultado", nunca como "sem CVE".
 - [ ] **REQ-36** Severidade reflete o CVE, com ou sem chave de IA.
