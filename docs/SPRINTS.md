@@ -26,7 +26,7 @@ Uma sprint termina quando todos os itens cumprem a definição de pronto, não p
 |---|---|---|
 | **Atual** | Painel e relatório apresentáveis | UI-16, UI-15, UI-14, UI-13, UI-17 |
 | **Confirmação** | Ter o "antes" registrado | Testador reproduz DEF-01 a DEF-09 no sistema completo e audita o roadmap |
-| **S1** | O número mostrado é verdadeiro | REQ-05, REQ-01, REQ-06, REQ-03, REQ-02 com REQ-34, REQ-04 |
+| **S1** | O número mostrado é verdadeiro | REQ-05, REQ-01, REQ-06, REQ-36, REQ-38, REQ-35, REQ-03, REQ-02 com REQ-34, REQ-04 |
 | **S2** | A própria plataforma é segura | REQ-07, REQ-08, REQ-09 |
 | **S3** | Achado confiável e aviso na hora | REQ-27, REQ-13 |
 | **Portal** | Cliente acompanha sozinho, só leitura | REQ-28 (papel somente leitura), REQ-29 (portal) |
@@ -72,6 +72,8 @@ A sequência foi validada pelo PO em 30/12/2026.
     autorização de envio de código continua sendo dada por ele ao Desenvolvedor.
 14. **Documentos:** os que só registram decisões já tomadas pelo Tiago vão à `main` sem
     nova pergunta, com aviso depois. Código e configuração exigem o OK dele.
+15. **CVE:** a base local do NIST, sincronizada por ele, é a fonte principal. As três
+    correções da auditoria (REQ-35, 36 e 38) entram na S1.
 
 ## Andamento
 
@@ -83,7 +85,9 @@ A sequência foi validada pelo PO em 30/12/2026.
 | DEF-02, 05, 08, 09 | Confirmados pelo Testador em execução, `main` em `8693a9d` | Correção na S1 e na S2 |
 | DEF-07 | Falha de login sem registro: em execução. Exclusão total: no código | Correção na S2 |
 | DEF-01, 03, 04, 06 | Confirmados no código pelo Testador; executados pelo PO em ambiente isolado | Teste que falha antes da correção; S1 |
-| S1 | Em andamento | REQ-05 com o Desenvolvedor |
+| S1 | REQ-05 e REQ-01 na `testes`; REQ-06 em código | Veredito do Testador; OK do Tiago para a `main` |
+| DEF-10, 11, 12 | Reproduzidos pelo PO; entrada na S1 aprovada pelo Tiago | Confirmação do Testador; REQ-36, 38 e 35 |
+| REQ-37, ativos novos | Separado do REQ-05 com OK do Tiago | Folga, antes do REQ-32 |
 | Plano de REQ-08/09 | Aprovado pelo Tiago; `docs/REVISAO_REQ08_09.md` | Código na S2; validação em cópia; OK próprio antes da VM |
 
 ### Por que esta ordem
