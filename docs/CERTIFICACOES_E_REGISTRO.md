@@ -95,6 +95,33 @@ Confirmar a lista atual no site do INPI antes de montar o dossiê.
 - [ ] GRU de depósito por classe (valor reduzido para ME/EPP/MEI/pessoa física,
       a confirmar na tabela).
 
+### c) Rascunho da especificação das classes (adiantado, não submeter)
+
+Texto base da especificação, a ajustar pela lista oficial do INPI (ferramenta de
+classificação) na hora do depósito:
+
+- **Classe 9 (produto):** "Programas de computador gravados e baixáveis para
+  análise, gestão e teste de vulnerabilidades e de exposição de segurança da
+  informação; software de segurança cibernética para varredura, detecção,
+  avaliação e priorização de vulnerabilidades em redes, sistemas e aplicações."
+- **Classe 42 (serviço):** "Software como serviço (SaaS) para análise, gestão e
+  teste de exposição de vulnerabilidades; serviços de teste de vulnerabilidade e
+  de penetração de sistemas de computador; monitoramento de segurança de redes;
+  consultoria em segurança da informação."
+
+### d) Busca de anterioridade — verificação PRELIMINAR (não é a oficial)
+
+A busca oficial é no **BuscaWeb do INPI**, que não consigo acessar daqui e que
+deve ser feita antes do depósito. Fiz só uma checagem de mercado na web:
+
+- Não encontrei empresa, marca ou produto com o nome exato "EXPOZ".
+- **Atenção a semelhanças no mesmo ramo (risco de colidência):** "EXPOSEC"
+  (feira de segurança, foneticamente próxima) e "Unxpose" (startup de
+  cibersegurança). O examinador do INPI pesa semelhança fonética e visual no
+  mesmo segmento, então vale confirmar essas no BuscaWeb e considerar depositar a
+  marca como **mista** (nome + logo) para reforçar a distintividade.
+- Recomendo a busca formal no BuscaWeb nas classes 9 e 42 antes de pagar a GRU.
+
 > O que a equipe pode preparar sem decisão do Tiago: o resumo técnico do programa
 > (título, versão, linguagens, campo de aplicação, data) e o hash do código. O
 > resto (titularidade, tipo de marca, quem conduz, pagamento) depende dele.
