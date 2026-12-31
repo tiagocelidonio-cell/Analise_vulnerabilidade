@@ -241,6 +241,9 @@ export default function Overview({ mode, onReport }) {
             <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
               {cve.distinct} {tr("CVEs ·")} {cve.kev} {tr("em KEV ·")} {cve.high_epss} {tr("com EPSS ≥ 50% · base local:")} <b>{cveSt?.count ?? "—"}</b>
               {cveSt?.last_updated && ` · atualizada ${fmtDateTime(cveSt.last_updated)}`}
+              {d.kev_base?.fetched_at
+                ? ` · ${tr("base KEV de")} ${fmtDateTime(d.kev_base.fetched_at)}`
+                : ` · ${tr("base KEV não consultada")}`}
             </div>
             <table className="t">
               <thead><tr><th>{tr("CVE")}</th><th>{T.unitsShort}</th><th>{tr("Prev.")}</th><th>{tr("CVSS")}</th><th>{tr("EPSS")}</th><th>{tr("KEV")}</th></tr></thead>

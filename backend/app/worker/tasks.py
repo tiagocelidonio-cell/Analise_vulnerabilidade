@@ -144,8 +144,21 @@ async def persist_facts(session, eng, scan, facts, exploit_cache, halted,
         fact_dict["correlation"] = correlation
 
         # 2) Enriquece com EPSS (probabilidade) e KEV (exploracao ativa).
-        enrichment = await enrich_cves(cve_ids) if cve_ids else {
-            "epss": {}, "kev": {}, "max_epss": 0.0, "any_kev": False}
+        #    REQ-38: passa a sessao para servir o KEV persistido offline e marcar
+        #    "nao consultado" quando a fonte esta fora do ar.
+        enrichment = await enrich_cves(cve_ids, session) if cve_ids else {
+            "epss": {}, "kev": {}, "max_epss": 0.0, "any_kev": False,
+            "epss_available": True, "kev_available": True, "kev_as_of": None,
+            "kev_stale": False, "kev_source_down": False}
+        # REQ-38: guarda no achado o status das fontes (nunca "nao explorado" em
+        # silencio quando o KEV/EPSS nao foi consultado).
+        fdata["enrichment_status"] = {
+            "kev_available": enrichment.get("kev_available", True),
+            "kev_as_of": enrichment.get("kev_as_of"),
+            "kev_stale": enrichment.get("kev_stale", False),
+            "kev_source_down": enrichment.get("kev_source_down", False),
+            "epss_available": enrichment.get("epss_available", True),
+        }
 
         # 3) IA raciocina sobre os fatos ja provados.
         assessment = await analyst.assess(fact_dict, enrichment)
@@ -845,6 +858,20 @@ async def scheduled_cve_update(ctx: dict) -> None:
         await _reenqueue_cve(ctx)  # continua em lotes até concluir
 
 
+async def scheduled_kev_update(ctx: dict) -> None:
+    """REQ-38: atualiza o catalogo CISA KEV uma vez por dia e persiste a copia.
+
+    Se a fonte estiver fora do ar, refresh_kev NAO apaga a copia anterior: o scan
+    segue usando a ultima boa (marcada como desatualizada) e re-tenta no proximo
+    ciclo. Roda tambem no boot para aquecer a copia em memoria."""
+    from app.enrichment.sources import refresh_kev
+    async with SessionLocal() as session:
+        try:
+            await refresh_kev(session)  # falha preserva a copia anterior
+        except Exception:  # noqa: BLE001  nunca derruba o worker
+            pass
+
+
 async def cve_watchdog(ctx: dict) -> None:
     """Rede de segurança: se o download de CVE está 'baixando/conectando' mas
     SEM avanço há > 90s (updated_at é atualizado a cada página, então isso só
@@ -1060,6 +1087,8 @@ def _cron_jobs():
         cron(scheduled_monitoring, minute={5, 20, 35, 50}, run_at_startup=False),
         # REQ-06: aceite de risco vencido reabre sozinho (no boot e de hora em hora).
         cron(scheduled_acceptance_review, minute={10}, run_at_startup=True),
+        # REQ-38: atualiza o catalogo CISA KEV 1x/dia (03:17 UTC) e aquece no boot.
+        cron(scheduled_kev_update, hour={3}, minute={17}, run_at_startup=True),
     ]
 
 

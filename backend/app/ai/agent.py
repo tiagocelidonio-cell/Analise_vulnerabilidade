@@ -77,6 +77,8 @@ def _stub_assessment(fact: dict, enrichment: dict) -> AiAssessment:
     """Heuristica deterministica usada quando nao ha chave de IA."""
     any_kev = enrichment.get("any_kev", False)
     max_epss = enrichment.get("max_epss", 0.0)
+    kev_consulted = enrichment.get("kev_available", True)   # REQ-38
+    epss_consulted = enrichment.get("epss_available", True)
     service = (fact.get("service") or "").lower()
     hint = (fact.get("data") or {}).get("severity_hint")
     _order = ["info", "low", "medium", "high", "critical"]
@@ -138,8 +140,13 @@ def _stub_assessment(fact: dict, enrichment: dict) -> AiAssessment:
         exploitability=(
             "Explorado ativamente (KEV)." if any_kev
             else f"EPSS max={max_epss:.2f}." if max_epss
+            # REQ-38: fonte fora do ar NAO vira "nao explorado" em silencio.
+            else "KEV nao consultado (fonte indisponivel); explorabilidade nao avaliada."
+                 if has_cve and not kev_consulted
             # REQ-36: nunca dizer "sem CVE" quando HA CVE casado.
             else "CVE associado por versao; avaliar exploracao." if has_cve
+            else "KEV/EPSS nao consultados (fonte indisponivel)."
+                 if not kev_consulted and not epss_consulted
             else "Sem CVE associado; exposicao/observacao de superficie."
         ),
         risk_summary=risk_summary,

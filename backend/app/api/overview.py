@@ -37,7 +37,7 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
                          "fixed_count": 0, "mttr_days": None, "sla_overdue": 0,
                          "sla_soon": 0, "accept_expired": 0, "assets_total": 0,
                          "crit_high": 0, "authorized_units": 0},
-             "app_mode": _settings.app_mode, "report_logo": None}
+             "app_mode": _settings.app_mode, "report_logo": None, "kev_base": None}
     if not engagements:
         _cfg0 = await session.get(PlatformConfig, "main")
         empty["report_logo"] = (_cfg0.logo if _cfg0 else None) or None
@@ -188,9 +188,22 @@ async def compute_overview(session: AsyncSession, user: User) -> dict:
     if kev:
         insights.append(f"{kev} achado(s) com exploração ativa (KEV) — prioridade máxima.")
 
+    # REQ-38: data da base CISA KEV para o painel exibir ("base de <data>") e
+    # sinalizar quando esta desatualizada/nao consultada.
+    kev_base = None
+    try:
+        from app.models import KevCatalog
+        _kev = await session.get(KevCatalog, "main")
+        if _kev and _kev.fetched_at:
+            kev_base = {"fetched_at": _kev.fetched_at.isoformat(),
+                        "count": _kev.count}
+    except Exception:  # noqa: BLE001
+        kev_base = None
+
     return {
         "total_clients": len(engagements),
         "total_findings": len(findings),
+        "kev_base": kev_base,
         "severity_dist": severity_dist,
         "level_dist": level_dist,
         "top_clients": top_clients,

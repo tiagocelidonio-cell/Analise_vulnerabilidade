@@ -351,6 +351,21 @@ class CveImportStatus(Base):
     log: Mapped[list] = mapped_column(JSON, default=list)
 
 
+class KevCatalog(Base):
+    """REQ-38: ultima copia boa do catalogo CISA KEV (linha unica id='main').
+    Persiste para o scan funcionar offline com a copia anterior e para o painel
+    mostrar a data da base. A falha de rede NUNCA sobrescreve esta copia."""
+
+    __tablename__ = "kev_catalog"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default="main")
+    cves: Mapped[list] = mapped_column(JSON, default=list)        # lista de CVE IDs
+    count: Mapped[int] = mapped_column(Integer, default=0)
+    fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
 class ApiCredential(Base):
     """Chaves/segredos de integracao, editaveis pelo admin no painel.
     Sobrepoem o .env quando a linha existe. O valor nunca e devolvido ao front."""

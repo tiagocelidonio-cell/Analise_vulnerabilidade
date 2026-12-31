@@ -117,6 +117,8 @@ async def _run(port: int) -> None:
         await c.execute(text("ALTER TABLE engagements ALTER COLUMN monitor_interval_hours SET NOT NULL"))
         # REQ-36: schema antigo tambem nao tinha a coluna de subida de severidade
         await c.execute(text("ALTER TABLE findings DROP COLUMN severity_raised_at"))
+        # REQ-38: schema antigo nao tinha a tabela do catalogo KEV
+        await c.execute(text("DROP TABLE IF EXISTS kev_catalog"))
     await engine.dispose()
 
     # 3) init_db da versão NOVA (migrações + limpeza one-time)
@@ -159,6 +161,13 @@ async def _run(port: int) -> None:
             "SELECT 1 FROM information_schema.columns WHERE table_name='findings' "
             "AND column_name='severity_raised_at'"))
     ok(exists == 1, "6. findings.severity_raised_at re-adicionada pela migracao (REQ-36)")
+
+    # 4c) REQ-38: a tabela kev_catalog (ausente no schema antigo) foi RE-criada
+    #     pelo init_db (create_all) e aceita escrita.
+    async with engine.begin() as c:
+        kev_exists = await c.scalar(text(
+            "SELECT 1 FROM information_schema.tables WHERE table_name='kev_catalog'"))
+    ok(kev_exists == 1, "7. kev_catalog re-criada pela migracao (REQ-38)")
 
     # 5) frequência escolhida DEPOIS da atualização não é apagada no 2º boot
     async with SessionLocal() as s:
