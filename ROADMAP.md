@@ -380,6 +380,22 @@ fases; cada fase entrega algo comercializável antes da próxima.
 > código e dependências, alertas, integrações e conformidade. O scan autenticado
 > vem antes do agente de endpoint. Profundidade de pentest segue na Fase D.
 
+## Prontidão comercial e conformidade (31/12/2026)
+
+> Direção do Tiago: o EXPOZ precisa do conjunto de uma boa plataforma de mercado,
+> estar pronto para RFIs e ter registro e trilha de certificação.
+> Detalhe em `docs/PRONTIDAO_RFI.md` e `docs/CERTIFICACOES_E_REGISTRO.md`.
+
+- [ ] **REQ-39** Soberania e privacidade de dados (LGPD) — P1.
+- [ ] **REQ-40** Segurança do próprio produto: SDLC seguro, SBOM, divulgação — P1.
+- [ ] **REQ-42** Registro no INPI (software + marca) e LICENSE/EULA — P1, começar já.
+- [ ] **REQ-41** Documentação, suporte e SLA — P2.
+- [ ] **REQ-43** Conformidade multi-framework (CIS, ISO 27001, LGPD) — P2.
+- [ ] **REQ-44** Alta disponibilidade e recuperação testada — P2.
+
+Entram depois da S2 (a plataforma segura primeiro), menos o registro INPI, que
+pode correr em paralelo. Prioridade a confirmar com o Tiago.
+
 ### O que NÃO perseguir (custo alto, baixo encaixe)
 CAASM completo (ingestão de CMDB/MDM/EDR/AD), monitoramento passivo SPAN/TAP,
 tráfego east-west, mobile/MDM, AD/Entra ID **contínuo** (o pentest já cobre AD sob
