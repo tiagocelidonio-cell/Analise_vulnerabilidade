@@ -100,8 +100,9 @@ def test_enumeracao_always_200_nao_confirma():
         return SimpleNamespace(status_code=401, text="unauthorized", headers={})
     raw = _FakeRaw(responder)
     base = {"status": 401, "body": "unauthorized", "headers": {}}
-    tried, hit = _run_spray(raw, base)
+    tried, hit, enum = _run_spray(raw, base)
     assert hit is None               # controle negativo descarta o falso positivo
+    assert enum is True              # REQ-45: sinaliza enumeração/always-200
 
 
 def test_login_real_confirma_uma():
@@ -113,10 +114,11 @@ def test_login_real_confirma_uma():
         return SimpleNamespace(status_code=401, text="invalid", headers={})
     raw = _FakeRaw(responder)
     base = {"status": 401, "body": "invalid", "headers": {}}
-    tried, hit = _run_spray(raw, base)
+    tried, hit, enum = _run_spray(raw, base)
     assert hit is not None
     user, pwd, why, level = hit
     assert (user, pwd, level) == ("admin", "admin", "confirmed")
+    assert enum is False
 
 
 def test_indicio_sobrevive_se_controle_falha():
@@ -128,6 +130,19 @@ def test_indicio_sobrevive_se_controle_falha():
         return SimpleNamespace(status_code=401, text="invalid", headers={})
     raw = _FakeRaw(responder)
     base = {"status": 401, "body": "invalid", "headers": {}}
-    tried, hit = _run_spray(raw, base)
+    tried, hit, enum = _run_spray(raw, base)
     assert hit is not None
     assert hit[3] == "indicio"       # não confirmado
+    assert enum is False             # não é enumeração (controle negou a aleatória)
+
+
+def test_emit_hit_enum_gera_observacao_unica():
+    # Sem acerto, mas o controle negativo descartou -> UMA observação (REQ-45).
+    from app.exploitation.credscan import _emit_hit
+    out = []
+    confirmed, result = _emit_hit(out, "h", "HTTP (form)", "formulário /login",
+                                  None, True, lambda *a, **k: None, "login web")
+    assert confirmed == 0
+    assert len(out) == 1
+    assert out[0].data["vuln"] == "auth_response_not_discriminating"
+    assert out[0].data["validated"] is False
