@@ -66,6 +66,39 @@ Não anunciar nenhuma como obtida antes do certificado em mãos.
 4. Quem assina como encarregado de dados (DPO) e quem cuida da parte jurídica
    (LICENSE/EULA, contrato de tratamento)?
 
+## 6. Checklist de documentação para o INPI (rascunho — não submeter)
+
+Rascunho pedido pelo Scrum Master para o Tiago decidir. Nada é submetido aqui.
+Confirmar a lista atual no site do INPI antes de montar o dossiê.
+
+### a) Programa de computador (código-fonte)
+- [ ] Titular: empresa ou pessoa; dados e CNPJ/CPF.
+- [ ] Autores: nome e nacionalidade de cada um. Se houver vínculo de trabalho ou
+      cessão de direitos, a declaração correspondente.
+- [ ] Título e versão do programa (ex.: "EXPOZ 0.2.0").
+- [ ] Data de criação/divulgação.
+- [ ] Linguagens (ex.: Python, JavaScript) e campo de aplicação (segurança da
+      informação) pela tabela do INPI.
+- [ ] Código-fonte preparado: arquivo cifrado + resumo digital (hash) do conteúdo,
+      conforme o sistema do INPI exige. A equipe gera o hash; o conteúdo não é lido.
+- [ ] Certificado digital ICP-Brasil do titular/procurador.
+- [ ] GRU paga (código 730).
+- [ ] Declaração de veracidade assinada digitalmente.
+
+### b) Marca "EXPOZ"
+- [ ] Tipo de marca: nominativa (só o nome) ou mista (nome + logo). Decidir.
+- [ ] Arquivo do logo no formato e tamanho exigidos, se for mista/figurativa.
+- [ ] Busca de anterioridade no BuscaWeb antes de depositar, para evitar colisão.
+- [ ] Classes NICE: 9 e 42. **Cada classe é um pedido e uma GRU separados** —
+      dois depósitos. Especificar os produtos/serviços em cada classe.
+- [ ] Titular e dados; procuração se via escritório.
+- [ ] GRU de depósito por classe (valor reduzido para ME/EPP/MEI/pessoa física,
+      a confirmar na tabela).
+
+> O que a equipe pode preparar sem decisão do Tiago: o resumo técnico do programa
+> (título, versão, linguagens, campo de aplicação, data) e o hash do código. O
+> resto (titularidade, tipo de marca, quem conduz, pagamento) depende dele.
+
 ## 5. Fontes consultadas (confirmar antes de agir)
 
 - INPI — Guia básico de programa de computador: https://www.gov.br/inpi/pt-br/servicos/programas-de-computador/guia-basico
