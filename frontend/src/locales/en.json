@@ -1,5 +1,10 @@
 {
 "Escolha a frequência": "Choose the frequency",
+"reaberto": "reopened",
+"Reaberto após regressão ou aceite vencido": "Reopened after regression or expired acceptance",
+"aceite(s) de risco vencendo em até 7 dias": "risk acceptance(s) expiring within 7 days",
+"— revise antes do vencimento, senão reabre sozinho": "— review before expiry, otherwise it reopens automatically",
+"— reaberto(s) automaticamente no vencimento; veja a aba Remediação": "— automatically reopened on expiry; see the Remediation tab",
 "O monitoramento reavalia o escopo já autorizado; não procura ativos novos.": "Monitoring re-evaluates the already-authorized scope; it does not look for new assets.",
 "Monitoramento pausado na atualização: faltava escolher o conteúdo.": "Monitoring paused during the update: content had not been chosen.",
 "Frequência anterior": "Previous frequency",

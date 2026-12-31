@@ -285,6 +285,15 @@ export default function Remediation({ engagement }) {
                   {(f.cve_ids || []).length > 0 && (
                     <div className="muted" style={{ fontSize: 11 }}>{f.cve_ids.slice(0, 2).join(", ")}{f.cve_ids.length > 2 ? ` +${f.cve_ids.length - 2}` : ""}</div>
                   )}
+                  {/* REQ-01/REQ-06: destaque de achado reaberto (regressão ou aceite vencido). */}
+                  {f.reopen_count > 0 && (
+                    <div style={{ fontSize: 10, marginTop: 2 }}>
+                      <span title={tr("Reaberto após regressão ou aceite vencido")}
+                        style={{ color: "#b45309", fontWeight: 700 }}>
+                        🔁 {tr("reaberto")}{f.reopen_count > 1 ? ` ${f.reopen_count}×` : ""}
+                      </span>
+                    </div>
+                  )}
                 </td>
                 <td className="muted">{f.target}{f.port ? `:${f.port}` : ""}</td>
                 <td><span className="sevpill" style={{ background: (SEVC[f.severity] || {}).c || "#64748b", fontSize: 10 }}>{(SEVC[f.severity] || {}).l || f.severity}</span></td>

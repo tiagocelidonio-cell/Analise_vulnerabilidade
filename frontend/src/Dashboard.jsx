@@ -414,7 +414,15 @@ export default function Dashboard({ engagement, mode }) {
         <div className="info" style={{ marginTop: 12, borderColor: "#fca5a5", background: "#fef2f2",
           display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
           <span style={{ color: "#b45309", fontWeight: 700 }}>🔁 {data.accept_expired} {tr("aceite(s) de risco a revisar")}</span>
-          <span className="muted" style={{ fontSize: 12 }}>{tr("— veja a aba Remediação")}</span>
+          <span className="muted" style={{ fontSize: 12 }}>{tr("— reaberto(s) automaticamente no vencimento; veja a aba Remediação")}</span>
+        </div>
+      )}
+      {/* REQ-06: aviso 7 dias antes do vencimento do aceite de risco. */}
+      {data.accept_soon > 0 && (
+        <div className="info" style={{ marginTop: 12, borderColor: "#fde68a", background: "#fffbeb",
+          display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
+          <span style={{ color: "#b45309", fontWeight: 700 }}>⏰ {data.accept_soon} {tr("aceite(s) de risco vencendo em até 7 dias")}</span>
+          <span className="muted" style={{ fontSize: 12 }}>{tr("— revise antes do vencimento, senão reabre sozinho")}</span>
         </div>
       )}
 

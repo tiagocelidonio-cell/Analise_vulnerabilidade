@@ -74,3 +74,19 @@ def acceptance_expired(accepted_until: datetime | None, status: str,
     if status != "accepted" or accepted_until is None:
         return False
     return (now or datetime.now(timezone.utc)) > accepted_until
+
+
+ACCEPT_SOON_DAYS = 7  # REQ-06: o painel avisa este tanto de dias antes
+
+
+def acceptance_expiring_soon(accepted_until: datetime | None, status: str,
+                             now: datetime | None = None,
+                             days: int = ACCEPT_SOON_DAYS) -> bool:
+    """Aceite de risco que VENCE em ate `days` dias (ainda nao venceu). REQ-06:
+    o painel avisa antes do vencimento para o aceite ser reavaliado a tempo."""
+    if status != "accepted" or accepted_until is None:
+        return False
+    now = now or datetime.now(timezone.utc)
+    if now > accepted_until:
+        return False  # ja venceu -> e acceptance_expired, nao "em breve"
+    return (accepted_until - now).days <= days

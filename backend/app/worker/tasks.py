@@ -993,6 +993,28 @@ async def scheduled_monitoring(ctx: dict) -> None:
             await redis.enqueue_job("run_scan", new.id)
 
 
+async def scheduled_acceptance_review(ctx: dict) -> None:
+    """REQ-06: aceite de risco VENCIDO reabre sozinho. No vencimento, o achado
+    aceito volta a 'aberto' (reusa reopen_finding -> limpa correcao, conta a
+    reabertura, grava o historico e registra na auditoria) e o prazo passa a
+    contar da reabertura. Roda no boot e periodicamente."""
+    from sqlalchemy import select
+
+    from app.models import Finding
+    now = datetime.now(timezone.utc)
+    async with SessionLocal() as session:
+        rows = list(await session.scalars(
+            select(Finding).where(Finding.status == "accepted",
+                                  Finding.accepted_until.is_not(None),
+                                  Finding.accepted_until <= now)))
+        n = 0
+        for f in rows:
+            await reopen_finding(session, f, reason="aceite_vencido", when=now)
+            n += 1
+        if n:
+            await session.commit()
+
+
 def _cron_jobs():
     from arq import cron
     return [
@@ -1004,6 +1026,8 @@ def _cron_jobs():
         cron(worker_heartbeat, minute=set(range(60)), run_at_startup=True),
         # CTEM contínuo: a cada 15 min verifica quem está devendo re-scan.
         cron(scheduled_monitoring, minute={5, 20, 35, 50}, run_at_startup=False),
+        # REQ-06: aceite de risco vencido reabre sozinho (no boot e de hora em hora).
+        cron(scheduled_acceptance_review, minute={10}, run_at_startup=True),
     ]
 
 

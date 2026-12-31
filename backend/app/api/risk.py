@@ -9,7 +9,7 @@ from app.auth import require_engagement_access
 from app.db import get_session
 from app.models import AssetValue, Engagement, Finding, PlatformConfig
 from app.risk import build_matrix
-from app.sla import acceptance_expired, due_for, sla_state
+from app.sla import acceptance_expired, acceptance_expiring_soon, due_for, sla_state
 
 router = APIRouter(tags=["risk"])
 
@@ -67,6 +67,7 @@ async def engagement_risk(
     sla_overdue = 0
     sla_soon = 0
     accept_expired = 0
+    accept_soon = 0
     for f in rows:
         st = f.status or "open"
         # Prazo pela regra única (REQ-01: conta da reabertura quando houver).
@@ -78,9 +79,12 @@ async def engagement_risk(
             sla_soon += 1
         if acceptance_expired(f.accepted_until, st):
             accept_expired += 1
+        elif acceptance_expiring_soon(f.accepted_until, st):
+            accept_soon += 1  # REQ-06: aviso 7 dias antes do vencimento
     data["sla_overdue"] = sla_overdue
     data["sla_soon"] = sla_soon
     data["accept_expired"] = accept_expired
+    data["accept_soon"] = accept_soon
 
     # Prazo de SLA por ITEM da fila (top_risks), pela MESMA regra (sla.py) —
     # o painel só formata; a decisão de prazo/estado continua no backend.
