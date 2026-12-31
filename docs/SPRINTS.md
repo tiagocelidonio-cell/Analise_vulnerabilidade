@@ -85,9 +85,15 @@ A sequência foi validada pelo PO em 30/12/2026.
 | DEF-02, 05, 08, 09 | Confirmados pelo Testador em execução, `main` em `8693a9d` | Correção na S1 e na S2 |
 | DEF-07 | Falha de login sem registro: em execução. Exclusão total: no código | Correção na S2 |
 | DEF-01, 03, 04, 06 | Confirmados no código pelo Testador; executados pelo PO em ambiente isolado | Teste que falha antes da correção; S1 |
-| S1 | REQ-05 e REQ-01 na `testes`; REQ-06 em código | Veredito do Testador; OK do Tiago para a `main` |
-| DEF-10, 11, 12 | Reproduzidos pelo PO; entrada na S1 aprovada pelo Tiago | Confirmação do Testador; REQ-36, 38 e 35 |
+| REQ-05 monitoramento | ATENDE: veredito final do Testador (migração em PG real, pausa, escopo do cliente) | Pendente só a ressalva do escopo gigante (auto-pausar), não bloqueante |
+| REQ-36 (DEF-11) severidade | ATENDE: Testador validou sem chave de IA (CVSS 8,8 → alta) | Caminho com chave de IA: confirmar na VM do Tiago |
+| REQ-45 (DEF-25) falso positivo credenciais | Revisão `98a4b51` conferida pelo SM; prova de sessão só por cabeçalho/JSON | Revalidação do Testador na `98a4b51`; fechar aqui |
+| REQ-38 (DEF-12) KEV/EPSS | Implementado `3fb08bc`, conferido pelo SM (60 testes, migração recria `kev_catalog`) | Aceite do Testador |
+| REQ-01 e REQ-06 | Na `testes` (`12cb601`/`c9e79d0` e `d0a6d93`), conferidos pelo SM | Veredito do Testador |
+| REQ-35 (DEF-10) base local | Em código pelo Desenvolvedor | Conferência do SM e aceite do Testador |
+| S1 → `main` | Pacote em validação na `testes` | OK do Tiago para a `main`, por pacote |
 | REQ-37, ativos novos | Separado do REQ-05 com OK do Tiago | Folga, antes do REQ-32 |
+| INPI | Tiago registra ele mesmo; marca mista (nome + logo) | Dossiê e busca oficial pela equipe; sem submeter |
 | Plano de REQ-08/09 | Aprovado pelo Tiago; `docs/REVISAO_REQ08_09.md` | Código na S2; validação em cópia; OK próprio antes da VM |
 
 ### Por que esta ordem
