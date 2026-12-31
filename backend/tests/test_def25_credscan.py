@@ -2,8 +2,10 @@
 
 A mudança de status 401->200 NÃO confirma "credencial válida" sozinha: num app
 de enumeração/always-OK isso gerava [CONFIRMADO] falso. Agora exige prova de
-sessão (token no corpo ou Set-Cookie no header, ausente no baseline) e passa por
-um CONTROLE NEGATIVO (mesmo usuário com senha aleatória) antes de confirmar.
+sessão vinda do CABEÇALHO REAL ou de CAMPO JSON PARSEADO (Set-Cookie, token em
+header, token/'success' em JSON, ou redirect para área autenticada; nunca texto
+casado no corpo), ausente no baseline, e passa por um CONTROLE NEGATIVO (mesmo
+usuário com senha aleatória) antes de confirmar.
     cd backend && python3 -m pytest tests/test_def25_credscan.py -q
 """
 from __future__ import annotations
@@ -23,14 +25,37 @@ def test_mudanca_de_status_e_so_indicio():
     assert lvl == "indicio"          # 401->200 sozinho NÃO confirma
 
 
-def test_token_no_corpo_confirma():
+def test_token_em_campo_json_parseado_confirma():
     lvl, _ = _looks_success(200, '{"token":"abc"}', {}, 401, "invalid", {})
+    assert lvl == "confirmed"
+
+
+def test_token_em_texto_solto_nao_confirma():
+    # REQ-45 (PO): a palavra "token" solta no HTML não é prova — só JSON parseado.
+    body = "<html><p>Recupere seu token de acesso aqui</p></html>"
+    lvl, _ = _looks_success(200, body, {}, 401, "unauthorized", {})
+    assert lvl == "indicio"          # muda status, mas sem prova -> só indício
+
+
+def test_token_em_cabecalho_confirma():
+    lvl, _ = _looks_success(200, "ok", {"x-auth-token": "zzz"}, 401, "no", {})
     assert lvl == "confirmed"
 
 
 def test_set_cookie_no_header_confirma():
     lvl, _ = _looks_success(200, "ok", {"set-cookie": "sid=xyz"}, 401, "no", {})
     assert lvl == "confirmed"
+
+
+def test_redirect_para_area_autenticada_confirma():
+    lvl, _ = _looks_success(302, "", {"location": "/dashboard"}, 401, "no", {})
+    assert lvl == "confirmed"
+
+
+def test_redirect_de_volta_pro_login_nao_confirma():
+    # 302 -> /login não é área autenticada; baseline 401 -> vira só indício.
+    lvl, _ = _looks_success(302, "", {"location": "/login?erro=1"}, 401, "no", {})
+    assert lvl == "indicio"
 
 
 def test_cookie_ja_no_baseline_nao_confirma():
