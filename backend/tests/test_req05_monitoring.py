@@ -91,6 +91,19 @@ def test_ligar_sem_frequencia_e_recusado():
     assert eng.monitor_enabled is False
 
 
+def test_aviso_pausado_fica_ate_escolher_os_dois():
+    # REQ-05: o aviso de "pausado na atualização" nao pode sumir ao escolher SO
+    # o conteudo; fica ate escolher conteudo E frequencia (ou ligar).
+    eng = _fake_eng(monitor_autopaused=True, monitor_prev_interval_hours=168)
+    sess = _FakeSession()
+    asyncio.run(set_monitor(MonitorBody(enabled=False, collectors=["port_scan"]),
+                            eng, sess))
+    assert eng.monitor_autopaused is True   # so conteudo: aviso continua
+    asyncio.run(set_monitor(MonitorBody(enabled=False, interval_hours=24),
+                            eng, sess))
+    assert eng.monitor_autopaused is False  # os dois escolhidos: aviso sai
+
+
 def test_ligar_com_conteudo_proibido_e_recusado():
     eng, sess = _fake_eng(), _FakeSession()
     with pytest.raises(HTTPException) as e:

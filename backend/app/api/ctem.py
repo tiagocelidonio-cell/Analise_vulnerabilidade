@@ -104,9 +104,10 @@ async def set_monitor(
             raise HTTPException(status_code=400, detail="Frequência inválida.")
         eng.monitor_interval_hours = int(body.interval_hours)
 
-    # Escolher conteúdo tira o monitoramento do estado "pausado na atualização":
-    # o cliente agiu, então a referência de frequência deixa de valer como aviso.
-    if eng.monitor_collectors:
+    # O aviso de "pausado na atualização" só sai quando o cliente RECONFIGURA de
+    # fato: escolheu conteúdo E frequência (pronto para ligar), ou ligou.
+    # Escolher só o conteúdo NÃO tira o aviso (senão ele sumiria cedo demais).
+    if eng.monitor_collectors and eng.monitor_interval_hours:
         eng.monitor_autopaused = False
 
     # 3) LIGAR exige conteúdo E frequência JÁ GUARDADOS (enviados agora ou antes)

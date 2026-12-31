@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from app.monitoring import monitor_scan_plan, monitor_should_autopause
 
 
@@ -65,3 +67,29 @@ def test_plano_sanitiza_conteudo_proibido():
 
 def test_plano_so_proibido_vira_none():
     assert monitor_scan_plan(_eng(monitor_collectors=["web_exploit"])) is None
+
+
+# --- escopo: curinga e faixa passam pela MESMA validacao/expansao do manual ---
+
+def test_curinga_e_faixa_entram_verbatim_e_ficam_no_escopo():
+    from app.scope import validate_targets
+    from app.targets import expand_targets
+    scope = ["*.cliente.com", "10.0.0.0/24", "host.cliente.com"]
+    plan = monitor_scan_plan(_eng(scope=scope))
+    # os alvos entram verbatim -> passam pela MESMA validacao/expansao do manual
+    assert plan["targets"] == scope
+    # como targets == escopo, nada cai fora do escopo (monitoramento nunca
+    # escaneia fora do autorizado)
+    assert validate_targets(plan["targets"], scope) == []
+    # a faixa expande igual ao manual (CIDR -> IPs); curinga/dominio ficam
+    expanded = expand_targets(plan["targets"])
+    assert "10.0.0.1" in expanded and "10.0.0.254" in expanded
+    assert "*.cliente.com" in expanded and "host.cliente.com" in expanded
+
+
+def test_faixa_gigante_barrada_igual_ao_manual():
+    # faixa grande demais estoura o MESMO teto do scan manual (sem DoS)
+    from app.targets import expand_targets
+    plan = monitor_scan_plan(_eng(scope=["10.0.0.0/8"]))
+    with pytest.raises(ValueError):
+        expand_targets(plan["targets"])

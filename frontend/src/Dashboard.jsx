@@ -464,7 +464,7 @@ export default function Dashboard({ engagement, mode }) {
               </div>
               {/* REQ-05: monitoramento que estava ligado sem conteúdo foi pausado
                   na atualização; frequência anterior só como referência. */}
-              {mon.autopaused && !(mon.collectors && mon.collectors.length) && (
+              {mon.autopaused && !((mon.collectors && mon.collectors.length) && mon.interval_hours) && (
                 <div style={{ fontSize: 11, marginTop: 4, color: "var(--danger)" }}>
                   {tr("Monitoramento pausado na atualização: faltava escolher o conteúdo.")}
                   {mon.prev_interval_hours ? " " + tr("Frequência anterior") + ": " + freqLabel(mon.prev_interval_hours) + " " + tr("(só como referência).") : ""}
