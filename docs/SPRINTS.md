@@ -90,7 +90,8 @@ A sequência foi validada pelo PO em 30/12/2026.
 | REQ-45 (DEF-25) falso positivo credenciais | FECHADO: Testador aprovou a `98a4b51` com 5 apps (login real = 1; always-200, token solto, redirect ao login = 0 confirmados) | Ajuste fino de rótulo de enumeração, acompanhamento |
 | REQ-46 escopo acima do teto | Item menor do veredito do REQ-05; PO definiu critério e aviso (P2) | Código do Desenvolvedor; auto-pausa com motivo visível |
 | REQ-38 (DEF-12) KEV/EPSS | Implementado `3fb08bc`, conferido pelo SM (60 testes, migração recria `kev_catalog`) | Aceite do Testador |
-| REQ-01 e REQ-06 | Na `testes` (`12cb601`/`c9e79d0` e `d0a6d93`), conferidos pelo SM | Veredito do Testador |
+| REQ-01 regressão reabre | ATENDE: Testador validou (reabre no re-scan, prazo da reabertura, prazo igual em Visão geral e painel) | — |
+| REQ-06 aceite vencido reabre | ATENDE: Testador validou (reabre no vencimento, idempotente, aviso 7 dias antes, selo reaberto) | — |
 | REQ-35 (DEF-10) base local | Em código pelo Desenvolvedor | Conferência do SM e aceite do Testador |
 | S1 → `main` | Pacote em validação na `testes` | OK do Tiago para a `main`, por pacote |
 | REQ-37, ativos novos | Separado do REQ-05 com OK do Tiago | Folga, antes do REQ-32 |
