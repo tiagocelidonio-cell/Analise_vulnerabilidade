@@ -87,7 +87,8 @@ A sequência foi validada pelo PO em 30/12/2026.
 | DEF-01, 03, 04, 06 | Confirmados no código pelo Testador; executados pelo PO em ambiente isolado | Teste que falha antes da correção; S1 |
 | REQ-05 monitoramento | ATENDE: veredito final do Testador (migração em PG real, pausa, escopo do cliente) | Pendente só a ressalva do escopo gigante (auto-pausar), não bloqueante |
 | REQ-36 (DEF-11) severidade | ATENDE: Testador validou sem chave de IA (CVSS 8,8 → alta) | Caminho com chave de IA: confirmar na VM do Tiago |
-| REQ-45 (DEF-25) falso positivo credenciais | Revisão `98a4b51` conferida pelo SM; prova de sessão só por cabeçalho/JSON | Revalidação do Testador na `98a4b51`; fechar aqui |
+| REQ-45 (DEF-25) falso positivo credenciais | FECHADO: Testador aprovou a `98a4b51` com 5 apps (login real = 1; always-200, token solto, redirect ao login = 0 confirmados) | Ajuste fino de rótulo de enumeração, acompanhamento |
+| REQ-46 escopo acima do teto | Item menor do veredito do REQ-05; PO definiu critério e aviso (P2) | Código do Desenvolvedor; auto-pausa com motivo visível |
 | REQ-38 (DEF-12) KEV/EPSS | Implementado `3fb08bc`, conferido pelo SM (60 testes, migração recria `kev_catalog`) | Aceite do Testador |
 | REQ-01 e REQ-06 | Na `testes` (`12cb601`/`c9e79d0` e `d0a6d93`), conferidos pelo SM | Veredito do Testador |
 | REQ-35 (DEF-10) base local | Em código pelo Desenvolvedor | Conferência do SM e aceite do Testador |
